@@ -14,4 +14,4 @@ export const ARM = Object.fromEntries(ARMS.map((a) => [a.id, a]));
 export const LOADOUT = ['bomb', 'agm', 'far'];
 export const MSL = 60;                                                             // standard missiles carried; they come back slowly, and in a bunch after every fight
 export const canHit = (w, t) => w.kinds ? w.kinds.includes(t.kind) : w.on === 'both' || w.on === t.type;
-export const LEVELS = { easy: { dmg: .45, wait: 1.7, turn: .82, seek: .50, see: .74, hp: .8, guard: .32, name: 'Relaxed' }, normal: { dmg: 1, wait: 1, turn: 1, seek: .62, see: .86, hp: 1, guard: .72, name: 'Normal' }, hard: { dmg: 1.6, wait: .65, turn: 1.18, seek: .80, see: 1.02, hp: 1.25, guard: 1, name: 'Ace' } };
+export const LEVELS = { easy: { dmg: .45, wait: 1.7, turn: .82, seek: .50, see: .74, hp: .8, name: 'Relaxed' }, normal: { dmg: 1, wait: 1, turn: 1, seek: .62, see: .86, hp: 1, name: 'Normal' }, hard: { dmg: 1.6, wait: .65, turn: 1.18, seek: .80, see: 1.02, hp: 1.25, name: 'Ace' } };

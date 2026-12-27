@@ -304,34 +304,7 @@ V: Letting the hornets out.
 # lost_men
 H: Man down! We have people down here!
 J: I lost a squad. Viper, we need help!
-N: They hit our people! They hit our people!
 M: Our guards are down! There is nobody at the gate!
-S: Friendly infantry taking losses, Viper.
-H: We are losing people, Viper! Speed it up!
-# lost_car
-H: They got one of my vehicles!
-J: Sentry lost a vehicle. We are getting thin.
-N: Our truck is burning!
-M: They hit an ambulance! There were people in there!
-S: Friendly vehicle destroyed. Take the pressure off them, Viper.
-H: Carrier is hit! Get out, get out!
-# guard_low
-S: Your people are taking heavy fire, Viper. They will not hold long.
-S: They are close to breaking. Hit something, now!
-# guard_low_medic
-H: The ambulances are getting hit! Viper, do something!
-S: The ambulances cannot take much more, Viper!
-# guard_low_camp
-?mercy M: The tents are on fire! Please hurry!
-?anchor N: The post is falling apart around us!
-S: The camp is burning, Viper. Clear those attackers!
-J: They are shooting into the crowd! Stop them!
-# guard_low_post
-J: Control room is hit! One more and the lights are gone!
-S: The control room is failing, Viper!
-# guard_low_cargo
-T: Atlas is taking hits! We cannot take many more!
-S: They are hitting the transport! Get them off it!
 # saved_medic
 S: All ambulances accounted for.
 H: Drivers are fine. Shaken, but fine.
@@ -417,7 +390,6 @@ V: That sun is right in my eyes.
 ?aa S: Mind the gun on your way in.
 ?fuel S: See the fuel truck? Everything next to it will go too.
 ?ammo S: Ammunition truck in the open, Viper. That is your best target.
-?tank S: Tanks still moving. They are the ones hurting us.
 ?heli S: That gunship is still flying. Your missiles can reach it.
 ?boat S: Boats are still in the strait.
 ?foes V: Lining up the next pass.
