@@ -14,7 +14,7 @@ export class Sky {
       void main() { vec3 d = normalize(vd); vec3 c = d.y > -.02 ? skyAt(d, 0.) : vec3(0.); vec3 h = hazeCol(d); c = mix(c, h, smoothstep(.055, -.012, d.y)); 
         float a = acos(clamp(dot(d, sunDir), -1., 1.)); c += sunOn * disc * (smoothstep(.0105, .0082, a) * 60. + .9 * exp(-a * 22.) + .25 * exp(-a * 6.));
         if (stars > 0. && d.y > 0.) { float see = smoothstep(.0, .30, d.y) * stars; float b = dot(d, vec3(.42, .55, -.722)), w = exp(-b * b * 22.); float mw = w * (.35 + .65 * smoothstep(.35, .7, texture(noise3, d * 1.7).r)) * (1. - .75 * smoothstep(.45, .62, texture(noise3, d * 3.1 + .3).r) * exp(-b * b * 160.));
-          c += see * (field(d, 14., 3.2, 5.) + field(d, 46., .9, 7.) + field(d, 120., .10 + .10 * w, 3.) + vec3(.62, .72, 1.) * mw * .010); }
+          c += see * (field(d, 14., 3.0, 6.) + field(d, 40., .7, 11.) + field(d, 120., .10 + .10 * w, 3.) + vec3(.62, .72, 1.) * mw * .010); }
         if (moon > 0.) { vec3 mx = normalize(cross(vec3(0., 1., 0.), sunDir)), my = cross(sunDir, mx); vec2 m = vec2(dot(d, mx), dot(d, my)) / .0105; float r = length(m), k = dot(d, sunDir) > 0. ? 1. - smoothstep(1. - px * 90., 1. + px * 90., r) : 0.; float ma = texture(noise3, vec3(m * .17 + 3.1, .35)).r * .7 + texture(noise3, vec3(m * .55 + 1.3, .62)).r * .3; float face = mix(1., .42, smoothstep(.44, .60, ma)) * (.80 + .2 * sqrt(max(0., 1. - r * r))) * smoothstep(-.30, .32, m.x * .62 - m.y * .30 + sqrt(max(0., 1. - r * r)) * .75);
           c = mix(c, disc * 3.4 * face, k); c += disc * (.060 * exp(-a * 34.) + .016 * exp(-a * 7.)) * (1. - k); }
         gl_FragColor = vec4(c, 1.); }` });

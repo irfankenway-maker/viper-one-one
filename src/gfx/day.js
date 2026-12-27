@@ -9,8 +9,8 @@ export const TIMES = {
   dawn: { el: 7, az: 74, sun: [1, .60, .36, 5.6], sky: { el: 4.2, k: 26, hi: .62, mie: 1.1, warm: 0 }, air: [C(1.0, .74, .62), C(.14, .125, .135), C(.36, .41, .54), C(.27, .29, .38), C(.95, .74, .62), C(.92, .94, 1)], ground: [.17, .15, .15], haze: [1 / 8200, 1 / 520], lamps: .62, expo: .66, disc: [1, .62, .36], pit: .85, stars: 0 },
   noon: { el: 54, az: 148, sun: [1, .955, .87, 4.4], sky: { el: 54, k: 15, hi: .34, mie: .75, warm: 0 }, air: [C(.62, .74, .92), C(.20, .20, .19), C(.40, .50, .66), C(.46, .50, .56), C(.62, .78, 1.0), C(1.25, 1.3, 1.35)], ground: [.24, .235, .21], haze: [1 / 17000, 1 / 1100], lamps: .03, expo: .60, disc: [1, .96, .88], pit: 1.05, stars: 0 },
   sunset: { el: 9.98, az: -103, sun: [1, .60, .30, 7.2], air: SUNSET, ground: [.20, .165, .145], haze: [1 / 11500, 1 / 850], lamps: .85, expo: .62, disc: [1, .66, .34], pit: 1, stars: 0 },
-  dusk: { el: 9, az: -103, sun: [1, .42, .30, .42], sky: { el: -3.6, k: 300, hi: .5, mie: 1.2, warm: .012 }, air: [C(.34, .20, .17), C(.035, .030, .036), C(.070, .085, .15), C(.075, .062, .070), C(.40, .27, .27), C(.16, .18, .24)], ground: [.045, .036, .034], haze: [1 / 11000, 1 / 800], lamps: 1.12, expo: 1.15, disc: [0, 0, 0], pit: .20, stars: .30, gain: 5.5 },
-  night: { el: 25, az: 8, sun: [.60, .74, 1, .34], moon: true, sky: { el: 25, k: .20, hi: .30, mie: .9, warm: .016 }, air: [C(.060, .050, .050), C(.020, .015, .012), C(.018, .024, .040), C(.052, .036, .024), C(.075, .070, .075), C(.055, .062, .085)], ground: [.030, .021, .014], haze: [1 / 13000, 1 / 800], lamps: 1.3, expo: 1.5, disc: [.93, .97, 1], pit: .050, stars: 1, gain: 17 },
+  dusk: { el: 9, az: -103, sun: [1, .42, .30, .42], sky: { el: -3.6, k: 260, hi: .5, mie: 1.2, warm: .012 }, air: [C(.34, .20, .17), C(.035, .030, .036), C(.070, .085, .15), C(.075, .062, .070), C(.40, .27, .27), C(.16, .18, .24)], ground: [.045, .036, .034], haze: [1 / 11000, 1 / 800], lamps: 1.12, expo: 1.15, disc: [0, 0, 0], pit: .32, stars: .30, gain: 2.6 },
+  night: { el: 25, az: 8, sun: [.60, .74, 1, .34], moon: true, sky: { el: 25, k: .20, hi: .30, mie: .9, warm: .016 }, air: [C(.060, .050, .050), C(.020, .015, .012), C(.018, .024, .040), C(.052, .036, .024), C(.075, .070, .075), C(.055, .062, .085)], ground: [.030, .021, .014], haze: [1 / 13000, 1 / 800], lamps: 1.3, expo: 1.5, disc: [.93, .97, 1], pit: .050, stars: 1, gain: 9 },
 };
 export const NAMES = Object.keys(TIMES), isTime = (t) => Object.hasOwn(TIMES, t);
 const PAINT = /* glsl */`precision highp float; precision highp sampler3D; varying vec2 uv_; uniform sampler3D noise3; uniform vec3 s; uniform float az, k, hi, mie, warm;
@@ -24,10 +24,10 @@ float cir(vec2 p) { vec2 w = vec2(texture(noise3, vec3(p * .021, .2)).r, texture
 void main() {
   float lat = (.5 - uv_.y * .56) * 3.14159265, lon = (uv_.x - .5) * 6.2831853 + az; vec3 d = vec3(cos(lat) * cos(lon), max(sin(lat), .0015), cos(lat) * sin(lon)); d = normalize(d); vec3 o = vec3(0., RG + 260., 0.);
   float L = far(o, d, RT), mu = dot(d, s), pr = .0597 * (1. + mu * mu), g = .78, pm = .1194 * (1. - g * g) * (1. + mu * mu) / ((2. + g * g) * pow(1. + g * g - 2. * g * mu, 1.5)); vec3 od = vec3(0.), sum = vec3(0.); float t = 0.;
-  float up = smoothstep(-.16, .10, s.y);
+  float up = smoothstep(-.16, .10, s.y); vec3 tw = mix(vec3(1.2, 3.4, 5.6), vec3(1.), smoothstep(-.03, .05, s.y)); /* after sunset the blue of the upper air rules */
   for (int i = 0; i < 28; i++) { float a = (float(i) + 1.) / 28.; float n = L * a * a * a, st = n - t; vec3 p = o + d * (t + st * .5); float h = length(p) - RG; vec3 q = den(max(h, 0.)); od += q * st; vec3 T = exp(-ext(od)), S = lit(p);
     // light that has bounced more than once fills the shaded air
-    vec3 ms = (S * .055 + vec3(.0030, .0040, .0066) * up * (.25 + .75 * smoothstep(-.1, .25, s.y))) ; sum += T * st * (BR * q.x * (S * pr + ms) + 4.0e-6 * q.y * (S * pm + ms)); t = n; }
+    vec3 ms = (S * .055 + vec3(.0030, .0040, .0066) * up * tw * (.25 + .75 * smoothstep(-.1, .25, s.y))) ; sum += T * st * (BR * q.x * (S * pr + ms) + 4.0e-6 * q.y * (S * pm + ms)); t = n; }
   vec3 c = sum * k; float y = d.y;
   if (hi > 0. && y > .012) { float R = RG + 8800., tt = far(o, d, R); vec3 p = o + d * tt; float a = cir(p.xz / 1000.) * smoothstep(.012, .10, y); vec3 S = lit(p); float ph = .055 + .16 * pow(max(mu, 0.), 7.) + .5 * pow(max(mu, 0.), 90.); vec3 od2 = vec3(tt * .22, tt * .035 / max(y * 4., .3), 0.); vec3 q = (S * ph * k * exp(-ext(od2) * .8)) + c * .55; c = mix(c, q, a * (.62 - .25 * y)); }
   c += warm * vec3(1., .66, .38) * exp(-y * 7.) + warm * vec3(.10, .15, .26); /* the city's own glow on the lowest air, and the faint light every night sky has */
