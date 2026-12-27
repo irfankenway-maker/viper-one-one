@@ -8,7 +8,7 @@ export class Sky {
     this.inv = { value: new THREE.Matrix4() }; this.sunOn = { value: 1 };
     this.mat = new THREE.ShaderMaterial({ depthWrite: false, depthTest: true, uniforms: { sky: U.sky, sunDir: U.sunDir, sunCol: U.sunCol, haze: U.haze, inv: this.inv, sunOn: this.sunOn }, vertexShader: VS, fragmentShader: SKY_GLSL + /* glsl */`
       varying vec3 vd; uniform float sunOn;
-      void main() { vec3 d = normalize(vd); vec3 c = d.y > -.02 ? skyAt(d, 0.) : vec3(0.); vec3 h = hazeCol(d); c = mix(c, h, smoothstep(.055, -.012, d.y)); 
+      void main() { vec3 d = normalize(vd); vec3 c = d.y > -.02 ? skyAt(d, 0.) : vec3(0.); vec3 h = hazeCol(d); { float w = max(dot(normalize(d.xz + 1e-5), normalize(sunDir.xz + 1e-5)), 0.); c *= mix(vec3(1.), vec3(1.10, .84, .80), w * w * smoothstep(.30, .02, d.y)); } /* the low sky under the sun is orange, not yellow */ c = mix(c, h, smoothstep(.055, -.012, d.y)); 
         float a = acos(clamp(dot(d, sunDir), -1., 1.)); c += sunOn * vec3(1., .66, .34) * (smoothstep(.0105, .0082, a) * 60. + .9 * exp(-a * 22.) + .25 * exp(-a * 6.)); gl_FragColor = vec4(c, 1.); }` });
     this.mesh = new THREE.Mesh(tri, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 50; scene?.add(this.mesh);
     this.mesh.onBeforeRender = (r, s, cam) => { const m = this.inv.value.copy(cam.matrixWorld); m.setPosition(0, 0, 0); m.multiply(cam.projectionMatrixInverse); this.mat.uniformsNeedUpdate = true; };

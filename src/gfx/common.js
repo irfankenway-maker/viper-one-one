@@ -3,7 +3,7 @@ import * as THREE from 'three';
 const el = 9.98 * Math.PI / 180, az = -103 * Math.PI / 180;
 export const SUN = new THREE.Vector3(Math.cos(el) * Math.sin(az), Math.sin(el), -Math.cos(el) * Math.cos(az));
 export const U = {
-  sky: { value: null }, noise3: { value: null }, sunDir: { value: SUN }, sunCol: { value: new THREE.Color(1, .60, .30).multiplyScalar(7.2) },
+  sky: { value: null }, noise3: { value: null }, sunDir: { value: SUN }, sunCol: { value: new THREE.Color(1, .67, .38).multiplyScalar(9.6) },
   sunMap: { value: null }, sunMat: { value: new THREE.Matrix4() }, sunTexel: { value: 1 }, time: { value: 0 }, haze: { value: new THREE.Vector4(1 / 11500, 1 / 850, 1, 0) },   // density at sea level, 1 / scale height, strength, spare
   jetMap: { value: null }, jetMat: { value: new THREE.Matrix4() }, flash: { value: new THREE.Vector4(0, 0, 0, 0) }, flashCol: { value: new THREE.Color(0, 0, 0) }, clip: { value: -1e4 },
   motor: { value: [new THREE.Vector4(), new THREE.Vector4()] },   // the two missile motors that light our jet most: where, how strong
@@ -14,7 +14,7 @@ const float SKY_AZ = ${Math.atan2(SUN.z, SUN.x).toFixed(6)};
 vec3 skyDecode(vec3 v) { return (exp2(v * ${Math.log2(1 + 6 * 40).toFixed(6)}) - 1.) / 6.; }
 vec2 skyUv(vec3 d) { return vec2(fract(.5 + (atan(d.z, d.x) - SKY_AZ) * .15915494), (.5 - asin(clamp(d.y, -1., 1.)) * .31830989) / .56); }
 vec3 skyAt(vec3 d, float lod) { return skyDecode(textureLod(sky, skyUv(d), lod).rgb); }
-vec3 hazeCol(vec3 d) { vec3 q = normalize(vec3(d.x, max(d.y, 0.) * .5 + .035, d.z)); return min(skyAt(q, 5.5) * .78, vec3(1.15, .88, .60)); }
+vec3 hazeCol(vec3 d) { vec3 q = normalize(vec3(d.x, max(d.y, 0.) * .5 + .035, d.z)); float s = max(dot(normalize(d.xz + 1e-5), normalize(sunDir.xz + 1e-5)), 0.); return min(skyAt(q, 5.5) * .78, vec3(1.15, .88, .60)) * mix(vec3(.72, .98, 1.42), vec3(1.14, .80, .72), s * s); }   // distance turns blue, and golden toward the sun
 // how much of the light is lost on the way, for air that thins out with height
 float hazeAmt(vec3 a, vec3 b) { float L = distance(a, b), k = haze.y, dy = (b.y - a.y) * k, e = exp(-max(a.y, 0.) * k); float m = abs(dy) < 1e-3 ? e : e * (1. - exp(-clamp(dy, -12., 12.))) / dy; return 1. - exp(-L * haze.x * m * haze.z); }
 vec3 applyHaze(vec3 c, vec3 cam, vec3 p) { return mix(c, hazeCol(normalize(p - cam)), hazeAmt(cam, p)); }
