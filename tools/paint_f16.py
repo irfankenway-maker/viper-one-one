@@ -18,14 +18,14 @@ def noise(a,b,c,seed):                                                        # 
 def fbm(kx,ks,kz,o,seed): return sum(noise(x*kx*2**i+7,s*ks*2**i+3,z*kz*2**i+5,seed+i)*.5**i for i in range(o))/sum(.5**i for i in range(o))
 S=lambda a,b,v: (lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1))
 srgb=lambda *c: np.array(c,np.float32)/255
-DARK,MID,LOW,RAD=srgb(80,82,82),srgb(117,119,118),srgb(131,133,132),srgb(106,107,105); INK,PALE=srgb(50,52,52),srgb(158,161,159)
+DARK,MID,LOW,RAD=srgb(84,88,92),srgb(131,136,139),srgb(146,151,154),srgb(94,96,96); INK,PALE=srgb(50,52,52),srgb(158,161,159)
 n1=fbm(.9,.7,.9,3,1)-.5; col=np.empty((N,N,3),np.float32); col[:]=MID
 def lay(m,c): 
     global col; col+=(np.asarray(c,np.float32)-col)*np.clip(m,0,1)[...,None].astype(np.float32)
-# scheme: medium grey nose, sides and fin; dark back, wings and tailplanes; slightly lighter belly
+# scheme, as photographed on Block 50s: medium grey nose, wings, tailplanes and fin; only the back of the fuselage is dark, from a hard curved edge behind the canopy bow; dark radome; lighter belly
 lay(np.where(FI,1-S(-.34+n1*.12,-.24+n1*.12,z),0)+WB+(SB&~ST)+OT*.6+np.where(TK,1-S(-.80,-.74,z),0),LOW)
-w1=n1*.55; back=np.where(F,S(4.15+w1,4.35+w1,s+.55*np.clip(z-.25,-.3,.4)-.35*np.clip(ax-.6,0,1))*S(.035+n1*.05,.075+n1*.05,z+.10*S(12.4,13.4,s)),0); lay(back+WT+ST+foot*(1-S(11.3+n1,11.5+n1,s)),DARK)
-lay(np.where(F&(s<2.195),1.,0),RAD); lay(np.where(F&(np.abs(s-.56)<.035),.8,0),srgb(84,84,82)); lay(np.where(F&(s<.53),1.,0),srgb(96,95,92)); lay(np.where(F&(s>2.34+.5*ax)&(s<2.95)&(z>.33)&(ax<.40),S(.40,.34,ax),0),srgb(47,48,48))   # radome, its metal tip, dull black in front of the windscreen
+w1=n1*.55; back=np.where(F,S(-.03,.03,s-5.0-.55*np.clip(.65-z,0,.7)-w1*.10)*S(-.03,.03,z-np.interp(s,[5,8.5,9.6,13.7],[.045,.045,.15,.17])-n1*.03),0); lay(back,DARK); lay(np.where(WT&(s<7.787+.7015*(ax-1.478)),.16,0),DARK)
+lay(np.where(F&(s<2.195),1.,0),RAD); lay(np.where(F&(np.abs(s-.56)<.035),.8,0),srgb(84,84,82)); lay(np.where(F&(s<.53),1.,0),srgb(96,95,92))   # radome and its metal tip
 # ---- panel lines: h is the groove depth, ln the dark line. All thin: they should be found, not seen first
 h=np.zeros((N,N),np.float32); ln=np.zeros((N,N),np.float32); gx_,gy_=1,1
 PX=np.where(F,13.42/N,np.where(IK,1/(.13*N),np.where(TK,1/(.0345*N),np.where(OT,1/(.09*N),16.8/N)))).astype(np.float32)
@@ -115,21 +115,23 @@ for i in range(110):
         if ok[a,b]: break
     r1,r2=rng.uniform(5,26)*k0,rng.uniform(3,13)*k0; y0,y1,x0_,x1_=max(0,int(a-r1*1.6)),min(N,int(a+r1*1.6)+1),max(0,int(b-r2*3)),min(N,int(b+r2*3)+1); Y,X=np.mgrid[y0:y1,x0_:x1_]; q=np.maximum(np.abs(Y-a)/r1,np.abs(X-b)/(r2*2)); patch[y0:y1,x0_:x1_]+=np.clip((1.05-q-g2[y0:y1,x0_:x1_]*.6)*5,0,1)*rng.choice((-1,1))*rng.uniform(.03,.085)
 f=1+tone+g1*.13+g2*.06+sk*.12+skw*.06+big*.14+np.clip(patch,-.1,.1); col*=f[...,None]; col+=(np.array((.40,.40,.385),np.float32)-col)*(np.clip(.05+big*.35+g1*.12,0,.14)*(WT|ST|(F&(z>.3))|fin))[...,None]          # sun-bleached top
-col*=(1-np.clip(nd.gaussian_filter(ln,3.0*k0)*.75,0,.16))[...,None]                                       # dirt gathers round the lines
+col*=(1-np.clip(nd.gaussian_filter(ln,3.0*k0)*.60,0,.12))[...,None]                                       # dirt gathers round the lines
 def drag(m,dist,axis): n=max(3,int(dist*N)); return nd.uniform_filter1d(m.astype(np.float32),n,axis=axis,origin=(-1 if axis==1 else 1)*(n//2-1))
-sm=drag(ln*FI,.42/13.42,1); col*=(1-np.clip(sm*(.75+sk*1.6),0,.30)*np.where(z<-.1,1.,.55))[...,None]; sm=drag(ln*(W|SB),.30*.0595,0); col*=(1-np.clip(sm*.6*(.6+skw),0,.22))[...,None]
-gun=F&(x<0); steel=gun&(np.abs(s-6.0)<.62)&(np.abs(z-.155)<.075); lay(steel*.85,srgb(92,88,81)); rect(s,z,6.0,.155,.63,.08,gun,.02,1.2); [line(s-q,steel,k=.9) for q in np.arange(5.5,6.6,.14)]
-g=np.exp(-((z-.15-.015*(s-5))/.085)**2)*S(4.9,5.1,s)*np.exp(-np.maximum(s-5.3,0)/.9)*gun; lay(np.clip(g*(.62+g1*1.3+sk),0,.8),srgb(36,35,34))            # gun smoke
+sm=drag(ln*FI,.42/13.42,1); col*=(1-np.clip(sm*(.50+sk*1.3),0,.20)*np.where(z<-.1,1.,.55))[...,None]; sm=drag(ln*(W|SB),.30*.0595,0); col*=(1-np.clip(sm*.6*(.6+skw),0,.22))[...,None]
+gun=F&(x<0); rect(s,z,6.12,.17,.34,.085,gun,.03,.9)
+for a,b,w,h_ in((12.62,.80,.13,.10),(13.05,.80,.08,.07)):                                              # chaff and flare boxes under the tail shelves: a frame and rows of square cells
+    bx=F&(z<.0)&(np.abs(s-a)<w)&(np.abs(ax-b)<h_); lay(bx*.85,srgb(48,49,50)); lay(np.where(bx&(np.abs(((s-a)/.036)%1-.5)<.33)&(np.abs(((ax-b)/.036)%1-.5)<.33),.8,0),srgb(92,54,46)); rect(s,ax,a,b,w+.03,h_+.03,F&(z<.0),.02,1.1)
+g=np.exp(-((z-.17)/.07)**2)*S(5.5,5.7,s)*np.exp(-np.maximum(s-5.8,0)/.55)*gun; lay(np.clip(g*(.45+g1*1.3+sk),0,.8),srgb(36,35,34))            # gun smoke
 heat=S(12.5,13.7,s)*FI+S(13.3,14.2,s)*(OT&(z>-.4))+foot*S(12.9,14.0,s)*S(1.1,.7,z); lay(np.clip(heat*(.50+sk*1.6+g1*.5),0,.78),srgb(58,55,51)); lay(np.where(F&(s>13.45),.55+sk,0),srgb(72,68,63)); lay(np.clip(np.where(ST&(ax<1.6),S(13.0,14.4,s)*S(1.6,1.05,ax)*(.55+skw),0),0,.5),srgb(56,54,51))   # soot round the engine
-oil=S(.50,.76,fbm(8,.35,8,3,60)); lay(np.where(FI&(z<-.35)&(s>7.4),oil*.62*S(7.4,9.5,s),0),srgb(62,55,46)); drips=nd.gaussian_filter1d((rng.random((N,N))>.99985).astype(np.float32)*belly,1.1*k0,axis=0); drips=drag(drips,.10,1)*int(.10*N); lay(np.clip(drips*.75,0,.55)*(FI&(z<-.35)),srgb(52,46,40))      # oil and hydraulic runs
+oil=S(.50,.76,fbm(8,.35,8,3,60)); lay(np.where(FI&(z<-.35)&(s>7.4),oil*.38*S(7.4,9.5,s),0),srgb(62,55,46)); drips=nd.gaussian_filter1d((rng.random((N,N))>.99985).astype(np.float32)*belly,1.1*k0,axis=0); drips=drag(drips,.10,1)*int(.10*N); lay(np.clip(drips*.75,0,.55)*(FI&(z<-.35)),srgb(52,46,40))      # oil and hydraulic runs
 lay(np.where(W&(s>flh-.03)&(s<flh+.05),.30+skw*.8,0),srgb(60,58,55)); lay(np.where((W&(np.abs(s-lefh)<.03)),.25+skw*.8,0),srgb(62,60,57))
 rub=np.where((W&(fr*c_<.035+g2*.05))|(SB&(s-sl<.028+g2*.04))|(fin&(s-FL<.03+g2*.05))|(IK&(s<4.40+.24*np.clip((-.36-z)/.64,0,1)+.012+g2*.03)),1.,0); lay(rub*np.clip(.55+g2*2.5,0,.85),srgb(150,151,148))                                   # rubbed leading edges
 lay(np.where(F&(s<1.6),np.clip(.18*S(1.6,.6,s)+(noise(x*60,s*60,z*60,75)>.88)*.35,0,.5),0),srgb(140,139,133))                                              # insect and grit marks on the radome
 near=nd.gaussian_filter(ln,1.4*k0); chips=(noise(x*75,s*75,z*75,70)>.80)&(noise(x*8,s*8,z*8,71)>.58)&(near>.10)&(near<.5); lay(chips*.42,srgb(162,163,159)); scr=(noise(x*110,s*7,z*110,72)>.93)&(noise(x*5,s*5,z*5,73)>.62); lay(scr*.16,srgb(160,161,158))
-walk=(WT&(ax<1.40)&(s>7.4)&(s<10.6))|(F&(z>.0)&(ax>.72)&(s>6.4)&(s<10.6)); lay(walk*np.clip(.26+g1*.8,0,.5),srgb(56,57,57))
-lay(np.where(TK,np.clip(sk*1.2,0,.25),0),srgb(74,72,68)); col*=(1-ln*np.where(ln>.6,.36,.42))[...,None]
+walk=(WT&(ax<1.40)&(s>7.4)&(s<10.6))|(F&(z>.0)&(ax>.72)&(s>6.4)&(s<10.6)); lay(walk*np.clip(.12+g1*.5,0,.3),srgb(56,57,57))
+lay(np.where(TK,np.clip(sk*1.2,0,.25),0),srgb(74,72,68)); col*=(1-ln*np.where(ln>.6,.27,.32))[...,None]
 rough=.60+g1*.14+g2*.09-sk*.10-np.clip(patch,-.1,.1)*1.2+np.where(F&(s<2.195),-.05,0)+np.clip(g,0,1)*.15+walk*.14-rub*.12-np.clip(oil*(z<-.35)*FI,0,1)*.14; rough=np.clip(rough+near*.18,.38,.88)
-hs=nd.gaussian_filter(h,.5); dent=nd.gaussian_filter(noise(x*3.2,s*3.2,z*3.2,80)-.5,3)*ok; H=hs*.55+dent*1.9*k0+nd.gaussian_filter(patch,.8)*.9; gx=np.zeros_like(H); gy=np.zeros_like(H); gx[:,1:-1]=(H[:,2:]-H[:,:-2])*.5; gy[1:-1]=(H[2:]-H[:-2])*.5
+hs=nd.gaussian_filter(h,.5); dent=nd.gaussian_filter(noise(x*3.2,s*3.2,z*3.2,80)-.5,3)*ok; H=hs*.20+dent*1.5*k0+nd.gaussian_filter(patch,.8)*.9; gx=np.zeros_like(H); gy=np.zeros_like(H); gx[:,1:-1]=(H[:,2:]-H[:,:-2])*.5; gy[1:-1]=(H[2:]-H[:-2])*.5
 edgeok=nd.binary_erosion(ok,iterations=3); gx*=edgeok; gy*=edgeok; k=.95*min(1,k0); nx,ny=-gx*k,gy*k; nl=np.sqrt(nx*nx+ny*ny+1); nx/=nl; ny/=nl
 c8=(np.clip(col,0,1)*255+.5).astype(np.uint8); c8[~ok]=c8[ok].mean(0); os.makedirs(out,exist_ok=True)
 Image.fromarray(c8).save(f'{out}/f16_c.webp',quality=86,method=6); nrm=np.stack([(nx*.5+.5)*255,(ny*.5+.5)*255,rough*255],-1).clip(0,255).astype(np.uint8); Image.fromarray(nrm).save(f'{out}/f16_n.webp',quality=88,method=6)

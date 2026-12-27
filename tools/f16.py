@@ -27,10 +27,10 @@ zt=T((.45,-.245),(.69,-.154),(.93,-.051),(1.17,.04),(1.405,.124),(1.64,.198),(1.
 zbf=T((.45,-.315),(.69,-.347),(.93,-.383),(1.17,-.409),(1.405,-.431),(1.64,-.438),(1.88,-.435),(2.36,-.419),(2.6,-.409),(3.0,-.392),(3.5,-.372),(4.07,-.345),(4.64,-.30),(5.2,-.25),(5.6,-.21),(6,-.16),(6.5,-.10),(11,-.10),(12,-.45),(12.64,-.70),(13.22,-.668),(13.5,-.63),(13.72,-.592))
 hw=T((.45,.034),(.64,.090),(.93,.198),(1.21,.304),(1.5,.388),(1.79,.445),(2.07,.482),(2.36,.513),(2.64,.541),(2.93,.563),(3.3,.584),(3.8,.60),(4.6,.62),(5.5,.65),(6.5,.68),(8,.70),(10.5,.70),(11.5,.69),(12.3,.675),(12.93,.655),(13.22,.635),(13.5,.605),(13.72,.577))
 zc=T((.45,-.28),(.93,-.217),(1.4,-.153),(1.88,-.10),(2.36,-.07),(2.9,-.055),(4,-.055),(5.5,-.045),(6.6,-.01),(7.4,.02),(10.9,.02),(12,-.005),(13.72,-.015))
-nup=T((.45,2),(2.4,2.02),(3.2,2.12),(5,2.2),(7,2.3),(10,2.3),(12,2.15),(13.3,2.02),(13.72,2)); ndn=T((.45,2),(2,2.15),(3,2.3),(5,2.4),(12,2.2),(13.3,2.02),(13.72,2))
+nup=T((.45,2),(2.4,2.02),(3.2,2.12),(4.6,2.12),(5.6,1.80),(6.6,1.80),(8,2.1),(10,2.2),(12,2.15),(13.3,2.02),(13.72,2)); ndn=T((.45,2),(2,2.15),(3,2.3),(5,2.4),(12,2.2),(13.3,2.02),(13.72,2))
 ws=T((2.3,.35),(2.6,.50),(2.93,.603),(3.21,.656),(3.5,.70),(3.79,.727),(4.07,.75),(4.36,.772),(4.64,.809),(4.93,.857),(5.21,.918),(5.5,.99),(5.79,1.069),(6.07,1.159),(6.36,1.235),(6.64,1.30),(6.93,1.340),(7.15,1.350),(7.6,1.325),(8.3,1.20),(9,1.10),(10,1.055),(10.9,1.046),(13.37,1.046))
 ts=T((2.3,.004),(3,.007),(5,.010),(6.9,.014),(7.4,.022),(9,.04),(10.4,.045),(11,.055),(12,.075),(13.37,.085))
-slu=T((2.3,.10),(4,.17),(6,.20),(7.5,.27),(9,.40),(11,.40),(12.3,.28),(13.37,.10)); sld=T((2.3,.05),(5,.10),(7,.10),(9,.16),(11,.18),(13.37,.10))
+slu=T((2.3,.10),(4,.17),(6,.20),(7.5,.33),(9,.44),(11,.40),(12.3,.28),(13.37,.10)); sld=T((2.3,.05),(5,.10),(7,.10),(9,.16),(11,.18),(13.37,.10))
 # the intake: outline of the lip seen from the front (right half, top to bottom), the same outline runs back as the trunk
 LIP=[(0,-.368),(.20,-.362),(.38,-.345),(.54,-.325),(.66,-.340),(.735,-.405),(.765,-.51),(.752,-.63),(.70,-.76),(.60,-.865),(.45,-.945),(.25,-.992),(0,-1.008)]
 MOUTH=[(0,-.462),(.20,-.452),(.38,-.428),(.52,-.408),(.625,-.42),(.685,-.468),(.708,-.54),(.695,-.635),(.648,-.745),(.555,-.838),(.415,-.910),(.23,-.950),(0,-.963)]
@@ -53,10 +53,10 @@ def field(s,x,z,shelf=True):
     if 5.75<s<13.3:                                                                           # trunk of the intake, from inside the skin outwards
         g=np.interp(s,[5.75,6.25,6.5,12.2,12.9,13.3],[-.10,-.004,.004,.0,-.02,-.06]); P=trunk(s,g); a=np.arctan2(P[:,0],-(P[:,1]-CZ)); r=np.hypot(P[:,0],P[:,1]-CZ); m=P[:,0]>=-1e-9; o=np.argsort(a[m]); R=np.interp(np.arctan2(np.abs(x),-(z-CZ)),a[m][o],r[m][o]); q=np.hypot(x,z-CZ); d=smin(d,(q-R)*.92,float(np.interp(s,[5.75,6.6,8],[.02,.10,.16])))
     if shelf and s>2.3:
-        w=ws(s); t=ts(s); sl=np.where(Z>=0,slu(s),sld(s)); e=np.maximum(np.abs(Z)-t-np.maximum(w-np.abs(x),0)*sl,np.abs(x)-w); d=smin(d,e,float(np.interp(s,[2.3,3.4,6,8,12,13.37],[.02,.10,.18,.26,.22,.12])))
+        w=ws(s); t=ts(s); sl=np.where(Z>=0,slu(s),sld(s)); e=np.maximum(np.abs(Z)-t-np.maximum(w-np.abs(x),0)*sl,np.abs(x)-w); d=smin(d,e,float(np.interp(s,[2.3,3.4,6,8,12,13.37],[.02,.10,.24,.38,.26,.12])))
     return d
 N1,N2,N3=26,20,8                                                                         # belly..edge, edge..cockpit rim, rim..spine
-rimx=T((.45,.012),(1.2,.15),(2.6,.30),(2.95,.36),(3.3,.42),(3.8,.452),(4.4,.455),(4.9,.44),(5.3,.40),(6,.33),(7,.28),(13.72,.28))
+rimx=T((.45,.012),(1.2,.15),(2.6,.30),(2.95,.36),(3.3,.44),(3.8,.485),(4.4,.49),(4.9,.47),(5.3,.42),(6,.33),(7,.28),(13.72,.28))
 def resample(P,n,bias=None):
     L=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]); u=np.linspace(0,1,n+1); u=u if bias is None else bias(u); return np.stack([np.interp(u*L[-1],L,P[:,i]) for i in(0,1)],1)
 def half(s,shelf=True):
@@ -90,12 +90,12 @@ tub.grid([[(x,2.99+abs(x)*.30,.505+.09*(1-(x/.4)**2)),(x,3.52-abs(x)*.35,.55+.13
 tub.box((-.085,3.17,.64),(.085,3.49,.725),(.02,.02,.022),taper=(.8,.7))
 for sg in(1,-1): tub.box((sg*.085-.006,3.27,.70),(sg*.085+.006,3.45,.88),(.03,.03,.03),taper=(1,.55))
 tub.grid([[(x,3.40+q*.10,.73+q*.16) for x in(-.08,.08)] for q in(0,1)],col=(.05,.07,.06))
-# ejection seat: bucket, back, rails, head box, and the yellow and black handles
-tub.box(D((-.24,4.62,.12)),D((.24,5.05,.42)),(.05,.055,.05)); tub.box(D((-.22,4.98,.35)),D((.22,5.20,1.00)),(.055,.06,.055),taper=(.86,.75)); tub.box(D((-.15,5.00,.96)),D((.15,5.17,1.11)),(.035,.035,.035),taper=(.8,.7))
-for sg in(1,-1): tub.box(D((sg*.225-.022,5.02,.35)),D((sg*.225+.022,5.24,1.06)),(.12,.125,.12),taper=(1,.8)); tub.box(D((sg*.19-.03,4.97,1.0)),D((sg*.19+.03,5.08,1.10)),(.10,.10,.09)); tub.box(D((sg*.25-.012,4.60,.40)),D((sg*.25+.012,4.74,.47)),(.60,.45,.04))
-OL=(.13,.145,.10)
 def blob(c,r,col,n=14,m=10,mat=None,cut=None):
     c=D(c); P=[[(c[0]+r[0]*sin(a)*cos(b),c[1]+r[1]*sin(a)*sin(b),c[2]+r[2]*cos(a)) for b in np.linspace(0,2*pi,n,endpoint=False)] for a in np.linspace(.001,pi-.001,m)]; tub.grid(P,close=True,col=col,mat=mat)
+# ejection seat: bucket, back, rails, head box, and the yellow and black handles
+tub.box(D((-.24,4.62,.12)),D((.24,5.05,.42)),(.05,.055,.05)); tub.box(D((-.22,4.98,.35)),D((.22,5.20,1.00)),(.055,.06,.055),taper=(.86,.75)); blob((0,5.09,1.03),(.165,.105,.105),(.030,.030,.030),16,8); tub.box(D((-.10,5.03,1.06)),D((.10,5.15,1.155)),(.05,.055,.05),taper=(.7,.7)); [tub.box(D((sg*.09-.016,4.955,.42)),D((sg*.09+.016,4.985,.93)),(.16,.155,.11)) for sg in(1,-1)]; tub.box(D((-.19,4.93,.44)),D((.19,4.99,.90)),(.075,.082,.06),taper=(.9,.9))
+for sg in(1,-1): tub.box(D((sg*.225-.022,5.02,.35)),D((sg*.225+.022,5.24,1.06)),(.12,.125,.12),taper=(1,.8)); tub.box(D((sg*.19-.03,4.97,1.0)),D((sg*.19+.03,5.08,1.10)),(.10,.10,.09)); tub.box(D((sg*.25-.012,4.60,.40)),D((sg*.25+.012,4.74,.47)),(.60,.45,.04))
+OL=(.13,.145,.10)
 blob((0,4.88,.58),(.215,.15,.25),OL); blob((0,4.80,.60),(.165,.12,.165),(.07,.08,.06))
 for sg in(1,-1): blob((sg*.225,4.80,.60),(.072,.10,.165),OL); blob((sg*.25,4.60,.47),(.055,.20,.055),OL); blob((sg*.24,4.40,.45),(.045,.06,.045),(.05,.05,.045)); blob((sg*.13,4.55,.34),(.09,.28,.09),OL); tub.tube([D((sg*.07,4.77,.78)),D((sg*.09,4.70,.62)),D((sg*.08,4.72,.48))],[.018,.02,.018],6,(.20,.21,.15),sx=1.5)
 # helmet with cueing sight and dark visor, mask and hose
@@ -104,7 +104,7 @@ for sg in(1,-1): blob((sg*.122,4.83,.915),(.022,.045,.05),(.12,.125,.13),10,8); 
 tub.tube([D((0,4.61,.835)),D((-.03,4.59,.73)),D((-.10,4.68,.60)),D((-.16,4.78,.5))],[.022]*4,8,(.035,.035,.035))
 # ---------- canopy: one long clear bubble, bow frame behind the seat, fixed glass behind it, rail that runs into the spine ----------
 ct=T((2.74,.468),(2.80,.500),(2.93,.588),(3.12,.732),(3.31,.852),(3.5,.951),(3.69,1.027),(3.88,1.084),(4.07,1.127),(4.26,1.152),(4.45,1.160),(4.64,1.155),(4.83,1.143),(5.02,1.121),(5.21,1.089),(5.4,1.056),(5.6,1.020),(5.79,.983),(5.98,.944),(6.17,.905),(6.36,.876),(6.5,.856))
-cw=T((2.74,.012),(2.80,.105),(2.93,.225),(3.12,.325),(3.31,.383),(3.5,.415),(3.79,.436),(4.07,.442),(4.45,.440),(4.83,.422),(5.02,.408),(5.21,.388),(5.5,.342),(5.79,.280),(6.07,.200),(6.3,.115),(6.5,.02))
+cw=T((2.74,.012),(2.80,.105),(2.93,.238),(3.12,.345),(3.31,.410),(3.5,.447),(3.79,.472),(4.07,.480),(4.45,.478),(4.83,.458),(5.02,.442),(5.21,.418),(5.5,.362),(5.79,.280),(6.07,.200),(6.3,.115),(6.5,.02))
 cs=T((2.74,.455),(2.93,.480),(3.12,.484),(3.31,.480),(3.69,.492),(4.07,.542),(4.45,.598),(4.83,.670),(5.21,.742),(5.6,.798),(5.98,.845),(6.31,.868),(6.5,.850))      # lower edge of the glass
 cc=T((2.74,.458),(3.2,.51),(3.7,.61),(4.2,.685),(4.6,.71),(5.0,.725),(5.4,.765),(6,.850),(6.5,.852))                                          # height of the widest line
 def cpt(s,q,off=0.):                                                                     # q: 0 right edge .. 1 left edge
@@ -114,13 +114,13 @@ def cpt(s,q,off=0.):                                                            
 bow=lambda q,at=5.0: at+.21*sin(pi*q)**.8                                                  # the bow leans back towards the top
 NQ=33; Q_=np.linspace(0,1,NQ)
 gl=Part('canopy','glass'); Tt=np.concatenate([[0,.012,.03,.055,.085,.12],np.linspace(.165,1,19)]); gl.grid([[cpt(2.742+(bow(q)-2.742)*t,q) for q in Q_] for t in Tt]); gl.grid([[cpt(bow(q,5.11)+(6.46-bow(q,5.11))*t,q) for q in Q_] for t in np.linspace(0,1,12)])
-fr=Part('frame','frame'); FC=(.105,.112,.117)
+fr=Part('frame','frame'); FC=(.06,.063,.065); RC=np.array([(.205,.222,.232) if s<5.03 else (.088,.097,.106) for s in np.concatenate([[2.735,2.75,2.78,2.82,2.88,2.95,3.03],np.linspace(3.12,6.47,38)])])[:,None]*np.ones((1,5,1))
 fr.grid([[cpt(bow(q,a),q,o) for q in Q_] for a,o in((4.992,-.014),(4.99,.010),(5.012,.014),(5.098,.014),(5.12,.010),(5.118,-.014))],col=FC)
 for sg in(0,1):                                                                          # rail: from the glass down on to the skin
     L=[]
     for s in np.concatenate([[2.735,2.75,2.78,2.82,2.88,2.95,3.03],np.linspace(3.12,6.47,38)]):
-        g=cpt(max(s,2.742),0,.004); w=np.interp(s,[2.73,2.80,2.95,3.4,5.0,5.5,6.2,6.47],[.01,.045,.075,.095,.095,.07,.05,.03]); x=float(g[0]); x2=x+w*.62; zs=onbody(s,x2); r=[V3(max(0,x-.012),s,g[2]+.016),V3(x+.006,s,g[2]+.006),V3((x+x2)/2+.012,s,(g[2]+zs)/2+.012),V3(x2,s,zs+.006),V3(x2+.004,s,zs-.02)]; L.append([p*V3(1 if sg==0 else -1,1,1) for p in r])
-    fr.grid(L,flip=bool(sg),col=FC)
+        g=cpt(max(s,2.742),0,.004); w=np.interp(s,[2.73,2.80,2.95,3.4,5.0,5.5,6.2,6.47],[.01,.035,.045,.05,.05,.045,.04,.03]); x=float(g[0]); x2=x+w*.62; zs=onbody(s,x2); r=[V3(max(0,x-.012),s,g[2]+.016),V3(x+.006,s,g[2]+.006),V3((x+x2)/2+.012,s,(g[2]+zs)/2+.012),V3(x2,s,zs+.006),V3(x2+.004,s,zs-.02)]; L.append([p*V3(1 if sg==0 else -1,1,1) for p in r])
+    fr.grid(L,flip=bool(sg),col=RC)
 fr.fan([cpt(6.46,q,.002) for q in Q_],col=FC)
 # ---------- chin intake: rounded lip, splitter gap, strut, duct ----------
 ik=Part('intake','skin'); rake=lambda z: 4.36+.25*np.clip((-.36-z)/.64,0,1)**1.1; uo=(OUTER-np.roll(OUTER,1,0)); kI=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(np.vstack([OUTER,OUTER[:1]]),axis=0),axis=1))]); kI/=kI[-1]
@@ -146,6 +146,7 @@ def wing(side,name):
         o.grid(A,[[W(q,1) for q in r] for r in A],flip=side<0); o.grid(B,[[W(q,-1) for q in r] for r in B],flip=side>0)
         for i in(0,-1): R=A[i]+B[i][::-1]; o.fan(R,uv=[W(q,1) for q in R])
         for j in(0,-1): E=[[A[i][j],B[i][j]] for i in range(k)]; o.grid(E,[[W(q,1) for q in r] for r in E])
+    for x in(3.80,4.05,4.30,4.52): w.tube([(side*x,TE-.01,ZW),(side*x,TE+.12,ZW-.004)],[.005,.0025],5,(.05,.05,.05),mat='stores')
     one=lambda x:1.; zero=lambda x:0.; g=lambda x:.005/chord(x)
     piece(w,.88,1.055,zero,one,3); piece(w,1.055,1.37,zero,lambda x:hin(x)-g(x),4); piece(w,1.37,3.61,lf,lambda x:hin(x)-g(x),9); piece(w,3.61,half_,lf,one,6)
     lefl=Part(name+'_lef','skin',(side*1.375,lfS(1.375),ZW)); piece(lefl,1.378,half_-.012,zero,lambda x:lf(x)-g(x),11,14); lefl.end=(side*4.55,lfS(4.55),ZW)
@@ -201,10 +202,13 @@ def brake(side,sg,name):
     Xs=np.linspace(x0,x1,5); Ss=np.linspace(B0,B1,7); R=[[V3(side*x,s,zf(s,x)) for x in Xs] for s in Ss]; L=[[V3(side*x,s,sg*.003) for x in Xs] for s in Ss]; p.grid(R,[[f(q) for q in r] for r in R])
     for i in(0,-1): p.grid([R[i],L[i]],[[f(q) for q in r] for r in(R[i],L[i])])
     for j in(0,-1): E=[[a[j],b[j]] for a,b in zip(R,L)]; p.grid(E,[[f(q) for q in r] for r in E])
-    p.grid([[q+V3(0,0,sg*.012) for q in r] for r in L],col=(.17,.175,.17),mat='stores')         # inside: pale, with ribs and lightening holes
-    for x in np.linspace(x0+.03,x1-.03,5): p.box((side*x-.010,B0+.05,min(sg*.004,sg*-.020)),(side*x+.010,B1-.10,max(sg*.004,sg*-.020)),(.34,.35,.34),mat='stores')
+    p.grid([[q+V3(0,0,sg*.012) for q in r] for r in L],col=(.24,.245,.235),mat='stores')         # inside: pale, with ribs and lightening holes
+    for x in np.linspace(x0+.03,x1-.03,5):                                               # the ribs thin out with the wedge, so they stay inside when it is shut
+        G=[]
+        for s in np.linspace(B0+.05,B1-.26,5): h=max(.001,min(.040,abs(zf(s,x))*.72-.018)); G.append([V3(side*x+a,s,sg*b) for a,b in((-.009,.010),(-.009,h+.010),(.009,h+.010),(.009,.010))])
+        p.grid(G,col=(.46,.47,.45),mat='stores'); p.grid([[q for q in r[::-1]] for r in G],col=(.46,.47,.45),mat='stores')
     for x in np.linspace(x0+.075,x1-.075,4):
-        for s,r in((13.60,.024),(13.78,.022),(13.95,.018)): t=np.linspace(0,2*pi,9)[:-1]; ring_=[V3(side*x+cos(a)*r,s+sin(a)*r,sg*.0100) for a in t]; p.fan(ring_,col=(.03,.03,.03),mat='stores')
+        for s,r in((13.55,.024),(13.70,.022),(13.84,.018)): t=np.linspace(0,2*pi,9)[:-1]; ring_=[V3(side*x+cos(a)*r,s+sin(a)*r,sg*.0100) for a in t]; p.fan(ring_,col=(.03,.03,.03),mat='stores')
     return p
 BR=[brake(sd,sg,f'brake{"R" if sd>0 else "L"}{"T" if sg>0 else "B"}') for sd in(1,-1) for sg in(1,-1)]
 # ---------- F110 nozzle: 12 outer flaps over 12 seals, 24 inner leaves, throat, corrugated liner, flame holder. uv.x = 1 marks the inside ----------
@@ -230,7 +234,7 @@ def nozzle(o):
     g=[ring(r,s,24) for r,s in((.17,12.72),(.15,12.80),(.09,12.92),(.03,12.99))]; N.grid(g,[[(1.,.5)]*24]*4,close=True,flip=True,col=(.09,.075,.06)); N.fan(g[-1],col=(.09,.075,.06),uv=[(1.,.5)]*24); return N
 NZ,NO=nozzle(0),nozzle(1)
 # ---------- stores and small parts (vertex colours) ----------
-WH,GR,OD,DK,LG=(.33,.34,.335),(.150,.156,.156),(.095,.102,.062),(.035,.035,.038),(.20,.206,.205)
+WH,GR,OD,DK,LG=(.235,.242,.24),(.150,.156,.156),(.095,.102,.062),(.035,.035,.038),(.20,.206,.205)
 st=Part('stores','stores')
 def missile(name,L,r,col,nose,fins,piv,bands=(),nl=.12,seg=16):
     p=Part(name,'stores',piv); x,s,z=piv; f=s-L/2; q=np.array((0,.04,.14,.32,.55,.8,1.)); rr=r*np.sin(q*pi/2)**.62; rr[0]=.004; k=[f+nl*L*a for a in q]; p.tube([(x,a,z) for a in k],rr,seg,nose,cap=True); p.tube([(x,a,z) for a in(k[-1],f+.965*L,f+L)],[r*1.004,r*1.004,r*.86],seg,col); p.tube([(x,f+L-.03,z),(x,f+L+.004,z)],[r*.6,r*.6],10,(.02,.02,.02))
@@ -240,7 +244,7 @@ def missile(name,L,r,col,nose,fins,piv,bands=(),nl=.12,seg=16):
             t=pi/4+i*pi/2; u=V3(cos(t),0,sin(t)); n=V3(-sin(t),0,cos(t))*th; b=V3(x,f+a*L,z)+u*r*.9; Q=[b+V3(0,c,0)+u*h for c,h in pts]; m=len(Q); mid=sum(Q)/m; p.add([v+n*(.35) for v in Q]+[v-n*.35 for v in Q]+[mid+n,mid-n],[(j,(j+1)%m,2*m) for j in range(m)]+[((j+1)%m+m,j+m,2*m+1) for j in range(m)]+[(j+m,(j+1)%m+m,(j+1)%m,j) for j in range(m)],None,tuple(np.array(col)*.92))
     return p
 YB,BB=(.48,.36,.05),(.30,.16,.06); XR=4.853
-tips=[missile('aam0',3.66,.089,WH,(.42,.42,.40),((.44,((0,0),(.30,.165),(.36,.165),(.36,0)),.006),(.885,((0,0),(.15,.20),(.30,.20),(.27,0)),.006)),(XR,10.02,ZW),((.20,.03,YB),(.42,.03,BB),(.60,.006,GR),(.80,.006,GR)))
+tips=[missile('aam0',3.66,.089,WH,(.29,.29,.275),((.44,((0,0),(.30,.165),(.36,.165),(.36,0)),.006),(.885,((0,0),(.15,.20),(.30,.20),(.27,0)),.006)),(XR,10.02,ZW),((.20,.03,YB),(.42,.03,BB),(.60,.006,GR),(.80,.006,GR)))
      ,missile('aam1',3.02,.0635,WH,(.20,.20,.19),((.13,((0,0),(.12,.10),(.17,.215),(.235,.215),(.20,0)),.006),(.86,((0,0),(.22,.235),(.42,.235),(.40,0)),.006)),(-XR+.022,10.10,ZW),((.10,.05,GR),(.30,.03,YB),(.36,.03,BB),(.985,.03,GR)),nl=.045)]
 def pylon(x,rows,w,col=GR):                                                               # rows: (z, leading edge, trailing edge)
     t=np.linspace(0,1,9); L=[]
@@ -274,15 +278,15 @@ pod(.70,-1.10,4.92,2.38,.150,(.02,.03,.05)); st.box((.58,4.99,-1.15),(.82,5.10,-
 # nose probe, angle-of-attack cones, side probe, slicer aerials in front of the canopy, other aerials
 st.tube([(0,0,-.262),(0,.02,-.262),(0,.30,-.262),(0,.33,-.264),(0,.47,-.272),(0,.56,-.279)],[.006,.0085,.0125,.020,.030,.040],12,(.30,.30,.295))
 for sd in(1,-1):
-    h=float(hw(2.02))-.004; st.tube([(sd*(h-.01),2.10,-.10),(sd*(h+.03),2.03,-.10),(sd*(h+.045),1.90,-.10)],[.030,.022,.004],10,(.22,.22,.22))
+    h=float(hw(2.62))-.012; st.tube([(sd*(h-.02),2.80,.03),(sd*(h+.03),2.68,.03),(sd*(h+.05),2.47,.03)],[.030,.022,.004],10,(.22,.22,.22))
     for xx,s in((.055,2.46),(.155,2.52)): z=onbody(s,xx); st.box((sd*xx-.004,s,z-.02),(sd*xx+.004,s+.115,z+.095),GR,taper=(.7,.55))
     st.box((sd*.775-.012,4.98,-.56),(sd*.775+.012,5.10,-.51),(.42,.03,.02) if sd<0 else (.02,.34,.08),taper=(.6,.8))
-st.tube([(.565,2.74,-.13),(.615,2.69,-.13),(.62,2.56,-.13)],[.012,.012,.008],8,(.28,.28,.28))
+st.tube([(.485,2.30,-.02),(.545,2.27,-.02),(.55,2.13,-.02)],[.012,.012,.008],8,(.28,.28,.28))
 def blade(s,z,h,c,k=.55,x=0.): st.fan([(x+.008,s,z),(x+.008,s+c,z),(x+.004,s+c+abs(h)*.25,z+h),(x+.004,s+c*(1-k)+abs(h)*.25,z+h)],col=GR,flip=h<0); st.fan([(x-.008,s,z),(x-.008,s+c,z),(x-.004,s+c+abs(h)*.25,z+h),(x-.004,s+c*(1-k)+abs(h)*.25,z+h)],col=GR,flip=h>0); st.grid([[(x+.008,s,z),(x+.004,s+c*(1-k)+abs(h)*.25,z+h),(x+.004,s+c+abs(h)*.25,z+h),(x+.008,s+c,z)],[(x-.008,s,z),(x-.004,s+c*(1-k)+abs(h)*.25,z+h),(x-.004,s+c+abs(h)*.25,z+h),(x-.008,s+c,z)]],col=GR)
 blade(7.02,.77,.20,.26); blade(5.35,-.985,-.20,.24); blade(6.35,-.955,-.10,.14)
 st.tube([(0,7.55,.725),(0,7.56,.752),(0,7.57,.766)],[.07,.06,.02],14,LG) if 0 else st.box((-.055,7.50,.725),(.055,7.62,.768),LG,taper=(.75,.75))
 # gun: fairing on the left shoulder with its dark mouth
-gz=onbody(5.25,.70); gb=Part('g','stores'); gb.tube([(-.70,s,gz-.010+o) for s,o in((4.80,-.025),(4.92,.004),(5.10,.018),(5.35,.018),(5.7,.0),(6.0,-.03))],[.006,.040,.058,.062,.045,.006],14,LG,sx=1.25); gb.tube([(-.700,4.935,gz+.012),(-.700,4.965,gz+.016)],[.030,.032],12,(.012,.012,.012),sx=1.2); st.merge(gb)
+gz=onbody(5.75,.70); gb=Part('g','stores'); gb.tube([(-.70,s,gz-.010+o) for s,o in((5.42,-.030),(5.54,-.004),(5.72,.008),(5.95,.006),(6.25,-.008),(6.6,-.04))],[.006,.040,.058,.062,.045,.006],14,LG,sx=1.25); gb.tube([(-.700,5.535,gz+.000),(-.700,5.60,gz+.010)],[.046,.050],12,(.012,.012,.012),sx=1.2); st.merge(gb)
 # ---------- put it together ----------
 root=bpy.data.objects.new('f16',None); bpy.context.scene.collection.objects.link(root)
 body.merge(WR[0]); body.merge(WL[0]); body.merge(fin)
