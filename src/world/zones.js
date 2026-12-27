@@ -22,16 +22,22 @@ void airport(vec2 p, float sd, vec2 fw, float f1, inout vec3 c, inout vec3 bn, i
   float way = abs(p.y - ${F(AIR.way)}); if (way < 11. && p.x > ${F(AIR.road)}) { c = asp * .8; c = mix(c, vec3(.6), max(ln(way, .1, fw.y), ln(way - 10., .08, fw.y))); ro = .8; }
   if (sd < 9.) { c = tex2(1., p / 6.) * 1.5; ro = .85; }
 }
+// a big yard that has been patched, driven on and stained for years, with painted bays in some parts
+vec3 yard(vec2 p, vec2 fw, vec3 c) {
+  vec2 id = floor(p / vec2(41., 27.)); float h = gh(id), f1 = max(fw.x, fw.y); c *= 1.15 + .55 * h; vec2 e = abs(fract(p / vec2(41., 27.)) - .5) * vec2(41., 27.); c *= 1. - .35 * max(ln(e.x - 20.5, .12, fw.x), ln(e.y - 13.5, .12, fw.y));
+  float n = texture(noise3, vec3(p / 38., .2)).r, m = texture(noise3, vec3(p / 97., .7)).r; c *= mix(1., .80, smoothstep(.45, .80, n)); float tr = abs(p.y - 2040. + 26. * sin(p.x / 71.)); tr = min(tr, abs(p.y + 520. + 18. * sin(p.x / 53.))); c *= 1. - .35 * (smoothstep(1., .3, abs(tr - 1.6)) + smoothstep(1., .3, abs(tr - 5.4)));
+  c = mix(c, tex2(8., p / 7.) * vec3(.75, .85, .48), smoothstep(.60, .80, m) * .4); vec2 b = floor(p / vec2(82., 54.)); if (gh(b + 5.) > .45) { vec2 q = fract(p / vec2(4.1, 54.)); float on = step(.12, q.y) * step(q.y, .42); c = mix(c, vec3(.58, .56, .50), .7 * max(ln((q.x - .5) * 4.1, .08, fw.x) * on, ln((q.y - .42) * 54., .1, fw.y))); } return c;
+}
 void zoneSurf(int z, vec2 p, vec2 fw, float f1, float big, inout vec3 c, inout vec3 bn, inout float ro, inout vec3 em) {
   if (z == 0) { // the plaza around the bowl and the car park
     vec2 d = p - vec2(${F(W.x)}, ${F(W.z)}); float a = atan(d.y, d.x), r = length(d / vec2(${F(W.rx)}, ${F(W.rz)})); 
     if (p.x > -968.) { c = tex2(0., p / 6.) * 1.3 * (.75 + .5 * big); vec2 q = vec2(fract(p.y / 2.7) - .5, fract((p.x + 968.) / 19.)); float b = ln(q.x * 2.7, .07, fw.y) * step(q.y, .29) * step(26., abs(p.y + 760.)); c = mix(c, vec3(.62), b * .75); ro = .85; float ln_ = ln(p.x + 966., .2, fw.x); c = mix(c, vec3(.6), ln_); }
     else { c = tex2(7., p / 3.6) * mix(vec3(1.15, 1.08, .98), vec3(.72, .70, .70), step(.5, fract(a * 28. / 6.28318)) * .7 + .3 * smoothstep(.02, 0., abs(fract(r * 9.) - .5) - .06)); ro = .75; bn = texture(tilesN, vec3(p / 3.6, 7.)).xyz * 2. - 1.; } }
   else if (z == 1) { // hard standing, gravel under the transformers
-    c = slabs(p, 9., fw) * .85 * (.7 + .6 * big); ro = .85; if (p.x < 2255. && p.x > 2052. && p.y > -616. && p.y < -566.) c = tex2(11., p / 5.) * .9; float y = max(ln(p.y + 562., .15, fw.y), ln(abs(p.y + 420.) - 0., .15, fw.y)); c = mix(c, vec3(.55, .42, .06), y * .7); }
+    c = yard(p, fw, slabs(p, 9., fw) * .85 * (.7 + .6 * big)); ro = .85; if (p.x < 2255. && p.x > 2052. && p.y > -616. && p.y < -566.) c = tex2(11., p / 5.) * .9; float y = max(ln(p.y + 562., .15, fw.y), ln(abs(p.y + 420.) - 0., .15, fw.y)); c = mix(c, vec3(.55, .42, .06), y * .7); }
   else if (z == 2) { // ballast, sleepers and rails; the goods yard
     if (p.y < 1946.) { c = tex2(11., p / 4.) * vec3(.62, .55, .48) * (.75 + .5 * big); ro = .95; float q = (p.y - ${F(TRACKS[0])}) / 11.4, n = floor(q + .5), o = abs(q - n) * 11.4; float in_ = step(-.5, n) * step(n, 9.5) * step(230., p.x); float sl = step(o, 1.3) * smoothstep(.34, .30, abs(fract(p.x / .65) - .5)); float nr = 1. - smoothstep(.05, .35, f1); c = mix(c, vec3(.17, .15, .13), in_ * mix(.35 * step(o, 1.3), sl, nr)); float rl = ln(o - .72, .045, fw.y); c = mix(c, vec3(.42, .40, .38), in_ * rl * mix(.6, 1., nr)); if (p.x > 230. && p.x < 470. && abs(fract(q) - .5) < .30 && q > 0. && q < 9.) { c = tex2(7., p / 3.) * .95; c = mix(c, vec3(.6, .5, .1), ln(abs(fract(q) - .5) - .27, .012, fw.y / 11.4)); } if (p.x < 200.) c = tex2(7., p / 3.6) * mix(1.05, .8, step(.5, fract((p.x + p.y) / 12.))); }
-    else { c = mix(tex2(0., p / 6.) * 1.25, slabs(p, 6., fw) * .7, smoothstep(.42, .58, tex2(2., p / 210.).g)) * (.75 + .5 * big); ro = .85; c = mix(c, vec3(.55, .42, .06), max(ln(p.y - 1980., .12, fw.y), ln(p.y - 2150., .12, fw.y)) * .7); } }
+    else { c = mix(tex2(0., p / 6.) * 1.25, slabs(p, 6., fw) * .7, smoothstep(.42, .58, tex2(2., p / 210.).g)) * (.75 + .5 * big); c = yard(p, fw, c); ro = .85; c = mix(c, vec3(.55, .42, .06), max(ln(p.y - 1980., .12, fw.y), ln(p.y - 2150., .12, fw.y)) * .7); } }
   else if (z == 3) { // the cathedral square: a star in light and dark stone
     vec2 d = p - vec2(${F(LM.church.x)}, 735.); float a = atan(d.y, d.x), r = length(d); vec3 st = tex2(7., p / 2.6); float s = step(.5, fract(a * 8. / 6.28318 + .25 + (r < 26. ? .5 : 0.))); c = st * mix(vec3(1.25, 1.12, .95), vec3(.72, .62, .54), s * step(r, 52.)); c = mix(c, vec3(.75, .72, .66), ln(r - 26., .6, f1) + ln(r - 52., .6, f1)); ro = .7; bn = texture(tilesN, vec3(p / 2.6, 7.)).xyz * 2. - 1.; }
   else { // lawns and terraces of the hotel

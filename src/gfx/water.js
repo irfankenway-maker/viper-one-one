@@ -16,9 +16,9 @@ export class Water {
       vec3 nm(vec2 u) { return texture2D(wn, u).xyz * 2. - 1.; }
       void main() { vec2 p = wp.xz; vec3 V = cameraPosition - wp; float D = length(V); V /= D; float t = time;
         const mat2 R1 = mat2(.81, .59, -.59, .81), R2 = mat2(.36, -.93, .93, .36), R3 = mat2(-.74, .67, -.67, -.74);
-        vec3 a = nm(R1 * p / 21. + t * vec2(.020, .012)), b = nm(R2 * p / 47. - t * vec2(.012, .009)), c = nm(R3 * p / 163. + t * vec2(.006, -.004)), e = nm(p / 6.3 + t * vec2(-.05, .04)), c2 = nm(R1 * p / 611. + t * vec2(.002, .001)); float near = exp(-D / 420.), mid = exp(-D / 2600.);
-        // calm and windy patches, much larger than the waves; waves smaller than a pixel turn into roughness
-        float wind = nm(R2 * p / 9100.).z * .5 + .5, wind2 = nm(R3 * p / 5300. + .37).z * .5 + .5; wind = .55 + .75 * smoothstep(.25, .75, wind * .5 + wind2 * .5); float fp = D * .0011 / sqrt(max(V.y, .03)); vec4 kk = 1. / (1. + pow(vec4(fp) / vec4(.9, 2.6, 5.5, 18.), vec4(2.))); float lost = 1. - dot(kk, vec4(.2, .3, .3, .2));
+        vec3 big = nm(R2 * p / 3100.); p += 22. * big.xy; vec3 a = nm(R1 * p / 21. + t * vec2(.020, .012)), b = nm(R2 * p / 47. - t * vec2(.012, .009)), c = nm(R3 * p / 163. + t * vec2(.006, -.004)), e = nm(p / 6.3 + t * vec2(-.05, .04)), c2 = nm(R1 * p / 611. + t * vec2(.002, .001)); float near = exp(-D / 420.), mid = exp(-D / 2600.);
+        p = wp.xz; // calm and windy patches, much larger than the waves; waves smaller than a pixel turn into roughness
+        float wind = .55 + .75 * smoothstep(-.5, .5, big.z * .6 + c2.z * .4); float fp = D * .0011 / sqrt(max(V.y, .03)); vec4 kk = 1. / (1. + pow(vec4(fp) / vec4(.9, 2.6, 5.5, 18.), vec4(2.))); float lost = 1. - dot(kk, vec4(.2, .3, .3, .2));
         vec2 s = (a.xy * .62 * kk.y + b.xy * .62 * kk.z + c.xy * .40 * kk.w + e.xy * .45 * kk.x * near + c2.xy * .22) * wind; float str = .20; 
         // the jet's own wash when it skims the water
         float foam = 0.; if (wake.w > 0.) { vec2 q = p - wake.xy; float al = dot(q, wakeD), ac = abs(dot(q, vec2(-wakeD.y, wakeD.x))); float w = 5. + max(-al, 0.) * .11; if (al < 8. && al > -260.) { float m = exp(-pow(ac / w, 2.) * 2.) * smoothstep(8., -10., al) * exp(al / 120.) * wake.w; s += a.yx * m * 3.; foam += m * smoothstep(.35, .75, e.z * .5 + b.z * .6) * .8; } }
