@@ -42,18 +42,22 @@ void main() { vec3 c = texture2D(map, uv_).rgb * 4.; c += texture2D(map, uv_ + p
 const UP = /* glsl */`varying vec2 uv_; uniform sampler2D map, add; uniform vec2 px; uniform float mixv;
 void main() { vec3 c = texture2D(map, uv_ + px * vec2(-2., 0.)).rgb + texture2D(map, uv_ + px * vec2(2., 0.)).rgb + texture2D(map, uv_ + px * vec2(0., 2.)).rgb + texture2D(map, uv_ + px * vec2(0., -2.)).rgb; c += 2. * (texture2D(map, uv_ + px * vec2(-1., 1.)).rgb + texture2D(map, uv_ + px).rgb + texture2D(map, uv_ + px * vec2(1., -1.)).rgb + texture2D(map, uv_ - px).rgb); gl_FragColor = vec4(c / 12. * mixv + texture2D(add, uv_).rgb, 1.); }`;
 const FINAL = /* glsl */`
-varying vec2 uv_; uniform sampler2D scene, cloud, bloom, depth, fxT; uniform vec2 fpx; uniform float fxOn; uniform vec2 cpx, spx; uniform vec2 nf; uniform float expo, dark, tunnel, red, grain, aspect, sharpen, rush, cloudOn; uniform vec4 shock[3];
+varying vec2 uv_; uniform sampler2D scene, cloud, bloom, depth, fxT; uniform vec2 fpx; uniform float fxOn; uniform vec2 cpx, spx; uniform vec2 nf; uniform mat4 mbM; uniform vec3 mbJ; uniform vec2 mbT; uniform float mb, mbL; uniform float expo, dark, tunnel, red, grain, aspect, sharpen, rush, cloudOn; uniform vec4 shock[3];
 float lin(float z) { return nf.x * nf.y / (nf.y - z * (nf.y - nf.x)); }
 vec3 aces(vec3 v) { v = mat3(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777) * v; vec3 a = v * (v + .0245786) - .000090537, b = v * (.983729 * v + .4329510) + .238081; return clamp(mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602) * (a / b), 0., 1.); }
 vec3 at(vec2 u) { return texture2D(scene, u).rgb; }
+// 1 where the picture may smear: not on our own jet, and not on the cockpit
+float free_(vec2 u, float d) { if (d < .0215) return 0.; float z = lin(d); return step(10.5, distance(vec3((u * 2. - 1.) * mbT, -1.) * z, mbJ)); }
 // the cloud in front of something at distance z: nine small pixels under a smooth hill of weights, those at the same distance count most
 vec4 cloudAt(vec2 u, float z) { vec2 g = u / cpx, b = floor(g), f = g - b - .5; vec4 s = vec4(0.); float w = 0.; for (int i = 0; i < 9; i++) { vec2 o = vec2(float(i % 3 - 1), float(i / 3 - 1)), q = (b + o + .5) * cpx, m = abs(f - o); m = mix(.75 - m * m, .5 * (1.5 - m) * (1.5 - m), step(.5, m)); float k = m.x * m.y; if (cloudOn < 1.5) { float dd = texture2D(depth, q).r, zz = lin(dd); if (zz < 60. || dd >= 1.) zz = 1e5; k = (k + .0005) / (.02 + min(1., abs(zz - z) / (z * .35 + 1.))); } s += texture2D(cloud, q) * k; w += k; } s /= w; s.rgb /= max(1. - max(s.r, max(s.g, s.b)) * .35, .08); return s; }
 void main() {
   vec2 u = uv_; 
   for (int i = 0; i < 3; i++) { vec4 s = shock[i]; if (s.w > 0.) { vec2 d = (uv_ - s.xy) * vec2(aspect, 1.); float r = length(d), k = (r - s.z) / .007; u -= normalize(d + 1e-5) * exp(-k * k) * s.w * vec2(1. / aspect, 1.); } }
-  vec3 c = at(u); 
-  if (rush > 0.) { vec2 d = (u - .5) * rush * dot(u - .5, u - .5); vec3 q = c; for (int i = 1; i < 5; i++) q += at(u - d * float(i)); c = mix(c, q / 5., .85); }
-  if (sharpen > 0.) { vec3 n = at(u + vec2(0., spx.y)), s = at(u - vec2(0., spx.y)), e = at(u + vec2(spx.x, 0.)), w = at(u - vec2(spx.x, 0.)); vec3 lo = min(c, min(min(n, s), min(e, w))), hi = max(c, max(max(n, s), max(e, w))); c = clamp(c + (c * 4. - n - s - e - w) * sharpen * .25, lo, hi); }
+  vec3 c = at(u); float still = 1.;
+  if (mb > 0.) { float d0 = texture2D(depth, uv_).r; if (free_(uv_, d0) > 0.) { vec4 q = mbM * vec4(uv_ * 2. - 1., d0 * 2. - 1., 1.); vec2 ve = (uv_ - (q.xy / q.w * .5 + .5)) * mb; float L = length(ve * vec2(aspect, 1.)); ve *= min(1., mbL / max(L, 1e-5)); still = 1. - smoothstep(.001, .004, L);
+    if (L > .0008) { float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5, w = 1.; vec3 q3 = c; for (int i = 0; i < MB_N; i++) { vec2 p = clamp(u + ve * ((float(i) + .5 + j) / float(MB_N) - .5), .001, .999); float k = free_(p, texture2D(depth, p).r); q3 += min(at(p), vec3(24.)) * k; w += k; } c = q3 / w; } } }
+  if (rush > 0. && mb <= 0.) { vec2 d = (u - .5) * rush * dot(u - .5, u - .5); vec3 q = c; for (int i = 1; i < 5; i++) q += at(u - d * float(i)); c = mix(c, q / 5., .85); }
+  if (sharpen * still > .01) { vec3 n = at(u + vec2(0., spx.y)), s = at(u - vec2(0., spx.y)), e = at(u + vec2(spx.x, 0.)), w = at(u - vec2(spx.x, 0.)); vec3 lo = min(c, min(min(n, s), min(e, w))), hi = max(c, max(max(n, s), max(e, w))); c = clamp(c + (c * 4. - n - s - e - w) * sharpen * still * .25, lo, hi); }
   if (cloudOn > 0.) { // clouds are drawn small. Where land meets sky one pixel holds both: each part gets its own cloud, or a pale line stays
     float d0 = texture2D(depth, u).r, dn = texture2D(depth, u + vec2(0., spx.y)).r, ds = texture2D(depth, u - vec2(0., spx.y)).r, de = texture2D(depth, u + vec2(spx.x, 0.)).r, dw = texture2D(depth, u - vec2(spx.x, 0.)).r; float hi = max(d0, max(max(dn, ds), max(de, dw))), lo = min(d0, min(min(dn, ds), min(de, dw)));
     if (hi < 1. || lo >= 1. || lin(lo) < 60.) { if (d0 >= 1. || cloudOn < 1.5 && lin(d0) > 60.) { vec4 s = cloudAt(u, d0 >= 1. ? 1e5 : lin(d0)); float K = min(texture2D(scene, u).a, 1.); /* less than 1 behind the canopy glass, which lies in front of the clouds */ c = c * mix(1., s.a, K) + s.rgb * K; } }
@@ -72,7 +76,7 @@ export class Pipeline {
     const u = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { value: v }]));
     this.mCloud = pass(CLOUD_FS, { ...u({ depth: null, hist: null, inv: new THREE.Matrix4(), prev: new THREE.Matrix4(), cam: new THREE.Vector3(), nf: new THREE.Vector2(), frame: 0, keep: 0 }), sky: U.sky, sunDir: U.sunDir, sunCol: U.sunCol, haze: U.haze, noise3: U.noise3, time: U.time, flash: U.flash, flashCol: U.flashCol }, { STEPS: this.steps });
     this.mDown = pass(DOWN, u({ map: null, px: new THREE.Vector2(), cut: 0, fxT: null, fxk: 0 })); this.mUp = pass(UP, u({ map: null, add: null, px: new THREE.Vector2(), mixv: 1 }));
-    this.mFinal = pass(FINAL, u({ scene: null, cloud: null, bloom: null, depth: null, cpx: new THREE.Vector2(), spx: new THREE.Vector2(), nf: new THREE.Vector2(), expo: .62, dark: 0, tunnel: 0, red: 0, grain: 0, aspect: 1, sharpen: .35, rush: 0, cloudOn: 1, shock: this.shock, fxT: null, fpx: new THREE.Vector2(), fxOn: 0 }));
+    this.mFinal = pass(FINAL, u({ scene: null, cloud: null, bloom: null, depth: null, cpx: new THREE.Vector2(), spx: new THREE.Vector2(), nf: new THREE.Vector2(), expo: .62, dark: 0, tunnel: 0, red: 0, grain: 0, aspect: 1, sharpen: .35, rush: 0, cloudOn: 1, shock: this.shock, fxT: null, fpx: new THREE.Vector2(), fxOn: 0, mb: 0, mbL: .04, mbM: new THREE.Matrix4(), mbJ: new THREE.Vector3(), mbT: new THREE.Vector2() }), { MB_N: 10 }); this.blur = 0; this.jetAt = null; this.dt = 1 / 60; this.mbP = new THREE.Matrix4(); this.mbC = new THREE.Vector3(1e9, 0, 0); this.mbF = new THREE.Vector3(); this.mbV = new THREE.Vector3();
     this.look = this.mFinal.uniforms;
   }
   rt(w, h, o = {}) { return new THREE.WebGLRenderTarget(Math.max(1, w | 0), Math.max(1, h | 0), { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, ...o }); }
@@ -84,6 +88,10 @@ export class Pipeline {
   }
   drop() { for (const t of [this.main, this.ft, ...(this.cl || []), ...(this.bl || []), ...(this.bu || [])]) t?.dispose(); this.main?.depthTexture?.dispose(); }
   full(mat, target) { this.quad.material = mat; this.r.setRenderTarget(target); this.r.render(this.sc, this.cam2); }
+  // where every point of the picture was one frame ago. A camera that jumped has no past
+  smear(cam) {
+    const f = this.look, V = cam.matrixWorldInverse, P = this.tmp.multiplyMatrices(cam.projectionMatrix, V), d = cam.position.distanceTo(this.mbC), F = this.mbV.set(0, 0, -1).applyQuaternion(cam.quaternion), cut = d > 45 || F.dot(this.mbF) < .93; f.mb.value = this.blur > 0 && !cut ? this.blur * Math.min(2, Math.max(.2, 1 / 60 / Math.max(this.dt, 1e-3))) : 0;
+    f.mbL.value = .018 + .0035 * this.blur; f.mbM.value.copy(cam.matrixWorld).multiply(cam.projectionMatrixInverse).premultiply(this.mbP); this.mbP.copy(P); this.mbC.copy(cam.position); this.mbF.copy(F); const t = Math.tan(cam.fov * Math.PI / 360); f.mbT.value.set(t * cam.aspect, t); if (this.jetAt) f.mbJ.value.copy(this.jetAt).applyMatrix4(V); else f.mbJ.value.set(0, 0, 1e6); }
   render(scene, cam, over) {
     const r = this.r, m = this.main; this.frame++; r.setRenderTarget(m); r.clear(true, true, false); r.render(scene, cam);
     const f = this.look; f.cloudOn.value = this.clouds ? (cam.position.y < CLOUD.lo - 40 ? 2 : 1) : 0;
@@ -95,7 +103,7 @@ export class Pipeline {
     if (over) { r.setRenderTarget(m); const ac = r.autoClear, gl = r.getContext(); r.autoClear = false; gl.depthRange(0, .02); r.render(over.scene, over.cam); gl.depthRange(0, 1); r.autoClear = ac; }   // the cockpit, drawn on top with its own near distance
     let src = m; for (let i = 0; i < this.levels; i++) { const d = this.mDown.uniforms; d.map.value = src.texture; d.px.value.set(1 / src.width, 1 / src.height); d.cut.value = i ? 0 : 1.5; d.fxk.value = i ? 0 : f.fxOn.value; d.fxT.value = this.ft.texture; this.full(this.mDown, this.bl[i]); src = this.bl[i]; }
     for (let i = this.levels - 2; i >= 0; i--) { const d = this.mUp.uniforms; d.map.value = src.texture; d.add.value = this.bl[i].texture; d.px.value.set(1 / src.width, 1 / src.height); d.mixv.value = .82; this.full(this.mUp, this.bu[i]); src = this.bu[i]; }
-    f.scene.value = m.texture; f.bloom.value = src.texture; f.depth.value = m.depthTexture; f.cpx.value.set(1 / (this.cw || 1), 1 / (this.ch || 1)); f.spx.value.set(1 / this.w, 1 / this.h); f.nf.value.set(cam.near, cam.far); f.grain.value = this.frame % 97; f.aspect.value = this.w / this.h; this.full(this.mFinal, null);
+    this.smear(cam); f.scene.value = m.texture; f.bloom.value = src.texture; f.depth.value = m.depthTexture; f.cpx.value.set(1 / (this.cw || 1), 1 / (this.ch || 1)); f.spx.value.set(1 / this.w, 1 / this.h); f.nf.value.set(cam.near, cam.far); f.grain.value = this.frame % 97; f.aspect.value = this.w / this.h; this.full(this.mFinal, null);
   }
 }
 // One big shadow picture of the whole city, drawn once, plus a small sharp one that follows the jet.
