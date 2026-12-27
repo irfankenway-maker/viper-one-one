@@ -14,8 +14,11 @@ export const SETS = [
   { k: 'mb', n: 'Motion blur', slide: true, opts: [[0, 'Off'], [.25, '25%'], [.5, '50%'], [.75, '75%'], [1, '100%']] },
   { k: 'shake', n: 'Camera shake', opts: [[1, 'On'], [0, 'Off']] },
   { k: 'rum', n: 'Controller rumble', opts: [[true, 'On'], [false, 'Off']] },
+  { k: 'nv', n: 'Night vision colour', opts: [['green', 'Green'], ['white', 'White']] },
   { k: 'self', n: 'Update by itself', deck: true, opts: [[true, 'On'], [false, 'Off']] },
 ];
+// chosen on the weapons page
+export const TOD = { k: 'tod', n: 'Time of day', opts: [['random', 'Random'], ['dawn', 'Dawn'], ['noon', 'Midday'], ['sunset', 'Sunset'], ['dusk', 'Dusk'], ['night', 'Night']] };
 const K = [
   ['Fly', 'Left stick', 'W A S D or arrow keys', 'Left thumb, anywhere on the left side'],
   ['Faster, afterburner', 'Hold R2', 'Hold Shift', 'Hold BOOST'],
@@ -30,6 +33,7 @@ const K = [
   ['Rudder', 'L1 and R1', 'Q and E', ''],
   ['Look around', 'Right stick', '', 'Drag on the right side'],
   ['Cockpit', 'Press the right stick, or D-pad up', 'V', 'The eye button'],
+  ['Night vision, at night and dusk', 'View button, left of the screen', 'N', 'The goggles button'],
   ['Pause', 'Menu button', 'Esc', 'The pause button'],
 ];
 export const KEYS = (kind) => { const n = kind === 'pad' ? 1 : kind === 'touch' ? 3 : 2; return `<table>${K.filter((r) => r[n]).map((r) => `<tr><td>${r[0]}</td><td>${r[n]}</td></tr>`).join('')}</table>`; };
