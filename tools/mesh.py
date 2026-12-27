@@ -2,6 +2,7 @@
 import bpy, numpy as np, math
 from math import pi, sin, cos, tan, radians
 S0 = 8.6                                   # station that becomes the origin (about where the jet balances)
+ZO = 0.                                    # lift of the whole model; the F-16 uses it to put the pilot's eyes at the game's eye point
 def spline(xs, ys):                        # smooth, never overshooting (monotone cubic)
     x=np.array(xs,float); y=np.array(ys,float); h=np.diff(x); d=np.diff(y)/h; m=np.zeros(len(x)); m[0]=d[0]; m[-1]=d[-1]
     for i in range(1,len(x)-1):
@@ -73,7 +74,7 @@ class Part:
         for m in s.mats: me.materials.append(mats[m])
         me.polygons.foreach_set('material_index',s.M); lv=np.zeros(len(me.loops),int); me.loops.foreach_get('vertex_index',lv)
         uv=me.uv_layers.new(name='UVMap'); uv.data.foreach_set('uv',UV[lv].ravel()); ca=me.color_attributes.new('Col','FLOAT_COLOR','CORNER'); ca.data.foreach_set('color',np.concatenate([C[lv],np.ones((len(lv),1))],1).ravel())
-        ob=bpy.data.objects.new(s.name,me); bpy.context.scene.collection.objects.link(ob); ob.location=(pv[0],S0-pv[1],pv[2])
+        ob=bpy.data.objects.new(s.name,me); bpy.context.scene.collection.objects.link(ob); ob.location=(pv[0],S0-pv[1],pv[2]+ZO)
         import bmesh; b=bmesh.new(); b.from_mesh(me); bmesh.ops.remove_doubles(b,verts=b.verts,dist=1e-5); bmesh.ops.dissolve_degenerate(b,dist=1e-5,edges=b.edges)
         if fix: bmesh.ops.recalc_face_normals(b,faces=b.faces)
         b.to_mesh(me); b.free()
