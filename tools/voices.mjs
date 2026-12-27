@@ -1,0 +1,1 @@
+import { LINES, clipId } from '../src/data/lines.js'; const o = {}; for (const v of Object.values(LINES)) for (const s of v) for (const [w, t] of s) o[clipId(w, t)] = [w, t]; console.log(JSON.stringify(o));

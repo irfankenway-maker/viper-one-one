@@ -1,0 +1,44 @@
+// The sea: small waves from two moving normal fields, the sky mirrored in them, the low sun as a glitter path, the city as a soft reflection.
+import * as THREE from 'three'; import { U, SKY_GLSL } from './common.js';
+export function makeWaterNormals(n = 256) {   // tiling ripples from many sine waves, made once
+  const h = new Float32Array(n * n), W = []; let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 46; i++) { const k = 2 + Math.floor(r() * 5 + (i / 46) * 22), a = (r() - .5) * 2.6 + .4; const fx = Math.round(Math.cos(a) * k), fy = Math.round(Math.sin(a) * k); if (fx || fy) W.push([fx, fy, r() * 6.283, 1 / Math.pow(Math.hypot(fx, fy), 1.05)]); }
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let v = 0; for (const [a, b, p, w] of W) { const q = Math.sin(((a * x + b * y) / n) * 6.28318 + p); v += (1 - Math.abs(q)) * w; } h[y * n + x] = v; }
+  const d = new Uint8Array(n * n * 4), k = 2.1; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const a = (h[y * n + (x + 1) % n] - h[y * n + (x + n - 1) % n]) * k, b = (h[((y + 1) % n) * n + x] - h[((y + n - 1) % n) * n + x]) * k, i = (y * n + x) * 4; d[i] = 127.5 - a * 127; d[i + 1] = 127.5 - b * 127; d[i + 2] = Math.min(255, h[y * n + x] * 26); d[i + 3] = 255; }
+  const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+}
+export class Water {
+  constructor(scene, coast) {
+    const geo = new THREE.CircleGeometry(42000, 72); geo.rotateX(-Math.PI / 2); this.mirror = { value: null }; this.mirM = { value: new THREE.Matrix4() }; this.mirOn = { value: 0 };
+    this.mat = new THREE.ShaderMaterial({ uniforms: { sky: U.sky, sunDir: U.sunDir, sunCol: U.sunCol, haze: U.haze, time: U.time, wn: { value: makeWaterNormals() }, mirror: this.mirror, mirM: this.mirM, mirOn: this.mirOn, sunMap: U.sunMap, sunMat: U.sunMat, flash: U.flash, flashCol: U.flashCol, coast: { value: coast || null }, wake: { value: new THREE.Vector4(0, 0, 0, 0) }, wakeD: { value: new THREE.Vector2() } },
+      vertexShader: 'varying vec3 wp; void main() { vec4 p = modelMatrix * vec4(position, 1.); wp = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }',
+      fragmentShader: SKY_GLSL + /* glsl */`varying vec3 wp; uniform float time, mirOn; uniform sampler2D wn, mirror; uniform mat4 mirM, sunMat; uniform highp sampler2DShadow sunMap; uniform vec4 flash, wake; uniform vec3 flashCol; uniform vec2 wakeD; ${coast ? 'uniform sampler2D coast;' : ''}
+      vec3 nm(vec2 u) { return texture2D(wn, u).xyz * 2. - 1.; }
+      void main() { vec2 p = wp.xz; vec3 V = cameraPosition - wp; float D = length(V); V /= D; float t = time;
+        vec3 a = nm(p / 21. + t * vec2(.020, .012)), b = nm(p.yx / 47. - t * vec2(.012, .009)), c = nm(p / 163. + t * vec2(.006, -.004)), e = nm(p / 6.3 + t * vec2(-.05, .04)); float near = exp(-D / 420.), mid = exp(-D / 2600.);
+        vec2 s = a.xy * .55 * mid + b.xy * .60 * (.25 + .75 * mid) + c.xy * .42 + e.xy * .45 * near; float str = .20; 
+        // the jet's own wash when it skims the water
+        float foam = 0.; if (wake.w > 0.) { vec2 q = p - wake.xy; float al = dot(q, wakeD), ac = abs(dot(q, vec2(-wakeD.y, wakeD.x))); float w = 5. + max(-al, 0.) * .11; if (al < 8. && al > -260.) { float m = exp(-pow(ac / w, 2.) * 2.) * smoothstep(8., -10., al) * exp(al / 120.) * wake.w; s += a.yx * m * 3.; foam += m * smoothstep(.35, .75, e.z * .5 + b.z * .6) * .8; } }
+        vec3 n = normalize(vec3(s.x * str, 1., s.y * str)); float c0 = max(dot(n, V), .02); float F = .02 + .98 * pow(1. - c0, 5.); float rough = 1. - mid; F = mix(F, F * .62, rough * .55);
+        vec3 r = reflect(-V, n); r.y = abs(r.y) + .02 * rough; r = normalize(r); vec3 sk = skyAt(normalize(vec3(r.x, r.y + .015, r.z)), 2.5 + 2. * rough); sk = min(sk, vec3(1., .74, .50) * (.95 + 2.3 * exp(-9. * acos(clamp(dot(r, sunDir), -1., 1.)))));
+        if (mirOn > 0.) { vec4 q = mirM * vec4(wp, 1.); vec2 u = q.xy / q.w * .5 + .5; u += n.xz * vec2(.22, .5) * (.25 + .75 * near); vec4 m = texture2D(mirror, clamp(u, .002, .998)); sk = mix(sk, m.rgb, m.a * mirOn); }
+        float sh = 1.; vec4 q = sunMat * vec4(wp + vec3(0., 5., 0.), 1.); /* the shadow picture holds a flat plate at quay height here */ vec3 z = q.xyz * .5 + .5; if (z.x > .002 && z.y > .002 && z.x < .998 && z.y < .998 && z.z < 1.) sh = texture(sunMap, z - vec3(0., 0., .001));
+        vec3 deep = vec3(.020, .062, .074), shal = vec3(.045, .118, .108); float sd = 200.; ${coast ? 'sd = -(texture2D(coast, p / 8192. + .5).r - .5) * 512.; float in_ = step(max(abs(p.x), abs(p.y)), 4090.); sd = mix(300., sd, in_);' : ''}
+        vec3 body = mix(shal, deep, smoothstep(0., 90., sd)) * (.55 + 1.1 * sh * max(sunDir.y * 3., 0.)); 
+        ${coast ? 'float edge = smoothstep(14., 0., sd + sin(t * .7 + p.x * .03) * 2.5) * smoothstep(.25, .8, a.z + b.z * .5); foam += edge * .55;' : ''}
+        vec3 h = normalize(sunDir + V); float nh = max(dot(n, h), 0.); float pw = mix(700., 38., rough); float g = pow(nh, pw) * pw * .07; float gl = g * (.02 + .98 * pow(1. - max(dot(h, V), 0.), 5.)) * mix(9., 1.9, rough); gl = 2.6 * (1. - exp(-gl / 2.6)) * (.45 + .9 * smoothstep(.35, .75, a.z * .5 + b.z * .5) + .5 * rough); 
+        float cap = smoothstep(.80, .97, c.z * .5 + b.z * .55) * .25 * mid; vec3 col = mix(body, sk, F) + sunCol * gl * sh * .55; col = mix(col, (vec3(.55, .57, .6) + sunCol * .12 * sh), clamp(foam + cap * .35, 0., .85));
+        if (flash.w > 0.) { vec3 f = flash.xyz - wp; float fd = dot(f, f); vec3 h2 = normalize(normalize(f) + V); col += flashCol * flash.w * (pow(max(dot(n, h2), 0.), 60.) * 1.5 + .02) / (1. + fd / 4000.); }
+        gl_FragColor = vec4(applyHaze(col, cameraPosition, wp), 1.); }` });
+    this.mesh = new THREE.Mesh(geo, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 10; scene.add(this.mesh); this.rt = null; this.mc = new THREE.PerspectiveCamera(); this.on = true; this.tick = 0;
+  }
+  // The city mirrored: drawn small, from under the water, with only the far-off shapes. `prep` hides what is not wanted.
+  reflect(r, scene, cam, size, prep) {
+    if (!this.on || cam.position.y > 900) { this.mirOn.value = 0; return; } const w = Math.max(64, size[0]), h = Math.max(64, size[1]); if (!this.rt || this.rt.width !== w || this.rt.height !== h) { this.rt?.dispose(); this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: true }); this.mirror.value = this.rt.texture; }
+    this.mirOn.value = 1 - THREE.MathUtils.smoothstep(cam.position.y, 500, 900); const m = this.mc; m.projectionMatrix.copy(cam.projectionMatrix); m.projectionMatrixInverse.copy(cam.projectionMatrixInverse); m.near = cam.near; m.far = cam.far;
+    const M = m.matrixWorld.copy(cam.matrixWorld), S = REF; M.premultiply(S); M.multiply(FLIPX); m.matrixAutoUpdate = false; m.matrix.copy(M); M.decompose(m.position, m.quaternion, m.scale); m.matrixWorldInverse.copy(M).invert(); 
+    // the picture comes out swapped left to right, which is fine: it is looked up with the same matrices
+    const undo = prep(); this.mesh.visible = false; U.clip.value = .2; const col = r.getClearColor(new THREE.Color()).clone(), al = r.getClearAlpha(); r.setClearColor(0, 0); r.setRenderTarget(this.rt); r.clear(); m.matrixWorldAutoUpdate = false; r.render(scene, m); r.setClearColor(col, al); U.clip.value = -1e4; this.mesh.visible = true; undo(); this.mirM.value.multiplyMatrices(m.projectionMatrix, m.matrixWorldInverse);
+  }
+}
+const REF = new THREE.Matrix4().makeScale(1, -1, 1), FLIPX = new THREE.Matrix4().makeScale(-1, 1, 1);
