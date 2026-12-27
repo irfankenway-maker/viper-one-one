@@ -15,6 +15,9 @@ function shore(x, z) {
   const w = BR.half + ss(-800, -2700, x) * 1500 + 250 * ss(1350, 1750, x) * (1 - ss(2650, 3050, x)) - 70 * ss(3000, 4300, x);
   const a = Math.abs(z - mid(x) - 120 * ss(1350, 1750, x) * (1 - ss(2650, 3050, x))) - w, b = x + 2560 + 210 * Math.sin(z / 830 + 1) + 90 * Math.sin(z / 310) + ss(1800, 5000, Math.abs(z)) * 500; const k = 60, h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25;
 }
+// how much of a beach the shore is: 0 a quay wall, 1 a full strip of sand. The same sum stands in the ground shader
+export const beach = (x, z) => x > -1700 || x < -2940 ? 0 : Math.max(ss(1500, 1660, z) * ss(60, 150, Math.abs(z - AIR.way)), ss(1330, 1500, -z));
+export const SAND = 26;
 export function ground(x, z) {                                                                                         // height of the bare land
   const c = coast(x, z), far = Math.max(Math.abs(x), Math.abs(z)); if (c < 0 && far > HALF - 200) return -14; const d = Math.max(ss(2500, 5200, Math.abs(z)), ss(3000, 5600, x)); if (d <= 0) return QUAY;
   const r = 1 - Math.abs(fbm(x / 2900 + 3, z / 2900, 5) * 2 - 1), m = fbm(x / 6100, z / 6100 + 7, 3); const near = ss(30, 1500, c); return QUAY + d * near * (r * r * 640 * (.35 + m) + 60 * fbm(x / 700, z / 700, 3)) * (1 + .9 * ss(5000, 14000, Math.hypot(x, z)));
