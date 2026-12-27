@@ -1,10 +1,11 @@
 // The green symbols on the glass of the head-up display. Drawn from the flight itself and laid on the real world, only inside the glass.
-const D = Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), G = 'rgba(78,255,120,', K = 'rgba(0,26,8,.55)';
+const D = Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), G0 = 'rgba(78,255,120,', G1 = 'rgba(238,255,236,', K0 = 'rgba(0,26,8,.55)', K1 = 'rgba(0,18,6,.86)';
 export function pitHud(hud, S, T) {
   const { c, fl, cam } = S, g = hud.g, { w, h } = hud, E = S.edge; if (!E || !E.every((e) => e[2])) return; const [tl, tr, bl, br] = E.map(([x, y]) => [x * w, y * h]), W = Math.hypot(tr[0] - tl[0], tr[1] - tl[1]), k = W / 230; if (W < 40 || Math.max(tr[0], br[0]) < 0 || Math.min(tl[0], bl[0]) > w) return;
   const small = k < .62, V = hud.pv ||= fl.p.clone(), dirP = (x, y, z) => hud.proj(V.set(fl.p.x + x * 4000, fl.p.y + y * 4000, fl.p.z + z * 4000).clone(), cam), mix = (a, b, q) => [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q], on = (u, v) => mix(mix(tl, tr, u), mix(bl, br, u), v), roll = Math.atan2(tr[1] - tl[1], tr[0] - tl[0]), F = (n) => `600 ${Math.max(small ? 7.5 : 10, n * k)}px "Saira Condensed"`;
   g.save(); const r = .06; g.beginPath(); g.moveTo(...on(.012, r)); g.quadraticCurveTo(...on(.012, .012), ...on(.13, .012)); g.lineTo(...on(.87, .012)); g.quadraticCurveTo(...on(.988, .012), ...on(.988, r)); g.lineTo(...on(.988, .90)); g.lineTo(...on(.012, .90)); g.closePath(); g.clip();
   // two passes: a dark edge first, then the green, so it reads on white cloud too
+  const G = hud.nv ? G1 : G0, K = hud.nv ? K1 : K0; /* green on green would vanish in the goggles */
   const L = (lw, fn) => { g.beginPath(); fn(); g.lineWidth = (lw + 1.8) * Math.max(.7, k); g.strokeStyle = K; g.stroke(); g.lineWidth = lw * Math.max(.7, k); g.strokeStyle = G + '.95)'; g.stroke(); }, X = (t, x, y, n, al = 'center') => { g.font = F(n); g.textAlign = al; g.textBaseline = 'middle'; g.lineWidth = 2.4 * Math.max(.6, k); g.strokeStyle = K; g.strokeText(t, x, y); g.fillStyle = G + '1)'; g.fillText(t, x, y); };
   g.lineCap = 'butt'; const hv = Math.atan2(fl.vel.x, -fl.vel.z), sh = Math.sin(hv), ch = Math.cos(hv), sp = Math.max(60, fl.vel.length()), pt = (el, off) => { const e = el * D, o = off * D; const cx = Math.cos(e), lx = Math.sin(o); return dirP(sh * cx + ch * lx, Math.sin(e), -ch * cx + sh * lx); };
   // pitch ladder and horizon
