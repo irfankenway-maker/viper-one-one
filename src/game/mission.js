@@ -25,7 +25,7 @@ export class Mission {
   step(dt) {
     const { c, r } = this; this.t += dt; this.total += dt; if (c.dead) return; if (!r.cur && !r.q.length) this.idle += dt; else this.idle = 0; this.mood_(dt); if (this.over) return;
     if (this.state !== 'end') { const L = this.left; if (L <= 60 && this.told < 1) { this.told = 1; this.show('ONE MINUTE LEFT'); } else if (L <= 10 && this.told < 2) { this.told = 2; this.show('TEN SECONDS'); } if (L <= 0) { this.finish(false, true); return; } }
-    if (this.state === 'arrive') { if (this.t > 1.2 && !this.hi) { this.hi = true; this.say('hi_' + this.sortie.id, 'checkin'); if (this.round > 1) this.r.say('round'); } if (this.t > 12 || (this.t > 5 && !r.cur && !r.q.length)) this.begin(); }
+    if (this.state === 'arrive') { c.ground.show.prelude(this.sortie.arc.find((s) => s.at)?.at); if (this.t > 1.2 && !this.hi) { this.hi = true; this.say('hi_' + this.sortie.id, 'checkin'); if (this.round > 1) this.r.say('round'); } if (this.t > 12 || (this.t > 5 && !r.cur && !r.q.length)) this.begin(); }
     else if (this.state === 'fight') this.fight(dt); else if (this.state === 'rest') { const next = this.sortie.arc[this.i + 1], R = next?.k === 'ace' ? 7 : 4; if (this.t > R && !(r.cur?.pr >= 8 && this.t < R + 5)) { this.i++; this.begin(); } }
     else if (this.state === 'end' && (this.ending -= dt) <= 0) this.finish(true);
     this.chatter(dt); }
