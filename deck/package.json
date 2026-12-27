@@ -1,0 +1,34 @@
+{
+  "name": "viper-one-one-deck",
+  "productName": "Viper One-One",
+  "desktopName": "viperoneone.desktop",
+  "version": "0.2.0",
+  "description": "Viper One-One for Steam Deck and Linux",
+  "author": "Viper One-One",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "build": "cd .. && npm run build && rm -rf deck/dist && cp -r dist deck/dist && cd deck && electron-builder --linux AppImage --x64 --publish never && node manifest.cjs",
+    "start": "electron . --windowed"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "app.viperoneone.game",
+    "publish": null,
+    "afterPack": "./after-pack.cjs",
+    "electronLanguages": ["en-US"],
+    "files": ["main.cjs", "preload.cjs", "update.cjs", "art.cjs", "screen.cjs", "art/**", "dist/**"],
+    "toolsets": { "appimage": "1.0.3" },
+    "directories": { "output": "out", "buildResources": "res" },
+    "linux": {
+      "target": "AppImage",
+      "category": "Game",
+      "icon": "dist/icon-512.png",
+      "executableName": "viperoneone",
+      "artifactName": "ViperOneOne-SteamDeck.AppImage"
+    }
+  }
+}

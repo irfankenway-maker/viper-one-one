@@ -1,0 +1,42 @@
+# Builds the Steam Deck download, starts it, flies it and lets it update itself on every change.
+# When the version in deck/package.json is new, it also publishes that version on the releases page.
+name: Steam Deck download
+on:
+  push:
+    branches: [main]
+concurrency: deck
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: The web page and the Deck file must carry the same version
+        run: test "$(node -p "require('./package.json').version")" = "$(node -p "require('./deck/package.json').version")"
+      - run: npm ci
+      - run: npm ci
+        working-directory: deck
+      - run: node --test deck/art.test.mjs
+      - run: npm run build
+        working-directory: deck
+      - run: sudo apt-get update && sudo apt-get install -y openbox xvfb ffmpeg
+      - name: Start it once and fly
+        timeout-minutes: 14
+        run: xvfb-run -a -s "-screen 0 1280x800x24" sh -c "openbox & sleep 1; node scripts/deck-start.mjs deck/out/ViperOneOne-SteamDeck.AppImage"
+      - name: Let it update itself
+        timeout-minutes: 18
+        run: xvfb-run -a -s "-screen 0 1280x800x24" node scripts/deck-update.mjs deck/out/ViperOneOne-SteamDeck.AppImage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: picture, path: out/, if-no-files-found: ignore }
+      - name: Publish a new version
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          V="v$(node -p "require('./deck/package.json').version")"
+          if gh release view "$V" >/dev/null 2>&1; then echo "$V is already out."; exit 0; fi
+          gh release create "$V" deck/out/ViperOneOne-SteamDeck.AppImage deck/out/latest.json --draft --target "$GITHUB_SHA" --title "Viper One-One ${V#v}" --notes-file deck/NOTES.md
+          gh release edit "$V" --draft=false --latest
