@@ -29,7 +29,7 @@ export class Water {
             m = vec4(0.); float w = 0., ln = mix(.055, .20, near) * (.6 + .8 * wind), jt = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); for (int i = 0; i < 7; i++) { float k = (float(i) + jt) / 7.; float g = exp(-k * 2.2); m += texture2D(mirror, clamp(u + vec2(n.x * .10 * k, k * ln * (.7 + 6. * abs(n.z))), .002, .998)) * g; w += g; } m /= w; m.rgb *= 1.9; }
           else m = texture2D(mirror, clamp(u, .002, .998)); sk = mix(sk, m.rgb, m.a * mirOn); }
         float sh = 1.; vec4 q = sunMat * vec4(wp + vec3(0., 5., 0.), 1.); /* the shadow picture holds a flat plate at quay height here */ vec3 z = q.xyz * .5 + .5; if (z.x > .002 && z.y > .002 && z.x < .998 && z.y < .998 && z.z < 1.) sh = texture(sunMap, z - vec3(0., 0., .001));
-        vec3 deep = vec3(.020, .062, .074), shal = vec3(.045, .118, .108); float sd = 200.; ${coast ? 'sd = -(texture2D(coast, clamp(p, -4092., 4092.) / 8192. + .5).r - .5) * 512.;' : ''}
+        vec3 deep = air[6], shal = air[7]; float sd = 200.; ${coast ? 'sd = -(texture2D(coast, clamp(p, -4092., 4092.) / 8192. + .5).r - .5) * 512.;' : ''}
         vec3 body = mix(shal, deep, smoothstep(0., 90., sd)) * (.55 + 1.1 * sh * clamp(sunDir.y * 3., 0., 1.2)) * air[5]; 
         ${coast ? 'float edge = smoothstep(14., 0., sd + sin(t * .7 + p.x * .03) * 2.5) * smoothstep(.25, .8, a.z + b.z * .5); foam += edge * .55;' : ''}
         vec3 h = normalize(sunDir + V); float nh = max(dot(n, h), 0.); float pw = mix(260., 48., rough); float g = pow(nh, pw) * pw * .07; float gl = g * (.02 + .98 * pow(1. - max(dot(h, V), 0.), 5.)) * mix(6., 1.25, rough); gl = 1.5 * (1. - exp(-gl / 1.5)) * (.55 + .45 * wind); 

@@ -1,19 +1,33 @@
 // The time of day. One object holds everything that changes with it: where the light stands, the colours of air, shade and sea, lamps, exposure, stars.
-// 'sunset' is the photographed sky; the other four are worked out on the graphics chip, once, when they are first needed.
-import * as THREE from 'three'; import { U, SUN, aimSun, SUNSET } from './common.js'; import { fullTri } from './sky.js';
+// 'sunset' starts from the photographed sky; the other four are worked out on the graphics chip, in a few milliseconds when a sortie starts.
+import * as THREE from 'three'; import { U, SUN, aimSun } from './common.js'; import { fullTri } from './sky.js';
 const C = (r, g, b, k = 1) => new THREE.Vector3(r * k, g * k, b * k);
-/* el, az: the light that falls on things (sun or moon). sky: where the sun of the painted sky stands, how strong, how much high cloud.
-   air: haze at most | shade from below | shade from above | clouds from below | sky in the sea at most | how light the day is (sea, foam, dark rooms)
-   lamps: windows and street lights. expo: how long the film is lit. gain: what the goggles make of it */
+/* THE TABLE: every value that differs between the times of day. Change the look here and nowhere else.
+   el, az: the light that falls on things (sun or moon). sun: its colour and strength. expo: how long the film is lit. lamps: windows and street lights. gain: what the goggles make of it
+   sky: how the painted sky is made. el: where its sun stands, k: strength, hi: high cloud, mie: dust, warm: glow of the city, then art: how far it is led towards these colours:
+        photo: start from the photographed sunset instead, with this much colour. by: horizon near the sun, off: horizon away from it, mid: a hand above, top: overhead, glow: around the sun
+   air: 0 haze at most | 1 shade from below | 2 shade from above | 3 clouds from below | 4 sky in the sea at most | 5 how light the day is (sea, foam, dark rooms)
+        6 deep sea | 7 shallow sea | 8 clouds: light of the sky, light that seeps through, bright rims | 9 tint of thin haze: blue distance */
 export const TIMES = {
-  dawn: { el: 7, az: 74, sun: [1, .60, .36, 5.6], sky: { el: 4.2, k: 26, hi: .62, mie: 1.1, warm: 0 }, air: [C(1.0, .74, .62), C(.14, .125, .135), C(.36, .41, .54), C(.27, .29, .38), C(.95, .74, .62), C(.92, .94, 1)], ground: [.17, .15, .15], haze: [1 / 8200, 1 / 520], lamps: .62, expo: .66, disc: [1, .62, .36], pit: .85, stars: 0 },
-  noon: { el: 54, az: 148, sun: [1, .955, .87, 4.4], sky: { el: 54, k: 15, hi: .34, mie: .75, warm: 0 }, air: [C(.62, .74, .92), C(.20, .20, .19), C(.40, .50, .66), C(.46, .50, .56), C(.62, .78, 1.0), C(1.25, 1.3, 1.35)], ground: [.24, .235, .21], haze: [1 / 17000, 1 / 1100], lamps: .03, expo: .60, disc: [1, .96, .88], pit: 1.05, stars: 0 },
-  sunset: { el: 9.98, az: -103, sun: [1, .60, .30, 7.2], air: SUNSET, ground: [.20, .165, .145], haze: [1 / 11500, 1 / 850], lamps: .85, expo: .62, disc: [1, .66, .34], pit: 1, stars: 0 },
-  dusk: { el: 9, az: -103, sun: [1, .42, .30, .42], sky: { el: -3.6, k: 260, hi: .5, mie: 1.2, warm: .012 }, air: [C(.34, .20, .17), C(.035, .030, .036), C(.070, .085, .15), C(.075, .062, .070), C(.40, .27, .27), C(.16, .18, .24)], ground: [.045, .036, .034], haze: [1 / 11000, 1 / 800], lamps: 1.12, expo: 1.15, disc: [0, 0, 0], pit: .32, stars: .30, gain: 2.6 },
-  night: { el: 25, az: 8, sun: [.60, .74, 1, .34], moon: true, sky: { el: 25, k: .20, hi: .30, mie: .9, warm: .016 }, air: [C(.060, .050, .050), C(.020, .015, .012), C(.018, .024, .040), C(.052, .036, .024), C(.075, .070, .075), C(.055, .062, .085)], ground: [.030, .021, .014], haze: [1 / 13000, 1 / 800], lamps: 1.3, expo: 1.5, disc: [.93, .97, 1], pit: .050, stars: 1, gain: 9 },
+  dawn: { el: 8, az: 74, sun: [1, .62, .44, 6.6], ground: [.15, .15, .19], haze: [1 / 11000, 1 / 560], lamps: .55, expo: .68, disc: [1, .62, .42], pit: .85, stars: 0,
+    sky: { el: 5, k: 26, hi: .62, mie: .8, warm: 0, art: .88, by: C(1.50, .66, .42), off: C(.62, .40, .66), mid: C(.56, .36, .72), top: C(.09, .16, .56), glow: C(1.6, .70, .34) },
+    air: [C(.92, .56, .62), C(.13, .12, .16), C(.34, .36, .62), C(.36, .27, .52), C(1.0, .60, .66), C(1, .95, 1.05), C(.018, .060, .130), C(.045, .135, .180), C(1.0, .42, .9), C(.74, .78, 1.20)] },
+  noon: { el: 50, az: -128, sun: [1, .955, .87, 5.6], ground: [.24, .25, .20], haze: [1 / 21000, 1 / 1100], lamps: .03, expo: .74, disc: [1, .96, .88], pit: 1.05, stars: 0,
+    sky: { el: 54, k: 15, hi: .34, mie: .6, warm: 0, art: .72, by: C(.66, .88, 1.06), off: C(.55, .82, 1.06), mid: C(.20, .49, 1.02), top: C(.045, .20, .70), glow: C(.55, .52, .45) },
+    air: [C(.60, .80, 1.0), C(.22, .22, .20), C(.42, .56, .78), C(.70, .78, .92), C(.50, .78, 1.10), C(1.2, 1.25, 1.3), C(.006, .085, .150), C(.020, .260, .270), C(1.15, .62, .5), C(.66, .88, 1.18)] },
+  // the look players know, made richer. Its sky is the photograph; before 0.3.5 it had sun 1 .60 .30 x 7.2 and air 1.15 .88 .60 | .13 .115 .11 | .42 .46 .56 | .33 .345 .40 | 1 .74 .50
+  sunset: { el: 9.98, az: -103, sun: [1, .57, .25, 8.6], ground: [.21, .16, .14], haze: [1 / 13500, 1 / 850], lamps: .85, expo: .64, disc: [1, .66, .34], pit: 1, stars: 0,
+    sky: { photo: 1.38, el: 9.98, k: 1, hi: 0, mie: 1, warm: 0, art: .30, by: C(1.55, .80, .30), off: C(.62, .62, .70), mid: C(.36, .56, .86), top: C(.09, .25, .66), glow: C(1.2, .60, .18) },
+    air: [C(1.20, .84, .52), C(.14, .115, .12), C(.40, .45, .62), C(.40, .36, .50), C(1.05, .74, .48), C(1, 1, 1), C(.010, .058, .115), C(.030, .130, .165), C(.90, .40, .9), C(.70, .86, 1.22)] },
+  dusk: { el: 9, az: -103, sun: [1, .40, .22, .42], ground: [.030, .036, .055], haze: [1 / 12000, 1 / 800], lamps: 1.12, expo: 1.25, disc: [0, 0, 0], pit: .32, stars: .45, gain: 2.6,
+    sky: { el: -3.6, k: 260, hi: .4, mie: 1, warm: .012, art: .92, by: C(.95, .36, .10), off: C(.10, .125, .29), mid: C(.060, .135, .34), top: C(.010, .026, .105), glow: C(.55, .16, .04) },
+    air: [C(.42, .20, .12), C(.030, .030, .042), C(.055, .085, .19), C(.040, .058, .125), C(.50, .27, .20), C(.14, .18, .27), C(.010, .040, .090), C(.020, .070, .110), C(.85, .40, 1.6), C(.62, .84, 1.30)] },
+  night: { el: 25, az: 8, sun: [.60, .74, 1, .38], ground: [.026, .022, .020], haze: [1 / 13000, 1 / 800], lamps: 1.3, expo: 1.5, disc: [.93, .97, 1], pit: .050, moon: true, stars: 1, gain: 9,
+    sky: { el: 25, k: .20, hi: .30, mie: .9, warm: .010, art: .80, by: C(.026, .042, .085), off: C(.024, .036, .070), mid: C(.011, .024, .062), top: C(.004, .010, .034), glow: C(.05, .07, .10) },
+    air: [C(.050, .055, .080), C(.020, .016, .014), C(.016, .026, .052), C(.036, .036, .050), C(.065, .075, .105), C(.045, .062, .100), C(.012, .050, .095), C(.030, .085, .110), C(.9, .36, .8), C(.70, .88, 1.25)] },
 };
 export const NAMES = Object.keys(TIMES), isTime = (t) => Object.hasOwn(TIMES, t);
-const PAINT = /* glsl */`precision highp float; precision highp sampler3D; varying vec2 uv_; uniform sampler3D noise3; uniform vec3 s; uniform float az, k, hi, mie, warm;
+const PAINT = /* glsl */`precision highp float; precision highp sampler3D; varying vec2 uv_; uniform sampler3D noise3; uniform vec3 s; uniform sampler2D pic; uniform float photo; uniform float az, k, hi, mie, warm, art; uniform vec3 by, off, mid, top, glow;
 const float RG = 6360e3, RT = 6455e3; const vec3 BR = vec3(5.80, 13.56, 33.1) * 1e-6, BO = vec3(.65, 1.88, .085) * 1e-6;
 float far(vec3 o, vec3 d, float R) { float b = dot(o, d), h = b * b - dot(o, o) + R * R; return h < 0. ? -1. : -b + sqrt(h); }
 vec3 den(float h) { return vec3(exp(-h / 8000.), exp(-h / 1200.) * mie, max(0., 1. - abs(h - 25000.) / 15000.)); }
@@ -28,7 +42,8 @@ void main() {
   for (int i = 0; i < 28; i++) { float a = (float(i) + 1.) / 28.; float n = L * a * a * a, st = n - t; vec3 p = o + d * (t + st * .5); float h = length(p) - RG; vec3 q = den(max(h, 0.)); od += q * st; vec3 T = exp(-ext(od)), S = lit(p);
     // light that has bounced more than once fills the shaded air
     vec3 ms = (S * .055 + vec3(.0030, .0040, .0066) * up * tw * (.25 + .75 * smoothstep(-.1, .25, s.y))) ; sum += T * st * (BR * q.x * (S * pr + ms) + 4.0e-6 * q.y * (S * pm + ms)); t = n; }
-  vec3 c = sum * k; float y = d.y;
+  vec3 c = sum * k; float y = d.y; if (photo > 0.) { c = (exp2(texture2D(pic, uv_).rgb * log2(241.)) - 1.) / 6.; c = max(mix(vec3(dot(c, vec3(.2126, .7152, .0722))), c, photo), 0.); }
+  { float side = .5 + .5 * dot(normalize(d.xz + 1e-5), normalize(s.xz)); side = side * side * (3. - 2. * side); vec3 g_ = mix(mix(off, by, side), mix(mid, mix(mid, by, .30), side), 1. - exp(-y * 7.5)); g_ = mix(g_, top, 1. - exp(-y * y * 3.2)); g_ += glow * (.55 * pow(max(mu, 0.), 9.) * exp(-y * 3.) + 1.4 * pow(max(mu, 0.), 160.)); c = mix(c, g_, art); }
   if (hi > 0. && y > .012) { float R = RG + 8800., tt = far(o, d, R); vec3 p = o + d * tt; float a = cir(p.xz / 1000.) * smoothstep(.012, .10, y); vec3 S = lit(p); float ph = .055 + .16 * pow(max(mu, 0.), 7.) + .5 * pow(max(mu, 0.), 90.); vec3 od2 = vec3(tt * .22, tt * .035 / max(y * 4., .3), 0.); vec3 q = (S * ph * k * exp(-ext(od2) * .8)) + c * .55; c = mix(c, q, a * (.62 - .25 * y)); }
   c += warm * vec3(1., .66, .38) * exp(-y * 7.) + warm * vec3(.10, .15, .26); /* the city's own glow on the lowest air, and the faint light every night sky has */
   gl_FragColor = vec4(log2(1. + 6. * max(c, 0.)) / log2(241.), 1.); }`;
@@ -38,14 +53,14 @@ export class Day {
   constructor(r, W, night, pipe, pit) { Object.assign(this, { r, W, night, pipe, pit }); this.photo = U.sky.value; this.now = 'sunset'; this.rt = null; this.box = null; this.gen = new THREE.PMREMGenerator(r); }
   get dark() { return this.now === 'night' || this.now === 'dusk'; }
   paint(k) { const T = TIMES[k], q = T.sky; this.rt ||= new THREE.WebGLRenderTarget(2048, 573, { type: THREE.HalfFloatType, depthBuffer: false, wrapS: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true });
-    this.mat ||= new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: 'varying vec2 uv_; void main() { uv_ = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: PAINT, uniforms: { noise3: U.noise3, s: { value: new THREE.Vector3() }, az: { value: 0 }, k: { value: 1 }, hi: { value: 0 }, mie: { value: 1 }, warm: { value: 0 } } });
-    const u = this.mat.uniforms, e = q.el * Math.PI / 180, a = T.az * Math.PI / 180; u.s.value.set(Math.cos(e) * Math.sin(a), Math.sin(e), -Math.cos(e) * Math.cos(a)); u.az.value = Math.atan2(u.s.value.z, u.s.value.x); for (const n of ['k', 'hi', 'mie', 'warm']) u[n].value = q[n];
+    this.mat ||= new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: 'varying vec2 uv_; void main() { uv_ = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: PAINT, uniforms: { noise3: U.noise3, pic: { value: this.photo }, photo: { value: 0 }, s: { value: new THREE.Vector3() }, az: { value: 0 }, k: { value: 1 }, hi: { value: 0 }, mie: { value: 1 }, warm: { value: 0 }, art: { value: 0 }, by: { value: null }, off: { value: null }, mid: { value: null }, top: { value: null }, glow: { value: null } } });
+    const u = this.mat.uniforms, e = q.el * Math.PI / 180, a = T.az * Math.PI / 180; u.s.value.set(Math.cos(e) * Math.sin(a), Math.sin(e), -Math.cos(e) * Math.cos(a)); u.az.value = Math.atan2(u.s.value.z, u.s.value.x); for (const n of ['k', 'hi', 'mie', 'warm', 'art', 'by', 'off', 'mid', 'top', 'glow']) u[n].value = q[n]; u.photo.value = q.photo || 0;
     if (!this.sc) { this.sc = new THREE.Scene(); const m = new THREE.Mesh(fullTri, this.mat); m.frustumCulled = false; this.sc.add(m); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); }
     const was = this.r.getRenderTarget(); this.r.setRenderTarget(this.rt); this.r.render(this.sc, this.cam); this.r.setRenderTarget(was); U.sky.value = this.rt.texture; }
   // everything follows from here. Nothing is made anew except the mirror picture of the sky, and the old one is thrown away
   set(k) {
-    if (!isTime(k)) k = 'sunset'; if (k === this.now && this.env) return false; const T = TIMES[k], W = this.W; this.now = k; aimSun(T.el, T.az); U.haze.value.set(T.haze[0], T.haze[1], 1, Math.atan2(SUN.z, SUN.x)); if (T.sky) this.paint(k); else U.sky.value = this.photo;
-    U.sunCol.value.setRGB(T.sun[0], T.sun[1], T.sun[2]).multiplyScalar(T.sun[3]); T.air.forEach((c, i) => U.air.value[i].copy(c)); this.night.value = T.lamps; W.sky.look(T); W.sun.color.copy(U.sunCol.value); this.pit.sun.color.copy(U.sunCol.value); W.sun.position.copy(SUN); W.sun.updateMatrixWorld();
-    const old = this.env, env = this.env = W.sky.environment(this.r, this.gen, T.ground); W.scene.environment = env.texture; this.pit.scene.environment = env.texture; old?.dispose(); this.pit.light?.(T.pit, this.dark); W.aimShadow(); W.bakeShadow(); if (W.lights) W.lights.on(this.dark ? 1 : T.lamps > .5 ? .55 : 0);
+    if (!isTime(k)) k = 'sunset'; if (k === this.now && this.env) return false; const T = TIMES[k], W = this.W; this.now = k; aimSun(T.el, T.az); U.haze.value.set(T.haze[0], T.haze[1], 1, Math.atan2(SUN.z, SUN.x)); this.paint(k);
+    U.sunCol.value.setRGB(T.sun[0], T.sun[1], T.sun[2]).multiplyScalar(T.sun[3]); T.air.forEach((c, i) => U.air.value[i].copy(c)); this.night.value = T.lamps; W.sky.look(T); W.sun.color.copy(U.sunCol.value); this.pit?.sun.color.copy(U.sunCol.value); W.sun.position.copy(SUN); W.sun.updateMatrixWorld();
+    const old = this.env, env = this.env = W.sky.environment(this.r, this.gen, T.ground); W.scene.environment = env.texture; if (this.pit) this.pit.scene.environment = env.texture; old?.dispose(); this.pit?.light(T.pit, this.dark); W.aimShadow(); W.bakeShadow(); if (W.lights) W.lights.on(this.dark ? 1 : T.lamps > .5 ? .55 : 0);
     const L = this.pipe.look; L.expo.value = T.expo; L.nvGain.value = T.gain || 1; this.pipe.keep = 0; return true; }
 }

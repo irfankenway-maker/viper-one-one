@@ -26,8 +26,8 @@ void main() {
     for (int i = 0; i < STEPS; i++) {
       if (t > t1 || T < .02) break; vec3 p = cam + rd * t; soft = smoothstep(2500., 13000., t); float dt = max(55., t * .018) * (miss > 3. ? 2. : 1.); float d = dens(p, t < 14000.);
       if (d > .003) { if (miss > 3.) { t -= dt * .5; miss = 0.; continue; } miss = 0.; float od = 0.; od += dens(p + sunDir * 70., false) * 90.; od += dens(p + sunDir * 210., false) * 190.; od += dens(p + sunDir * 520., false) * 420.;
-        float s = d * .021, sh = exp(-od * .0100) * .85 + exp(-od * .0022) * .30; float pw = 1. - exp(-d * 9.); float h = (p.y - LO) / (HI - LO); vec3 amb = mix(dn, up, .25 + .75 * h) * (.55 + .45 * h);
-        vec3 L = sc * sh * ph * (.35 + .65 * pw) * 6.6 + amb * .80; if (flash.w > 0.) { vec3 q = flash.xyz - p; L += flashCol * flash.w * .12 / (1. + dot(q, q) / 90000.); } float e = exp(-s * dt); vec3 S = L * (1. - e); col += T * S; tw += t * T * (1. - e); ws += T * (1. - e); T *= e; }
+        float s = d * .021, sh = exp(-od * .0100) * .85 + exp(-od * .0018) * air[8].y; float pw = 1. - exp(-d * 9.); float h = (p.y - LO) / (HI - LO); vec3 amb = mix(dn, up, .25 + .75 * h) * (.55 + .45 * h);
+        vec3 L = sc * sh * ph * (.35 + .65 * pw) * 6.6 + amb * air[8].x + sc * exp(-od * .016) * (1. - d * .6) * pow(max(cs, 0.), 5.) * air[8].z; /* a bright rim where the sun stands behind the cloud */ if (flash.w > 0.) { vec3 q = flash.xyz - p; L += flashCol * flash.w * .12 / (1. + dot(q, q) / 90000.); } float e = exp(-s * dt); vec3 S = L * (1. - e); col += T * S; tw += t * T * (1. - e); ws += T * (1. - e); T *= e; }
       else miss += 1.; t += dt;
     }
     if (ws > 0.) { float ta = tw / ws; vec3 p = cam + rd * ta; float hz = hazeAmt(cam, p); hz = mix(hz, 1., smoothstep(12000., 26000., ta)); col = mix(col, hazeCol(rd) * (1. - T), hz); T = mix(T, 1., smoothstep(17000., 27000., ta)); col *= 1. - smoothstep(17000., 27000., ta); }

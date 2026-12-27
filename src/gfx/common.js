@@ -1,23 +1,22 @@
 // What every material shares: one sun, one sky, one haze, one big shadow map. lit() teaches a three.js material about them.
 import * as THREE from 'three';
 export const SUN = new THREE.Vector3(), aimSun = (el, az) => { el *= Math.PI / 180; az *= Math.PI / 180; return SUN.set(Math.cos(el) * Math.sin(az), Math.sin(el), -Math.cos(el) * Math.cos(az)); }; aimSun(9.98, -103);   // sun or moon; day.js moves it
-// air: haze at most | shade from below | shade from above | clouds from below | sky in the sea at most | how light the day is
-export const SUNSET = [[1.15, .88, .60], [.13, .115, .11], [.42, .46, .56], [.33, .345, .40], [1, .74, .50], [1, 1, 1]].map((c) => new THREE.Vector3(...c));
+// air: ten colours that change with the time of day. Every value lives in the table of day.js, sunset too
 export const U = {
   sky: { value: null }, noise3: { value: null }, sunDir: { value: SUN }, sunCol: { value: new THREE.Color(1, .60, .30).multiplyScalar(7.2) },
-  sunMap: { value: null }, sunMat: { value: new THREE.Matrix4() }, sunTexel: { value: 1 }, time: { value: 0 }, haze: { value: new THREE.Vector4(1 / 11500, 1 / 850, 1, Math.atan2(SUN.z, SUN.x)) }, air: { value: SUNSET.map((c) => c.clone()) },   // haze: density at sea level, 1 / scale height, strength, where the middle of the sky picture lies
+  sunMap: { value: null }, sunMat: { value: new THREE.Matrix4() }, sunTexel: { value: 1 }, time: { value: 0 }, haze: { value: new THREE.Vector4(1 / 11500, 1 / 850, 1, Math.atan2(SUN.z, SUN.x)) }, air: { value: Array.from({ length: 10 }, () => new THREE.Vector3(.4, .4, .4)) },   // haze: density at sea level, 1 / scale height, strength, where the middle of the sky picture lies
   jetMap: { value: null }, jetMat: { value: new THREE.Matrix4() }, flash: { value: new THREE.Vector4(0, 0, 0, 0) }, flashCol: { value: new THREE.Color(0, 0, 0) }, clip: { value: -1e4 },
   motor: { value: [new THREE.Vector4(), new THREE.Vector4()] },   // the two missile motors that light our jet most: where, how strong
 };
 export const SKY_GLSL = /* glsl */`
-uniform sampler2D sky; uniform vec3 sunDir; uniform vec3 sunCol; uniform vec4 haze; uniform vec3 air[6];
+uniform sampler2D sky; uniform vec3 sunDir; uniform vec3 sunCol; uniform vec4 haze; uniform vec3 air[10];
 vec3 skyDecode(vec3 v) { return (exp2(v * ${Math.log2(1 + 6 * 40).toFixed(6)}) - 1.) / 6.; }
 vec2 skyUv(vec3 d) { return vec2(fract(.5 + (atan(d.z, d.x) - haze.w) * .15915494), (.5 - asin(clamp(d.y, -1., 1.)) * .31830989) / .56); }
 vec3 skyAt(vec3 d, float lod) { return skyDecode(textureLod(sky, skyUv(d), lod).rgb); }
 vec3 hazeCol(vec3 d) { vec3 q = normalize(vec3(d.x, max(d.y, 0.) * .5 + .035, d.z)); return min(skyAt(q, 5.5) * .78, air[0]); }
 // how much of the light is lost on the way, for air that thins out with height
 float hazeAmt(vec3 a, vec3 b) { float L = distance(a, b), k = haze.y, dy = (b.y - a.y) * k, e = exp(-max(a.y, 0.) * k); float m = abs(dy) < 1e-3 ? e : e * (1. - exp(-clamp(dy, -12., 12.))) / dy; return 1. - exp(-L * haze.x * m * haze.z); }
-vec3 applyHaze(vec3 c, vec3 cam, vec3 p) { return mix(c, hazeCol(normalize(p - cam)), hazeAmt(cam, p)); }
+vec3 applyHaze(vec3 c, vec3 cam, vec3 p) { float h_ = hazeAmt(cam, p); return mix(c, hazeCol(normalize(p - cam)) * mix(air[9], vec3(1.), h_ * h_), h_); }   // thin haze is blue, thick haze takes the colour of the horizon
 `;
 const SHADOW = /* glsl */`
 uniform highp sampler2DShadow sunMap; uniform mat4 sunMat; uniform float sunTexel;
