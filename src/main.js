@@ -36,7 +36,7 @@ mission.mark = mark;
 // points count toward the rank however a sortie ends, but only once
 function pay(log) { const n = Math.max(0, c.score - bank); log.total = (log.total || 0) + n; bank += n; }
 // a shot that was in the air when we went down still counts: paid the moment it lands
-function late() { const log = logs(); pay(log); write('log', log); if (point) { point.bank = bank; write('sortie', point); } if (c.score > read('best', 0)) { write('best', c.score); if (result) result.best = true; } if (result) { result.score = c.score; result.air = c.kills.air; result.ground = c.kills.ground; } }
+function late() { const log = logs(); pay(log); write('log', log); if (point) { point.bank = bank; write('sortie', point); } if (c.score > read('best', 0)) { write('best', c.score); if (result) result.best = true; } if (result) { result.score = c.score; result.air = c.kills.air; result.ground = c.kills.ground; if (ui.page === 'down') { const B = document.querySelectorAll('.stats b'); if (B.length > 2) { B[0].textContent = c.score.toLocaleString('en-US'); B[1].textContent = result.air; B[2].textContent = result.ground; } } } }
 function again() { if (point) { point.m.tries = (point.m.tries || 0) + 1; point.bank = bank; } write('sortie', point); }
 // ---- the eye leaves the jet for two seconds: the ace flies past it, or falls in front of it
 const F1 = new THREE.Vector3(), F2 = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
