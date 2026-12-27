@@ -13,7 +13,7 @@ const TAN = [1.35, 1.12, .82], PLAIN = [1, 1, 1], GREEN = [.84, .90, .80], NAVY 
 // a place next to something: near enough to frighten, too far to hurt
 const beside = (q, a, b) => { const w = rnd(0, 6.283), d = rnd(a, b), x = q.p.x + Math.cos(w) * d, z = q.p.z + Math.sin(w) * d; return new V(x, standAt(x, z) + .3, z); };
 export class Ground {
-  constructor(c, src) { this.c = c; this.fleet = new Fleet(src, c.group); this.men = soldiers(116); this.f = null; this.friends = []; this.foes = []; this.wrecks = []; this.squads = []; this.props = []; this.guard = null; this.push = 0; this.back = 0; this.fires = []; this.show = new Show(c); /* everything around this fight that is only there to be seen */ }
+  constructor(c, src) { this.c = c; this.fleet = new Fleet(src, c.group); this.men = soldiers(150); this.f = null; this.friends = []; this.foes = []; this.wrecks = []; this.squads = []; this.props = []; this.guard = null; this.push = 0; this.back = 0; this.fires = []; this.show = new Show(c); /* everything around this fight that is only there to be seen */ }
   reset() { this.show.reset(); this.f = null; this.friends = []; this.foes = []; this.wrecks = []; this.squads = []; this.props = []; this.guard = null; this.push = this.back = 0; this.t = 0; this.lost = 0; this.had = 0; if (this.smoke) this.smoke.until = this.c.fx.now; this.smoke = null; for (const f of this.fires) f.until = this.c.fx.now; this.fires = []; clearSpots(); this.draw(); }
   flush(prime) { const cam = this.c.cam; this.fleet.first = !!prime; this.fleet.begin(cam); this.men.begin(); this.fleet.end(); this.men.end(); }
   // ---- setting up
