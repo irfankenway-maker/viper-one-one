@@ -46,8 +46,6 @@ const zone = (id, x0, x1, z0, z1) => { const a = near(NS, x0), b = near(NS, x1),
 export const ZONES = [zone('stadium', -1257, -799, -931, -589), zone('power', 2028, 2531, -752, -400), zone('rail', 167, 1374, 1797, 2185), zone('square', -957, -799, 677, 889), zone('hotel', 1001, 1374, -400, -228)];
 export const zoneAt = (x, z, p = 0) => ZONES.find((q) => in_(q, x, z, p)) || (x < AIR.x1 + 60 && coast(x, z) > 0 ? AIR : null);
 // where the pieces of the landmarks stand; the drawing and the collision both read this
-// wind mills on the ridges: x, z
-export const MILLS = [[-900, -3560], [-640, -3640], [-380, -3580], [-120, -3680], [140, -3600], [2300, 3560], [2560, 3640], [2820, 3570], [3080, 3660]];
 export const LM = {
   bowl: { x: -1106, z: -760, rx: 124, rz: 102, h: 40 }, cool: [[2106, -668], [2212, -668]], hall: { x0: 2278, x1: 2430, z0: -724, z1: -660, h: 30 }, boiler: { x0: 2300, x1: 2400, z0: -660, z1: -634, h: 52 }, stacks: [[2458, -700], [2490, -700]],
   station: { x0: 200, x1: 226, z0: 1812, z1: 1944 }, shed: { x0: 226, x1: 420, z0: 1818, z1: 1938 }, line: { z: 1876, x0: 1150, up: 1360, x1: 3260, y: QUAY + 9 },
@@ -116,11 +114,10 @@ export const solids = new Solids(); for (const b of BUILD) solids.add(b);
   const add = (x, z, hx, hz, h, y0) => solids.add({ x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz, h: QUAY + h, y0: y0 && QUAY + y0, big: 1 }), box = (b, h = b.h) => solids.add({ x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1, h: QUAY + h, big: 1 });
   const W = LM.bowl; for (let i = 0; i < 28; i++) { const a = i / 28 * 6.28318; add(W.x + Math.cos(a) * (W.rx - 18), W.z + Math.sin(a) * (W.rz - 18), 16, 16, W.h); }
   for (const [x, z] of LM.cool) { add(x, z, 34, 34, 34); add(x, z, 25, 25, 112); } box(LM.hall); box(LM.boiler); for (const [x, z] of LM.stacks) add(x, z, 4.5, 4.5, 158);
-  box(LM.station, 24); box(LM.shed, 25); { const L = LM.line; solids.add({ x0: L.up, x1: L.x1, z0: L.z - 6, z1: L.z + 6, h: L.y + 2 }); solids.add({ x0: L.x0 + 90, x1: L.up, z0: L.z - 6, z1: L.z + 6, h: L.y - 2 }); }
+  box(LM.station, 24); add(LM.station.x0 + 3, LM.station.z0 + 9, 6, 6, 60); box(LM.shed, 25); { const L = LM.line; solids.add({ x0: L.up, x1: L.x1, z0: L.z - 6, z1: L.z + 6, h: L.y + 2 }); solids.add({ x0: L.x0 + 90, x1: L.up, z0: L.z - 6, z1: L.z + 6, h: L.y - 2 }); }
   const C = LM.church; add(C.x, (C.z0 + C.z1) / 2, 13, 44, 24); add(C.x, 838, 27, 9, 24); add(C.x, 838, 11, 11, 62); for (const s of [-1, 1]) add(C.x + s * 13, C.z0 + 5, 6, 6, 76);
   add(LM.needle.x, LM.needle.z, 7, 7, LM.needle.h - 40); add(LM.needle.x, LM.needle.z, 21, 21, 232, 196); for (const q of LM.sails) { add(q.x, q.z, 40, 13, 152); } add(1190, -318, 34, 8, 122, 104);
   for (let z = 850; z < 950; z += 45) add(-3060, z, 14, 14, 14); solids.add({ x0: -3212, x1: -3156, z0: 1210, z1: 1790, h: QUAY + 12, big: 1 }); solids.add({ x0: 1080, x1: 1300, z0: -345, z1: -292, h: QUAY + 10, big: 1 });
-  for (const [x, z] of MILLS) add(x, z, 4, 4, land(x, z) + 88);
   box(LM.terminal, 20); add(LM.ctrl.x, LM.ctrl.z, 9, 9, 58); for (const [x, z] of LM.hangars) add(x, z, 34, 36, 24);
   for (let z = BR2.n; z < BR2.s; z += 8) { const y = deck2At(z + 4); solids.add({ x0: BR2.x - BR2.wide - 1.5, x1: BR2.x + BR2.wide + 1.5, z0: z, z1: z + 8, h: y, y0: y > QUAY + 9 ? y - 4 : 0 }); }
   for (let i = 0; i < 24; i++) { const t = (i + .5) / 24, z = BR2.a + (BR2.b - BR2.a) * t, y = arch(t); for (const s of [-1, 1]) solids.add({ x0: BR2.x + s * 13.6 - 2, x1: BR2.x + s * 13.6 + 2, z0: z - 7.5, z1: z + 7.5, h: y + 4, y0: Math.max(.1, y - 10) }); }
