@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 const F = '"Saira Condensed"', G = '#5cf59a', DIM = 'rgba(92,245,154,.42)', AM = '#ffc454', RD = '#ff5a44', W = '#e6f4ec', P = 320;
 const make = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return { c, t, g: c.getContext('2d') }; };
-const jetTop = new Path2D('M0-58 6-40 9-14 46 18 46 26 10 22 8 40 24 52 24 58 0 54-24 58-24 52-8 40-10 22-46 26-46 18-9-14-6-40Z');
+export const jetTop = new Path2D('M0-58 6-40 9-14 46 18 46 26 10 22 8 40 24 52 24 58 0 54-24 58-24 52-8 40-10 22-46 26-46 18-9-14-6-40Z');
 export class Screens {
   constructor() { this.mfd = [make(P, P), make(P, P)]; this.small = make(512, 256); const q = (x, y, w, h) => [x / 512, 1 - (y + h) / 256, w / 512, h / 256]; this.cells = { rwr: q(0, 0, 192, 192), ded: q(200, 0, 312, 88), cm: q(200, 96, 234, 72), uhf: q(200, 176, 280, 64) }; this.sweep = 0; }
   // the words beside the bezel buttons

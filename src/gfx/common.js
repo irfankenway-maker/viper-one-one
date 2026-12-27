@@ -37,8 +37,8 @@ float jetShadow(vec3 p, vec3 n) { vec4 q = jetMat * vec4(p + n * .035, 1.); vec3
   return (texture(jetMap, s + vec3(-.7, -.3, 0.) * t) + texture(jetMap, s + vec3(.3, -.7, 0.) * t) + texture(jetMap, s + vec3(.7, .3, 0.) * t) + texture(jetMap, s + vec3(-.3, .7, 0.) * t)) * .25; }
 `;
 // a missile motor burning beside the jet: warm light on the panels that face it, and its image sliding along the paint
-const MOTOR = `\n for (int i = 0; i < 2; i++) if (motor[i].w > 0.) { vec3 ml = motor[i].xyz - wp; float md = dot(ml, ml); ml *= inversesqrt(md + 1e-4); vec3 mn = normalize((vec4(normal, 0.) * viewMatrix).xyz); float ma = motor[i].w / (1. + md / 70.), mr = max(dot(reflect(wv, mn), ml), 0.), mf = .35 + .65 * pow(1. - max(dot(-wv, mn), 0.), 3.);
-  reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1., .50, .20) * ma * (.16 + .84 * max(dot(mn, ml), 0.)); reflectedLight.directSpecular += vec3(1., .62, .30) * ma * mf * (pow(mr, 9.) * .16 + pow(mr, 60.) * 1.3); }`;
+const MOTOR = `\n for (int i = 0; i < 2; i++) if (motor[i].w > 0.) { vec3 ml = motor[i].xyz - wp; float md = dot(ml, ml); ml *= inversesqrt(md + 1e-4); vec3 mn = normalize((vec4(normal, 0.) * viewMatrix).xyz); float ma = motor[i].w / (1. + md / 13.), mr = max(dot(reflect(wv, mn), ml), 0.), mf = .35 + .65 * pow(1. - max(dot(-wv, mn), 0.), 3.);
+  reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1., .50, .20) * ma * (.05 + .95 * max(dot(mn, ml), 0.)); reflectedLight.directSpecular += vec3(1., .62, .30) * ma * mf * (pow(mr, 9.) * .16 + pow(mr, 60.) * 1.3); }`;
 const C = THREE.ShaderChunk;
 C.lights_fragment_begin = C.lights_fragment_begin.replace(/getDirectionalLightInfo\( directionalLight, directLight \);/, '$&\n#ifdef USE_LIT\ndirectLight.color *= sunVis;\n#endif');
 export const quality = { soft: true };
