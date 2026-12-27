@@ -10,7 +10,7 @@ export function makeWaterNormals(n = 256) {   // tiling ripples from many sine w
 export class Water {
   constructor(scene, coast) {
     const geo = new THREE.CircleGeometry(42000, 72); geo.rotateX(-Math.PI / 2); this.mirror = { value: null }; this.mirM = { value: new THREE.Matrix4() }; this.mirOn = { value: 0 };
-    this.mat = new THREE.ShaderMaterial({ uniforms: { sky: U.sky, sunDir: U.sunDir, sunCol: U.sunCol, haze: U.haze, time: U.time, wn: { value: makeWaterNormals() }, mirror: this.mirror, mirM: this.mirM, mirOn: this.mirOn, sunMap: U.sunMap, sunMat: U.sunMat, flash: U.flash, flashCol: U.flashCol, coast: { value: coast || null }, wake: { value: new THREE.Vector4(0, 0, 0, 0) }, wakeD: { value: new THREE.Vector2() } },
+    this.mat = new THREE.ShaderMaterial({ uniforms: { sky: U.sky, sunDir: U.sunDir, sunCol: U.sunCol, haze: U.haze, air: U.air, time: U.time, wn: { value: makeWaterNormals() }, mirror: this.mirror, mirM: this.mirM, mirOn: this.mirOn, sunMap: U.sunMap, sunMat: U.sunMat, flash: U.flash, flashCol: U.flashCol, coast: { value: coast || null }, wake: { value: new THREE.Vector4(0, 0, 0, 0) }, wakeD: { value: new THREE.Vector2() } },
       vertexShader: 'varying vec3 wp; void main() { vec4 p = modelMatrix * vec4(position, 1.); wp = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }',
       fragmentShader: SKY_GLSL + /* glsl */`varying vec3 wp; uniform float time, mirOn; uniform sampler2D wn, mirror; uniform mat4 mirM, sunMat; uniform highp sampler2DShadow sunMap; uniform vec4 flash, wake; uniform vec3 flashCol; uniform vec2 wakeD; ${coast ? 'uniform sampler2D coast;' : ''}
       vec3 nm(vec2 u) { return texture2D(wn, u).xyz * 2. - 1.; }
@@ -23,14 +23,14 @@ export class Water {
         // the jet's own wash when it skims the water
         float foam = 0.; if (wake.w > 0.) { vec2 q = p - wake.xy; float al = dot(q, wakeD), ac = abs(dot(q, vec2(-wakeD.y, wakeD.x))); float w = 5. + max(-al, 0.) * .11; if (al < 8. && al > -260.) { float m = exp(-pow(ac / w, 2.) * 2.) * smoothstep(8., -10., al) * exp(al / 120.) * wake.w; s += a.yx * m * 3.; foam += m * smoothstep(.35, .75, e.z * .5 + b.z * .6) * .8; } }
         vec3 n = normalize(vec3(s.x * str, 1., s.y * str)); float c0 = max(dot(n, V), .02); float F = .02 + .98 * pow(1. - c0, 5.); float rough = clamp(max(1. - mid, lost), 0., 1.); F = mix(F, F * .62, rough * .55);
-        vec3 r = reflect(-V, n); r.y = abs(r.y) + .02 * rough; r = normalize(r); vec3 sk = skyAt(normalize(vec3(r.x, r.y + .015, r.z)), 2.5 + 2. * rough); sk = min(sk, vec3(1., .74, .50) * (.95 + 2.3 * exp(-9. * acos(clamp(dot(r, sunDir), -1., 1.)))));
+        vec3 r = reflect(-V, n); r.y = abs(r.y) + .02 * rough; r = normalize(r); vec3 sk = skyAt(normalize(vec3(r.x, r.y + .015, r.z)), 2.5 + 2. * rough); sk = min(sk, air[4] * (.95 + 2.3 * exp(-9. * acos(clamp(dot(r, sunDir), -1., 1.)))));
         if (mirOn > 0.) { vec4 q = mirM * vec4(wp, 1.); vec2 u = q.xy / q.w * .5 + .5; u += n.xz * vec2(.22, .5) * (.25 + .75 * near); vec4 m = texture2D(mirror, clamp(u, .002, .998)); sk = mix(sk, m.rgb, m.a * mirOn); }
         float sh = 1.; vec4 q = sunMat * vec4(wp + vec3(0., 5., 0.), 1.); /* the shadow picture holds a flat plate at quay height here */ vec3 z = q.xyz * .5 + .5; if (z.x > .002 && z.y > .002 && z.x < .998 && z.y < .998 && z.z < 1.) sh = texture(sunMap, z - vec3(0., 0., .001));
         vec3 deep = vec3(.020, .062, .074), shal = vec3(.045, .118, .108); float sd = 200.; ${coast ? 'sd = -(texture2D(coast, clamp(p, -4092., 4092.) / 8192. + .5).r - .5) * 512.;' : ''}
-        vec3 body = mix(shal, deep, smoothstep(0., 90., sd)) * (.55 + 1.1 * sh * max(sunDir.y * 3., 0.)); 
+        vec3 body = mix(shal, deep, smoothstep(0., 90., sd)) * (.55 + 1.1 * sh * clamp(sunDir.y * 3., 0., 1.2)) * air[5]; 
         ${coast ? 'float edge = smoothstep(14., 0., sd + sin(t * .7 + p.x * .03) * 2.5) * smoothstep(.25, .8, a.z + b.z * .5); foam += edge * .55;' : ''}
         vec3 h = normalize(sunDir + V); float nh = max(dot(n, h), 0.); float pw = mix(260., 48., rough); float g = pow(nh, pw) * pw * .07; float gl = g * (.02 + .98 * pow(1. - max(dot(h, V), 0.), 5.)) * mix(6., 1.25, rough); gl = 1.5 * (1. - exp(-gl / 1.5)) * (.55 + .45 * wind); 
-        vec3 col = mix(body, sk, F) + sunCol * gl * sh * .55; col = mix(col, (vec3(.55, .57, .6) + sunCol * .12 * sh), clamp(foam, 0., .85));
+        vec3 col = mix(body, sk, F) + sunCol * gl * sh * .55; col = mix(col, (vec3(.55, .57, .6) * air[5] + sunCol * .12 * sh), clamp(foam, 0., .85));
         if (flash.w > 0.) { vec3 f = flash.xyz - wp; float fd = dot(f, f); vec3 h2 = normalize(normalize(f) + V); col += flashCol * flash.w * (pow(max(dot(n, h2), 0.), 60.) * 1.5 + .02) / (1. + fd / 4000.); }
         gl_FragColor = vec4(applyHaze(col, cameraPosition, wp), 1.); }` });
     this.mesh = new THREE.Mesh(geo, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 10; scene.add(this.mesh); this.rt = null; this.mc = new THREE.PerspectiveCamera(); this.on = true; this.tick = 0;

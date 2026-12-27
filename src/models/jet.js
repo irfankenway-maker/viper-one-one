@@ -1,5 +1,5 @@
 // The F-16: loads the model, dresses it, and moves everything that moves on the real one.
-import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { lit, U, SKY_GLSL } from '../gfx/common.js'; import { flameSet, vapour } from '../fx/plume.js';
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { lit, U, SKY_GLSL } from '../gfx/common.js'; import { flameSet, vapour } from '../fx/plume.js'; import { jetLights, RED, GREEN, WHITE } from '../world/lights.js';
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const tex = (l, u, srgb) => l.loadAsync(u).then((t) => { t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; return t; });
 export async function loadF16(half = false) {
@@ -23,7 +23,7 @@ export class Jet {
       glass: null,
     };
     // tinted bubble: the sky mirrored in it, stronger at the edges, a little gold
-    mats.glass = new THREE.ShaderMaterial({ transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, /* the picture's alpha keeps how much still shows through, for the clouds laid over it later */ depthWrite: false, side: THREE.FrontSide, uniforms: { sky: U.sky, sunDir: U.sunDir, sunCol: U.sunCol, haze: U.haze, ...FU }, vertexShader: 'varying vec3 wn, wp; void main() { vec4 p = modelMatrix * vec4(position, 1.); wp = p.xyz; wn = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * p; }',
+    mats.glass = new THREE.ShaderMaterial({ transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, /* the picture's alpha keeps how much still shows through, for the clouds laid over it later */ depthWrite: false, side: THREE.FrontSide, uniforms: { sky: U.sky, sunDir: U.sunDir, sunCol: U.sunCol, haze: U.haze, air: U.air, ...FU }, vertexShader: 'varying vec3 wn, wp; void main() { vec4 p = modelMatrix * vec4(position, 1.); wp = p.xyz; wn = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * p; }',
       fragmentShader: SKY_GLSL + FP + 'varying vec3 wn, wp; void main() { ' + FD + ' vec3 n = normalize(wn), v = normalize(cameraPosition - wp); float c = max(dot(n, v), 0.); float F = .05 + .95 * pow(1. - c, 5.); vec3 r = reflect(-v, n); vec3 s = r.y > 0. ? skyAt(r, 2.) : hazeCol(r) * .30; vec3 h = normalize(sunDir + v); float sp = pow(max(dot(n, h), 0.), 1400.) * 260. + pow(max(dot(n, h), 0.), 90.) * .5; float near = smoothstep(.8, 5., distance(cameraPosition, wp)); F *= mix(.12, 1., near); sp *= near; vec3 tint = vec3(.085, .060, .026); float ed = pow(1. - c, 1.8); float a = min(.30 + .42 * ed + F * .5, .95); /* seen along the glass there is more of it, so the bubble has a dark rim against a bright sky */ gl_FragColor = vec4((s * F * 1.15 + tint * .55 + sunCol * sp * (F + .04)) , a); gl_FragColor.rgb /= max(a, .001); gl_FragColor.rgb = applyHaze(gl_FragColor.rgb, cameraPosition, wp); }' });
     m.traverse((o) => { if (!o.isMesh) return; const k = o.material.name; o.material = mats[k] || mats.stores; if (o.parent && !o.parent.isMesh) parts[o.name] = parts[o.name] || o; o.frustumCulled = false; if (k === 'glass') { o.renderOrder = 40; this.glass = o; } if (o.morphTargetInfluences) this.noz = o; });
     m.traverse((o) => { if (o.name && !parts[o.name]) parts[o.name] = o; }); this.model = m;
@@ -31,9 +31,16 @@ export class Jet {
     // position lights and the strobe on the fin
     const lm = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false }), sg = new THREE.SphereGeometry(.03, 8, 6), add = (c, x, y, z) => { const q = new THREE.Mesh(sg, lm(c)); q.position.set(x, y, z); g.add(q); return q; };
     this.red = add(0xff2010, -4.672, .335, .45); this.green = add(0x10ff60, 4.672, .335, .45); this.strobe = add(0xffffff, 0, 3.57, 6.0); this.red.material.color.multiplyScalar(6); this.green.material.color.multiplyScalar(4);
+    this.lamps = jetLights([[-4.72, .335, .45, RED, 5], [4.72, .335, .45, GREEN, 3.2], [0, 3.60, 6.0, WHITE, 26, 1], [0, 3.2, 6.35, WHITE, 1.6]]); g.add(this.lamps.mesh); this.lamps.mesh.visible = false; this.model.updateMatrixWorld(true); this.strips();
     // hinge lines as printed by tools/f16.py
     const h = (x, y, z) => new THREE.Vector3(x, y, z).normalize(); this.hinge = { wingR_lef: h(3.175, 0, 2.227), wingL_lef: h(-3.175, 0, 2.227), wingR_flap: h(2.54, 0, .419), wingL_flap: h(2.54, 0, -.419) }; this.finAxis = h(0, 1.925, 1.324);
   }
+  // formation lights: strips of pale yellow-green that glow on nose, spine and fin, laid on the skin where a ray from the side meets it
+  strips() { const R = new THREE.Raycaster(), m = [], P = [], I = [], skin = []; this.model.traverse((o) => { if (o.isMesh && o !== this.glass) skin.push(o); }); const hit = (s, y, z) => { R.set(new THREE.Vector3(s * 7, y, z), new THREE.Vector3(-s, 0, 0)); return R.intersectObjects(skin, false)[0]; };
+    for (const s of [-1, 1]) for (const [y, z, len, up] of [[.42, -5.6, .95, .10], [.75, 3.1, .95, .10], [2.35, 5.55, .10, .80]]) { const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const h = hit(s, y + b * up / 2, z + a * len / 2); return h && [h.point.x + s * .012, h.point.y, h.point.z]; }); if (c.some((q) => !q)) continue; const k = P.length / 3; P.push(...c.flat()); I.push(k, k + 1, k + 2, k, k + 2, k + 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); this.strip = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(.42, .62, .16), side: THREE.DoubleSide, toneMapped: false })); this.strip.visible = false; this.strip.frustumCulled = false; this.root.add(this.strip); }
+  // after dark the strips and the halos of the lamps are on
+  night(on) { this.strip.visible = this.lamps.mesh.visible = on; }
   // what has just been fired is gone from its rail until the next one is ready
   carry(rail, bay) { const p = this.parts, show = (n, v) => { if (p[n]) p[n].visible = v; }; show('aam1', rail[0] <= 0); show('aam0', rail[1] <= 0); show('agm1', !(bay.agm > 0)); for (const n of ['bomb00', 'bomb01', 'bomb10']) show(n, !(bay.bomb > 0)); }
   // 0 solid .. 1 mostly see-through (three tenths of the pixels are left). Only a number changes, so it may be called every frame; shadows are drawn elsewhere and stay whole
@@ -45,7 +52,7 @@ export class Jet {
     q(p.wingR_lef, this.hinge.wingR_lef, -.30 * s.l); q(p.wingL_lef, this.hinge.wingL_lef, .30 * s.l);
     for (const [n, d] of [['brakeRT', -1], ['brakeLT', -1], ['brakeRB', 1], ['brakeLB', 1]]) q(p[n], X, d * .85 * s.b);
     const t = U.time.value, fl = .9 + .1 * Math.sin(t * 61) + .06 * Math.sin(t * 143); this.flame.set(clamp(this.ab * 1.15 - .12, 0, 1), fl); this.glowU.value = .022 + this.ab * 1.15 * fl; if (this.noz) this.noz.morphTargetInfluences[0] = .12 + .88 * this.ab;
-    this.strobe.visible = (t * 1.1) % 1 < .06; this.strobe.material.color.setScalar(30);
+    this.strobe.visible = (t * 1.1) % 1 < .06; this.strobe.material.color.setScalar(30); this.lamps.u.flash.value = this.strobe.visible ? 1 : 0;
   }
 }
 const AX = new THREE.Vector3(1, 0, 0);
