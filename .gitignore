@@ -6,3 +6,4 @@ out
 deck/dist
 deck/out
 deck/node_modules
+.shots

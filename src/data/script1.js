@@ -1,0 +1,245 @@
+// The start, the turns and the end of every sortie. One version per line; | is the next speaker. ?word: only while that is true (mission.js true_)
+export default `
+# hi_bridge
+S: Viper One-One, Skywatch. Radar contact. You are cleared into the box. | V: Skywatch, Viper One-One. One F-16, on station. | S: Hammer Two-Six is stuck at the Strait Bridge with wounded behind them. Go and open that road.
+V: Skywatch, Viper One-One, checking in as fragged. | S: Viper, Skywatch. Read you five by five. A convoy of ambulances is waiting at the bridge, and it cannot move. | V: Copy. Let us get them moving.
+S: Viper One-One, Skywatch. You are the only fast mover we have tonight. The bridge is yours. | V: Then I had better make it count.
+# hi_port
+S: Viper One-One, Skywatch. Tonight is about fuel. Every tank in this city drinks from the docks. | V: So we close the bar. | S: That is the idea. Turn east.
+S: Viper, Skywatch. Two ships unloaded at the docks before dawn. Fuel and shells, parked close together. | V: Parked close together. I like it already.
+V: Skywatch, Viper One-One, inbound to the harbor. | S: Viper, the harbor post is still ours. Call sign Anchor. Do not let them be overrun.
+# hi_power
+S: Viper One-One, Skywatch. Launchers have moved in around Northgate Power Station. The sky over there is closed. | V: Then I will open it. | S: Find the radar first. Without it, they are blind.
+V: Skywatch, Viper One-One. My warning receiver is already talking to me. | S: That is the battery at Northgate. If the station goes, the whole city goes dark. Hospitals too.
+S: Viper, Skywatch. We lost two drones over Northgate this morning. Come in fast and do not fly straight. | V: Fast and crooked. Copy.
+# hi_stadium
+S: Viper One-One, Skywatch. There is a field hospital next to the Harbour Bowl. Two hundred wounded, and the enemy knows it is there. | V: Not while I am up here.
+V: Skywatch, Viper One-One, on station. Who am I working with? | S: Call sign Mercy. Doctors, drivers, and a handful of rifles. You are the rest of their army.
+S: Viper, Skywatch. Mercy has been asking for you by name. | V: Tell them I am two minutes out. | S: They said you would say that.
+# hi_rail
+S: Viper One-One, Skywatch. The goods yard is full of ammunition trucks. Somebody parked them nose to tail. | V: Somebody is going to regret that.
+V: Skywatch, Viper One-One, checking in. | S: Viper, your target is the Central Goods Yard. One good hit and the whole yard should do the work for you.
+S: Viper, Skywatch. Be careful tonight. We have one unknown fighter on the edge of the picture. Only one, and very patient. | V: I will keep an eye out. Yard first.
+# hi_airport
+S: Viper One-One, Skywatch. One transport is still on the ground at Meridian Airport. Ninety people on board, more on the ramp. | V: And everybody wants to stop it. | S: Everybody but you.
+V: Skywatch, Viper One-One, turning for the airport. | S: The airfield is cut off on both sides. Sentry is holding the fence with one tank. | V: One tank and one Viper. Fine.
+T: Any aircraft, this is Atlas Nine on the ground at Meridian. We are loading as fast as we can. | V: Atlas, Viper One-One. Take your time. Not too much of it.
+# round
+S: Intelligence says they brought in better crews. Expect a harder fight, Viper.
+S: They have learned from last time, Viper. More guns, and quicker hands. | V: So have I.
+V: Skywatch, Viper is rearmed and back for another one. | S: Glad to have you. They have been busy while you were gone.
+S: Viper, same city, bad mood. They know your call sign now. | V: Good. Saves time.
+# br_1
+H: Any station, this is Hammer Two-Six. We are pinned at the bridge! | S: Hammer, Skywatch. Viper One-One is overhead. | H: Viper, armor and a gun on the north side. We are south, green smoke. | V: Visual your smoke. Viper is in hot. | H: Cleared hot! Heads down!
+H: Skywatch, Hammer Two-Six! They have the bridge covered and I have ambulances sitting behind me! | V: Hammer, Viper. I see them. Keep those ambulances back. | H: Anything north of the water is hostile. You are cleared hot!
+H: Viper, this is Hammer. We are stuck on the south end. Tanks on the far side, and a gun that never shuts up. | V: Say your mark. | H: Green smoke. We are all south of it. | V: Copy. Viper is in.
+# br_1c
+H: That is the last of them! Hammer is moving. Ambulances, stay on my bumper! | V: Go. I will watch the road.
+S: Good effect, Viper. The bridge is quiet. | V: Tell the drivers they are clear to cross.
+H: The bridge is open! Viper, my guys are waving at you. | V: Waving back.
+# br_2
+S: Viper, a column is moving on the main avenue, north of the bridge. They have a launcher with them, and a radar. | H: We hear engines. A lot of engines. | V: Rolling in. Radar first.
+H: Viper, Hammer. They want their road back. Armor, straight up the avenue. | S: Confirmed. Launcher and radar with them. | V: Tally the column. Viper is in hot.
+S: Second column, Viper, on the avenue. This one brought its own air defense. | V: Copy. I will take that away from them first.
+# br_2c
+H: The avenue is clear. First ambulance is through! | S: Viper, that is the road open. Well done.
+S: Column destroyed. The convoy is through to the hospital. | V: That is the call I wanted to hear.
+V: Nothing left moving on the avenue. | H: Except us. Hammer is rolling.
+# po_1
+N: Viper One-One, this is Anchor, harbor post. Fuel trucks on the pier, and they have seen us! | V: Anchor, Viper. Stay low. I am going to light a fire.
+S: Viper, tankers and shells at the docks, right in front of Anchor. | N: If those go up, please make sure we are not standing next to them. | V: No promises about the noise.
+N: Anchor to Viper. They are lining up trucks on the quay. One gun, some armor. | V: Tally the trucks. In hot.
+# po_1c
+N: The quay is on fire from end to end. Beautiful work, Viper. | S: Skywatch sees the smoke from here.
+S: First depot is gone. | N: Anchor confirms. We are all still here. Coughing, but here.
+V: That depot is finished. | N: My ears are still ringing. Thank you, Viper.
+# po_2
+S: Viper, gunboats in the strait, running for the bridge. | H: We can see them from the road. They can see us too! | V: Turning west. I have not hunted boats in a while.
+H: Boats! Boats on the water, shooting at the bridge! | S: Viper, that is your next target. | V: Tally the wakes. Viper is in.
+S: Fast movers on the water, Viper. Three gunboats and probably more behind them. | V: They are fast. I am faster.
+# po_2c
+H: Last boat is going under. Nice shooting. | V: They picked the wrong river.
+S: Strait is clear, Viper. | V: Copy. Tell the harbor they can come out.
+V: No more wakes in the strait. | S: Skywatch agrees. The water is ours.
+# po_3
+S: Back to the docks, Viper. They have set up launchers to cover the last depot. | N: We have two of them right across from us. Please hurry. | V: On my way, Anchor.
+N: Viper, Anchor. They brought missiles this time, and everything they have left. | V: Good. Then it all goes at once.
+S: This is the last of it, Viper. Two launchers, one radar, and the ammunition they saved for the final push. | V: Copy. Closing the docks for good.
+# po_3c
+N: It is over. The docks are ours. I do not believe it, but it is over. | V: Believe it, Anchor.
+S: All depots destroyed. Their tanks will be dry by morning. | V: Let them push.
+# pw_1
+J: Viper, this is Sentry, inside the station. Radar and two launchers on the west side. | V: Sentry, Viper. Give me the radar. | J: It is the truck with the big spinning face. | V: Not for long.
+S: You are inside their ring, Viper. The radar sees for all of them. | J: Sentry has eyes on it. West of the fence, still turning. | V: In hot on the radar.
+J: Sentry to Viper. We cannot leave the control room. If we do, the lights go out. | V: Then stay put. I will deal with the launchers.
+# pw_1c
+J: All launchers down. The control room still has power. | V: Keep it humming, Sentry.
+S: The ring is open. You can fly straight again, Viper. | V: I will think about it.
+J: Sky is yours again, Viper. And the coffee machine still works. | V: Then it was worth it.
+# pw_2
+S: Viper, there is a second battery. They hid it on the avenue, near Hammer. | H: That explains the noise next door. | V: Heading there now.
+S: New radar, main avenue. They want to close the sky over the bridge as well. | V: They can want all they like. Turning in.
+H: Viper, Hammer. Missile trucks just set up on our street. | V: Bad street to park on.
+# pw_2c
+H: Second battery is burning. Street is ours. | S: That was their last radar on this side.
+S: No more emitters on the avenue. Good work. | V: My receiver has gone quiet. I almost miss it.
+# pw_3
+J: Sentry here. They have given up on the sky. They are coming for the station itself! | S: Viper, tanks and gunships, straight at Northgate. | V: Sentry, hold the door. I am coming back.
+S: Everything they have left is going to the power station. | J: We have one tank and a lot of stairs. | V: And one Viper. Hold on.
+J: They are at the fence! All of them! | V: I see them. Heads down, Sentry.
+# pw_3c
+J: They are running. The station is safe. Look down, Viper, the lights are still on. | V: Best view in the city.
+S: Northgate is secure. The city has power, and it has you to thank. | V: Thank the people on the stairs.
+# st_1
+M: Viper, this is Mercy. Gun trucks on the road, coming straight for the tents! | V: Mercy, Viper. Get everyone down. I am between you and them.
+S: Viper, light vehicles, moving fast on the field hospital. | M: We cannot move the wounded in time. | V: You will not have to.
+M: Mercy to any aircraft. They do not care about the crosses on our roofs. | V: I do. Viper is in hot.
+# st_1c
+M: They stopped. They actually stopped. Thank you, Viper. | V: Go back to work, Mercy. I will stay close.
+S: The hospital is clear. | M: Surgery never even paused. You should know that. | V: Neither will I.
+# st_2
+H: Viper, Hammer. I have ambulances on the south avenue and a roadblock in front of me. | V: How many? | H: Too many for me. Just right for you.
+S: The convoy is stopped on the south avenue. Armor ahead, gunships on the way. | V: Viper is moving south.
+H: We are half a mile from the hospital and we cannot get through. | V: Give me one minute and look again.
+# st_2c
+H: Roadblock is gone. Wheels are turning! | S: Mercy has beds ready for them.
+V: Your road is clear, Hammer. Do not stop for souvenirs. | H: Copy. No souvenirs.
+# st_3
+M: Viper, they are back, and there are tanks this time. We have nowhere to go. | V: Then nobody goes anywhere. I am on them. | S: Viper, they have a launcher as well. Do not hang around up high.
+S: Final push on the hospital, Viper. Everything they have in the west. | M: We are staying with our patients. | V: I know you are. So am I.
+# st_3c
+M: It is quiet. I had forgotten what quiet sounds like. | V: Get used to it.
+S: Attack broken. Mercy reports no losses in the tents. None. | V: Say that again, Skywatch. I like it.
+# ra_1
+H: Viper, Hammer. We are at the edge of the goods yard. Trucks full of shells, packed like sardines. | V: Get behind something solid. | H: Already there.
+S: Goods yard is ahead, Viper. Start with the ammunition trucks and let physics do the rest. | V: Physics is cleared hot.
+H: They have not moved a single truck. Nose to tail, like a parade. | V: Then let us give them fireworks.
+# ra_1c
+H: Holy smoke. I can feel that from here. | S: Half the yard is burning, Viper. Other half next.
+V: East side is gone. | H: So are my eyebrows.
+# ra_2
+S: West side of the yard, Viper. They woke up. Launcher and radar are active. | V: Copy. Late for the party.
+H: They are trying to drive the rest of it out of the west gate! | V: Not through me, they are not.
+# ra_2c
+S: The yard is finished. That was a month of shells. | V: Then the front gets a quiet month.
+H: Nothing left but scrap. Viper, you are an expensive guest. | V: Send them the bill.
+# ra_3
+S: Some of those trucks slipped out before you arrived, Viper. They are on the avenue, close to the ambulances. | H: We see them. They see us too. | V: Then I had better be quick.
+H: Viper, Hammer. The ones that ran are running right at us! | V: Hold on. I am coming over the roofs.
+# ra_3c
+H: That was the last truck. Our ambulances did not even get scratched. | V: Tell them to keep it that way.
+S: That is every truck on the list, Viper. | V: Cross them off.
+# ai_1
+J: Viper, Sentry. Armor at the south fence, moving on the terminal. People are still walking to the plane. | V: They keep walking. I will take the armor.
+S: South side of the airfield, Viper. Tanks and a gun. | J: They will be in range of the ramp in a minute. | V: They do not have a minute.
+# ai_1c
+J: South fence is holding! | T: Atlas Nine. Forty more on board. Keep it up, Viper.
+S: South side is quiet for now. | V: Use it well, Atlas.
+# ai_2
+J: Other side! North fence, and they have a launcher with them! | T: That thing can reach us on take off. | V: Not if it is scrap. Turning north.
+S: Viper, north side now. Radar and launcher. If those stay up, Atlas is not going anywhere. | V: Understood. They go first.
+# ai_2c
+J: North fence is clear. I do not think they expected you twice. | V: Nobody ever does.
+S: Launcher is down. Sky is safe for Atlas. | T: Atlas copies. Last bus is loading.
+# ai_3
+T: Viper, Atlas Nine. Doors are closing. I need one more minute on the ground. | J: They see it too. They are coming from everywhere! | V: You will get your minute.
+S: This is it, Viper. Everything they have is going for that plane. | V: Then everything they have goes through me. | T: Atlas is starting engines.
+# plane_go
+T: Atlas Nine is rolling! | V: Go, go, go! I have your wing.
+T: Brakes off. Atlas is rolling. Do not let them near my runway! | V: The runway is yours.
+# ai_3c
+T: Atlas Nine is airborne. A hundred and twelve on board. They are cheering back there. | V: Safe flight, Atlas.
+S: Atlas is away and climbing. You did it, Viper. | J: Best thing I ever saw. Now, can somebody come and get us? | V: Working on it, Sentry.
+# win_bridge
+S: Viper One-One, Skywatch. Convoy delivered, road open, sky empty. Come home. | V: On my way. Keep the lights on.
+H: Viper, Hammer. Every ambulance made it. Drinks are on me until I am very old. | V: I will hold you to that.
+# win_port
+N: Anchor to Viper. The harbor belongs to us. If you ever need a fishing boat, just ask. | V: I might take you up on that.
+S: That was their whole supply, Viper. Return to base, and enjoy the smoke on the way. | V: Viper, heading home.
+# win_power
+J: Lights on in every window, Viper. Come and look some time. | V: I am looking right now.
+S: No radar, no launchers, full power. A perfect night. Come home, Viper.
+# win_stadium
+M: Viper, from everyone in the tents. We do not even know your name. | V: You know my call sign. That will do.
+S: Mercy is safe, Viper. Bring that jet home before something falls off it. | V: Something already did.
+# win_rail
+S: The yard is gone, and so is their ace. That is a good night by any measure. Come home. | V: Viper is on the way.
+V: Skywatch, Viper. Yard destroyed, sky clear. | S: They will be sweeping that up until spring. Well done.
+# win_airport
+S: Viper One-One, a transport full of people is over the sea because of you. Return to base. | V: Best cargo there is.
+T: Viper, Atlas Nine. The kids want to know what kind of plane that was. | V: Tell them it was a loud one.
+# win
+S: Viper One-One, Skywatch. All tasking complete. Return to base. | V: Copy. Coming home.
+# loss_bridge
+S: We lost the ambulances, Viper. All of them. Come home. | V: Copy. I should have been faster.
+# loss_port
+S: Anchor has gone off the air. The docks are lost. Break off, Viper. | V: I heard them. I heard them to the end.
+# loss_power
+S: Northgate is down. The whole city just went dark. Break off, Viper. | V: Copy. I can see it.
+# loss_stadium
+S: The hospital is gone, Viper. There is nothing left to protect here. Come home. | V: Say again? No. Do not say it again.
+# loss_rail
+S: They overran the forward post. The attack is off, Viper. Return to base. | V: Understood. Next time.
+# loss_airport
+S: Atlas is burning on the runway. Break off, Viper. There is nothing more you can do. | V: They were so close.
+# loss
+S: Mission failed, Viper. Return to base.
+# ace_in
+S: Viper, that lone contact is moving. Fast. Straight at you. | W: So you are the one who burns my friends. I am Wraith. Look at me. | V: I see you, Wraith.
+W: Viper One-One. I have waited all night for you to be alone. | S: That is Wraith. Eleven kills this month. | V: Then it ends at eleven.
+W: You fly well against trucks. Trucks do not turn. | V: Come a little closer and say that. | S: Viper, be careful. Nobody has beaten Wraith yet.
+# ace_phase2
+W: You touched me. Good. Now I stop playing. | S: Wraith is breaking off. Watch for the turn!
+W: First blood is yours. Keep it. You will not get the second. | V: Coming back for more?
+S: Hit! Wraith is running. | V: No. Making room. | W: Clever pilot.
+# ace_phase3
+W: My wing is burning. It has burned before. Again! | V: Stay down, Wraith! | W: Never.
+W: Enough! This time only one of us flies home. | S: Last round, Viper. Finish it.
+S: Wraith is hurt badly. One more like that! | W: I hear you, Skywatch. Listen closely.
+# ace_fan
+S: Three missiles, three! Break hard!
+W: Three gifts. Catch.
+S: It is a fan, Viper! One hard turn beats all of them!
+W: Straight at you, Viper. Do not blink.
+V: Three smoke trails. Turning hard!
+S: Head-on, multiple launch! Break, break!
+# ace_talk
+W: You are heavy on the left turn. I noticed.
+W: I taught half of the pilots you shot down tonight.
+W: This is my city from up here. You are only visiting.
+W: Is your hand shaking? Mine is not.
+W: You look behind you too often. Good. You should.
+W: Eleven of you had better jets. They are all in the sea.
+V: Come on, Wraith. Show me something new.
+W: Closer. Closer. There you are.
+S: Do not follow Wraith low, Viper. That is where they all died.
+W: I can hear you breathing on the radio.
+W: Turn harder. I am right here.
+V: For a ghost, you leave a lot of smoke.
+# ace_alone
+W: Alone at last. No friends, no excuses. | V: Fine by me.
+S: Wingmen are down. It is just you and Wraith. | V: That is what we both wanted.
+# ace_dead
+W: So this is how it feels. Fly well, Viper. | V: You too, Wraith. You too.
+S: Wraith is going down! Wraith is going down! | V: That was the best pilot I ever fought.
+W: Tell them. Tell them it took you a whole night. | V: I will tell them.
+# ace_out
+S: Sky is empty, Viper. Truly empty. | V: Then I am coming down off the ceiling.
+V: Skywatch, Viper. Wraith is finished. | S: I have been listening. We all have.
+# bandits
+S: Viper, bandits inbound, high and fast. Weapons free. | V: Copy. Turning into them.
+S: New contacts, Viper. Fighters, coming for you this time. | V: About time somebody noticed me.
+S: Heads up. Fighters climbing out of the north. | V: Tally. Viper is engaged.
+S: Bandits, bandits. They are between you and the next target. | V: Not for long.
+S: Fighters on the scope, closing at speed. You are cleared to engage. | V: Cleared hot. Fight's on.
+# air_clear
+S: Picture clear. No hostile aircraft. | V: Good. Back to the ground work.
+S: That was the last one. Sky is yours. | V: Copy, clear skies.
+V: Splash, last one. | S: Skywatch confirms. Clean scope.
+V: No more takers up here. | S: Scope is clean. Nicely flown.
+# ground_in
+S: Hostile ground forces ahead, Viper. You are cleared hot.
+# ground_clear
+S: Area is clear. Good work, Viper. | V: Copy. What is next?
+V: No more targets here. | S: Agreed. Stand by for the next one.
+`;
