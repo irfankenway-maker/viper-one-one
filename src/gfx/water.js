@@ -32,7 +32,7 @@ export class Water {
         vec3 deep = air[6], shal = air[7]; float sd = 200.; ${coast ? 'sd = -(texture2D(coast, clamp(p, -4092., 4092.) / 8192. + .5).r - .5) * 512.;' : ''}
         vec3 body = mix(shal, deep, smoothstep(0., 90., sd)) * (.55 + 1.1 * sh * clamp(sunDir.y * 3., 0., 1.2)) * air[5]; 
         ${coast ? 'float edge = smoothstep(14., 0., sd + sin(t * .7 + p.x * .03) * 2.5) * smoothstep(.25, .8, a.z + b.z * .5); foam += edge * .55;' : ''}
-        vec3 h = normalize(sunDir + V); float nh = max(dot(n, h), 0.); float pw = mix(260., 48., rough); float g = pow(nh, pw) * pw * .07; float gl = g * (.02 + .98 * pow(1. - max(dot(h, V), 0.), 5.)) * mix(6., 1.25, rough); gl = 1.5 * (1. - exp(-gl / 1.5)) * (.55 + .45 * wind); 
+        vec3 h = normalize(sunDir + V); float nh = max(dot(n, h), 0.); float pw = mix(260., 48., rough); float g = pow(nh, pw) * pw * .07; float gl = g * (.02 + .98 * pow(1. - max(dot(h, V), 0.), 5.)) * mix(6., 1.25, rough); float br = smoothstep(-.30, .42, b.x * .8 + c.y * 1.1 + a.x * .5 * kk.y); gl = 1.62 * (1. - exp(-gl / 1.62)) * (.55 + .45 * wind) * (.18 + 1.25 * br); /* the path of the sun breaks up into waves */ 
         vec3 col = mix(body, sk, F) + sunCol * gl * sh * .55; col = mix(col, (vec3(.55, .57, .6) * air[5] + sunCol * .12 * sh), clamp(foam, 0., .85));
         if (flash.w > 0.) { vec3 f = flash.xyz - wp; float fd = dot(f, f); vec3 h2 = normalize(normalize(f) + V); col += flashCol * flash.w * (pow(max(dot(n, h2), 0.), 60.) * 1.5 + .02) / (1. + fd / 4000.); }
         gl_FragColor = vec4(applyHaze(col, cameraPosition, wp), 1.); }` });
