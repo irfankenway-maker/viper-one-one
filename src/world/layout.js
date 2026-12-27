@@ -20,10 +20,12 @@ export const beach = (x, z) => x > -1700 || x < -2940 ? 0 : Math.max(ss(1500, 16
 export const SAND = 26;
 export function ground(x, z) {                                                                                         // height of the bare land
   const c = coast(x, z), far = Math.max(Math.abs(x), Math.abs(z)); if (c < 0 && far > HALF - 200) return -14; const d = Math.max(ss(2500, 5200, Math.abs(z)), ss(3000, 5600, x)); if (d <= 0) return QUAY;
-  const r = 1 - Math.abs(fbm(x / 2900 + 3, z / 2900, 5) * 2 - 1), m = fbm(x / 6100, z / 6100 + 7, 3); const near = ss(30, 1500, c); return QUAY + d * near * (r * r * 640 * (.35 + m) + 60 * fbm(x / 700, z / 700, 3)) * (1 + .9 * ss(5000, 14000, Math.hypot(x, z)));
+  const r = 1 - Math.abs(fbm(x / 2900 + 3, z / 2900, 5) * 2 - 1), m = fbm(x / 6100, z / 6100 + 7, 3); const near = ss(30, 1500, c); const h = d * near * (r * r * 640 * (.35 + m) + 60 * fbm(x / 700, z / 700, 3)) * (1 + .9 * ss(5000, 14000, Math.hypot(x, z)));
+  const k = ss(45, 260, h); if (k <= 0) return QUAY + h; const a = x + 130 * vnoise(x / 310 + 9, z / 310), b = z + 130 * vnoise(x / 290, z / 290 + 5), rg = (s) => 1 - Math.abs(2 * vnoise((a * .8 + b * .6) / s, (b * .8 - a * .6) / s) - 1);   // ribs and gullies on the slopes
+  return QUAY + h + k * ((rg(470) - .55) * 120 + (rg(205) - .55) * 46);
 }
-// height of the land as it is drawn: straight between the points of a 128 m grid
-export function land(x, z) { const u = (x + HALF) / 128, v = (z + HALF) / 128, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, at = (a, b) => Math.max(QUAY, ground(a * 128 - HALF, b * 128 - HALF)); return f + g < 1 ? at(i, j) * (1 - f - g) + at(i + 1, j) * f + at(i, j + 1) * g : at(i + 1, j + 1) * (f + g - 1) + at(i + 1, j) * (1 - g) + at(i, j + 1) * (1 - f); }
+// height of the land as it is drawn: straight between the points of a 64 m grid
+export function land(x, z) { const u = (x + HALF) / 64, v = (z + HALF) / 64, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, at = (a, b) => Math.max(QUAY, ground(a * 64 - HALF, b * 64 - HALF)); return f + g < 1 ? at(i, j) * (1 - f - g) + at(i + 1, j) * f + at(i, j + 1) * g : at(i + 1, j + 1) * (f + g - 1) + at(i + 1, j) * (1 - g) + at(i, j + 1) * (1 - f); }
 // ---------- streets: straight lines, unevenly spaced. {c: middle, h: half width of the road, k: 0 street, 1 avenue, 2 main avenue}
 function lines(seed, from, to, lo, hi, main) { const r = rand(seed), L = [{ c: 0, h: main, k: 2 }]; for (const s of [1, -1]) { let p = 0, n = 0; while (p < (s > 0 ? to : -from)) { p += lo + r() * (hi - lo); n++; L.push({ c: s * p, h: n % 4 === 0 ? 11 : 6.6 + (r() < .3 ? 1.6 : 0), k: n % 4 === 0 ? 1 : 0 }); } } return L.sort((a, b) => a.c - b.c); }
 const A2 = 1001;                                                                                                      // the street that crosses the second bridge
