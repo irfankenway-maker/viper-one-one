@@ -73,9 +73,9 @@ void main() {
   vec3 nvc = vec3(0.); vec2 nq = (uv_ - .5 - nvP.xy) * vec2(aspect, 1.) / nvP.z; float nr = length(nq), nvm = 1. - smoothstep(.945, 1., nr), nvd = mix(.10, 1., smoothstep(1., 1.17, nr));
   if (nr < 1.) { const vec3 SE = vec3(.95, .42, .07); /* red and near infrared count most, blue-green hardly */ vec3 q = c; float near_ = texture2D(depth, u).r < .0205 ? 1. : 0.;
     if (near_ > .5) { q = c * .5; for (int i = 0; i < 8; i++) { float a = float(i) * .7854; q += at(u + vec2(cos(a) / aspect, sin(a)) * nvP.z * .026) * .5; } q *= .11; } /* the tubes are focused far away: the cockpit is a blur */
-    float x = dot(max(q, 0.), SE), h = 0.; for (int i = 0; i < 12; i++) { float a = float(i) * 2.39996, r = sqrt((float(i) + .5) / 12.) * nvP.z * .021; h += min(dot(texture2D(nvH, u + vec2(cos(a) / aspect, sin(a)) * r).rgb, SE), 2.5); }
-    float eye = texture2D(nvA, vec2(.5)).r, G = nvGain / (1. + eye * 1.5); x = x * G + h / 12. * G * .030 + dot(veil, SE) * G * .012; 
-    vec2 np = floor(gl_FragCoord.xy / max(1., nvP.z / spx.y / 230.)); float n1 = nh(np + grain * 17.13), n2 = nh(np * 1.37 + 91. + grain * 5.7), y = 1. - exp(-x * .92); y = .012 + .988 * y; float few = 1. / sqrt(1. + x * 9.); /* few photons: the picture boils */
+    float x = dot(max(q, 0.), SE), h = 0.; for (int i = 0; i < 8; i++) { float a = float(i) * 2.39996, r = sqrt((float(i) + .5) / 8.) * nvP.z * .021; h += min(dot(texture2D(nvH, u + vec2(cos(a) / aspect, sin(a)) * r).rgb, SE), 2.5); }
+    float eye = texture2D(nvA, vec2(.5)).r, G = nvGain / (1. + eye * 1.1 + eye * eye * 2.6); /* a blast closes the tube: first all white, then the fireball stands out of the lit ground */ x = x * G + h / 8. * G * .030 + dot(veil, SE) * G * .012; 
+    vec2 np = floor(gl_FragCoord.xy / max(1., nvP.z / spx.y / 230.)); float n1 = nh(np + grain * 17.13), n2 = nh(np * 1.37 + 91. + grain * 5.7), y = .78 * (1. - exp(-x * 1.15)) + .22 * min(log(1. + x) / 3.6, 1.); /* a long shoulder, so a flame is still brighter than a lamp */ y = .012 + .988 * y; float few = 1. / sqrt(1. + x * 9.); /* few photons: the picture boils */
     y += (n1 + n2 - 1.) * (.045 + .17 * few) * sqrt(y + .015) + step(.9988 - .0016 * few, n1) * (.10 + .30 * n2) * few; y = clamp(y, 0., 1.) * nvW * (1. - .22 * nr * nr); y = pow(y, 1.45); nvc = nvC * mix(vec3(.55, 1., .62), vec3(1.), smoothstep(0., .5, y)) * y + (vec3(1.) - nvC) * pow(y, 4.) * .62; }
   #endif
   c += veil * .085; c *= expo; 
