@@ -1,0 +1,3 @@
+// Looks now and then whether a newer version of the game is online.
+export const VERSION = __VERSION__; const num = (s) => String(s).split('.').map(Number), newer = (a, b) => { const x = num(a), y = num(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+export class News { constructor(tell) { this.v = null; this.tell = tell; this.at = -1e9; } async look(now = performance.now()) { if (this.v || now - this.at < 6e5 || navigator.onLine === false) return; this.at = now; try { const r = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' }); if (!r.ok) return; const { v } = await r.json(); if (v && newer(v, VERSION)) { this.v = v; this.tell(v); } } catch { /* offline: nothing to say */ } } }
