@@ -6,6 +6,7 @@ export const U = {
   sky: { value: null }, noise3: { value: null }, sunDir: { value: SUN }, sunCol: { value: new THREE.Color(1, .60, .30).multiplyScalar(7.2) },
   sunMap: { value: null }, sunMat: { value: new THREE.Matrix4() }, sunTexel: { value: 1 }, time: { value: 0 }, haze: { value: new THREE.Vector4(1 / 11500, 1 / 850, 1, 0) },   // density at sea level, 1 / scale height, strength, spare
   jetMap: { value: null }, jetMat: { value: new THREE.Matrix4() }, flash: { value: new THREE.Vector4(0, 0, 0, 0) }, flashCol: { value: new THREE.Color(0, 0, 0) }, clip: { value: -1e4 },
+  motor: { value: [new THREE.Vector4(), new THREE.Vector4()] },   // the two missile motors that light our jet most: where, how strong
 };
 export const SKY_GLSL = /* glsl */`
 uniform sampler2D sky; uniform vec3 sunDir; uniform vec3 sunCol; uniform vec4 haze;
@@ -36,23 +37,26 @@ uniform highp sampler2DShadow jetMap; uniform mat4 jetMat;
 float jetShadow(vec3 p, vec3 n) { vec4 q = jetMat * vec4(p + n * .035, 1.); vec3 s = q.xyz * .5 + .5; if (s.x < .01 || s.y < .01 || s.x > .99 || s.y > .99) return 1.; s.z -= .0012; float t = 1. / float(textureSize(jetMap, 0).x);
   return (texture(jetMap, s + vec3(-.7, -.3, 0.) * t) + texture(jetMap, s + vec3(.3, -.7, 0.) * t) + texture(jetMap, s + vec3(.7, .3, 0.) * t) + texture(jetMap, s + vec3(-.3, .7, 0.) * t)) * .25; }
 `;
+// a missile motor burning beside the jet: warm light on the panels that face it, and its image sliding along the paint
+const MOTOR = `\n for (int i = 0; i < 2; i++) if (motor[i].w > 0.) { vec3 ml = motor[i].xyz - wp; float md = dot(ml, ml); ml *= inversesqrt(md + 1e-4); vec3 mn = normalize((vec4(normal, 0.) * viewMatrix).xyz); float ma = motor[i].w / (1. + md / 70.), mr = max(dot(reflect(wv, mn), ml), 0.), mf = .35 + .65 * pow(1. - max(dot(-wv, mn), 0.), 3.);
+  reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1., .50, .20) * ma * (.16 + .84 * max(dot(mn, ml), 0.)); reflectedLight.directSpecular += vec3(1., .62, .30) * ma * mf * (pow(mr, 9.) * .16 + pow(mr, 60.) * 1.3); }`;
 const C = THREE.ShaderChunk;
 C.lights_fragment_begin = C.lights_fragment_begin.replace(/getDirectionalLightInfo\( directionalLight, directLight \);/, '$&\n#ifdef USE_LIT\ndirectLight.color *= sunVis;\n#endif');
 export const quality = { soft: true };
 /* o.vpars, o.vert (after begin_vertex: change `transformed`), o.wvert (after project_vertex), o.pars, o.surf (after the normal map: diffuseColor, roughnessFactor, metalnessFactor, normal, totalEmissiveRadiance, occ), o.uniforms, o.jet, o.noshadow, o.unlit */
 export function lit(mat, o = {}) {
   mat.fog = false; mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { sky: U.sky, sunDir: U.sunDir, sunCol: U.sunCol, sunMap: U.sunMap, sunMat: U.sunMat, sunTexel: U.sunTexel, time: U.time, haze: U.haze, jetMap: U.jetMap, jetMat: U.jetMat, flash: U.flash, flashCol: U.flashCol, noise3: U.noise3, clipY: U.clip }, o.uniforms || {});
+    Object.assign(sh.uniforms, { sky: U.sky, sunDir: U.sunDir, sunCol: U.sunCol, sunMap: U.sunMap, sunMat: U.sunMat, sunTexel: U.sunTexel, time: U.time, haze: U.haze, jetMap: U.jetMap, jetMat: U.jetMat, flash: U.flash, flashCol: U.flashCol, noise3: U.noise3, clipY: U.clip, ...(o.jet ? { motor: U.motor } : {}) }, o.uniforms || {});
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float time;\n' + (o.vpars || ''));
     if (o.nvert) sh.vertexShader = sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + o.nvert);
     if (o.vert) sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + o.vert);
     if (o.wvert) sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n' + o.wvert);
     let f = sh.fragmentShader;
-    f = f.replace('#include <common>', `#include <common>\n#define USE_LIT\n${quality.soft ? '#define SOFT' : ''}\nuniform float time, clipY; uniform vec4 flash; uniform vec3 flashCol; uniform highp sampler3D noise3;\n${SKY_GLSL}${SHADOW}${o.jet ? JETSH : ''}\n${o.pars || ''}`);
+    f = f.replace('#include <common>', `#include <common>\n#define USE_LIT\n${quality.soft ? '#define SOFT' : ''}\nuniform float time, clipY; uniform vec4 flash; uniform vec3 flashCol; uniform highp sampler3D noise3;\n${SKY_GLSL}${SHADOW}${o.jet ? JETSH + 'uniform vec4 motor[2];' : ''}\n${o.pars || ''}`);
     f = f.replace('#include <map_fragment>', `vec3 wp = cameraPosition - (vec4(vViewPosition, 0.) * viewMatrix).xyz; if (wp.y < clipY) discard; vec3 wv = normalize(wp - cameraPosition); float occ = 1., occS = 1., sunVis = 1.;\n${o.pre || ''}\n#include <map_fragment>`);
     f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n vec3 wn = normalize((vec4(nonPerturbedNormal, 0.) * viewMatrix).xyz);\n${o.surf || ''}\n${o.noshadow ? '' : 'sunVis *= sunShadow(wp, wn);'}\n${o.jet ? 'sunVis *= jetShadow(wp, wn);' : ''}`);
     // an explosion lights up what is around it
-    f = f.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n if (flash.w > 0.) { vec3 fl = flash.xyz - wp; float fd = dot(fl, fl); vec3 fn = normalize((vec4(normal, 0.) * viewMatrix).xyz); reflectedLight.directDiffuse += diffuseColor.rgb * flashCol * (.25 + .75 * max(dot(fn, normalize(fl)), 0.)) * flash.w / (1. + fd / 900.); }\n reflectedLight.indirectDiffuse *= occ; reflectedLight.indirectSpecular *= occS * occ;`);
+    f = f.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n if (flash.w > 0.) { vec3 fl = flash.xyz - wp; float fd = dot(fl, fl); vec3 fn = normalize((vec4(normal, 0.) * viewMatrix).xyz); reflectedLight.directDiffuse += diffuseColor.rgb * flashCol * (.25 + .75 * max(dot(fn, normalize(fl)), 0.)) * flash.w / (1. + fd / 900.); }${o.jet ? MOTOR : ''}\n reflectedLight.indirectDiffuse *= occ; reflectedLight.indirectSpecular *= occS * occ;`);
     f = f.replace('#include <opaque_fragment>', `${o.end || ''}\n outgoingLight = applyHaze(outgoingLight, cameraPosition, wp);\n#include <opaque_fragment>`);
     sh.fragmentShader = f; mat.userData.sh = sh;
   };

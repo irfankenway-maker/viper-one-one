@@ -10,6 +10,8 @@ const FLY = {
   arm: { shape: 'arm', top: 1150, rate: 2.4, life: 10, lit: .3, trail: [.5, 3.8, 5, 13] }, rkt: { shape: 'rkt', top: 900, rate: 0, life: 6, lit: .02, trail: [.16, 1.1, 1.5, 9] }, swm: { shape: 'rkt', top: 640, rate: 3.6, life: 8, lit: .12, trail: [.2, 1.6, 2.4, 8] },
   bomb: { shape: 'bomb', life: 20 }, gbu: { shape: 'gbu', life: 22 }, cbu: { shape: 'cbu', life: 20 }, bit: { shape: null, life: 8 },
 };
+// motor flames: how far behind the middle, length, width, brightness
+const BURN = { msl: [1.5, 4.65, 0.18, 1.5], far: [1.9, 5.58, 0.21, 1.6], agm: [1.4, 4.34, 0.21, 1.5], arm: [2.1, 7.44, 0.25, 1.9], rkt: [.8, 2.79, 0.12, 1.2], swm: [.6, 2.11, 0.1, 1.1], foe: [1.5, 4.65, 0.18, 1.5], sam: [2.6, 9.3, 0.31, 1.9] };
 export class Combat {
   constructor(o) {
     Object.assign(this, o); /* scene, fx, fl, jet, src, audio, emit, cam, chase, pad, world, lv */ this.targets = []; this.shots = []; this.rounds = []; this.flares = []; this.falling = []; this.group = new THREE.Group(); this.scene.add(this.group); this.loadout = [...LOADOUT]; this.idle = {}; this.jets = []; this.friendly = []; this.hammer = null;
@@ -90,7 +92,7 @@ export class Combat {
   // ---- one step of everything
   step(dt) {
     const { fl, fx, audio } = this; this.t += dt; this.safe = Math.max(0, this.safe - dt); this.comboT -= dt; this.gunHot = Math.max(0, this.gunHot - dt * 3.5); if (this.comboT < 0) this.combo = 0; if (!this.dead && this.t - this.lastHit > 7 && this.hp < 100) this.hp = Math.min(100, this.hp + dt * 3.2);
-    this.flyers = 0; for (const t of this.targets) if (t.u) this.flyers++; for (const t of [...this.targets]) if (t.u) this.banditStep(t, dt); this.ground.step(dt); this.friendly = this.ground.friends; this.fallStep(dt); this.closest = 1e9; for (let i = this.shots.length - 1; i >= 0; i--) if (this.shotStep(this.shots[i], dt)) { this.end(this.shots[i]); this.shots.splice(i, 1); } if (this.young.length) { this.shots.push(...this.young); this.young.length = 0; }
+    this.flyers = 0; for (const t of this.targets) if (t.u) this.flyers++; for (const t of [...this.targets]) if (t.u) this.banditStep(t, dt); this.ground.step(dt); this.friendly = this.ground.friends; this.fallStep(dt); this.closest = 1e9; for (let i = this.shots.length - 1; i >= 0; i--) if (this.shotStep(this.shots[i], dt)) { this.end(this.shots[i]); this.shots.splice(i, 1); } this.motors(); if (this.young.length) { this.shots.push(...this.young); this.young.length = 0; }
     this.warn = this.closest < 1e8 ? this.closest : 0; this.roundStep(dt); audio.step(dt, fl.p);
     for (let i = this.flares.length - 1; i >= 0; i--) { const f = this.flares[i]; f.t += dt; f.v.multiplyScalar(Math.exp(-dt * .9)); f.v.y -= 12 * dt; f.p.addScaledVector(f.v, dt); fx.trails.push(f.tr, f.p.x, f.p.y, f.p.z, 1, fx.now); fx.streaks.add({ x: f.p.x, y: f.p.y, z: f.p.z, vx: f.v.x * .1, vy: 0, vz: 0, w: 1.25, len: .001, life: .035, r: 40, g: 26, b: 13, fall: 0 }); if (f.t > 3) { f.tr.alive = false; this.flares.splice(i, 1); } }
     if (this.lost) { this.lost.t -= dt; if (this.lost.t <= 0) this.lost = null; } }
@@ -111,6 +113,8 @@ export class Combat {
     if (!boom && !over) return false; if (s.mine) { if (boom) this.land(s, hit, h); } return true; }
   // its target is already gone: once, it may turn to another one ahead that nobody else is flying at
   next_(s) { s.again = true; const w = ARM[s.kind], d0 = T1.copy(s.v).normalize(); let best = null, bk = 650; for (const t of this.targets) { if (t.hp <= 0 || t.ghost || (w && !canHit(w, t)) || t.type !== s.target.type || this.shots.some((q) => q.mine && q !== s && q.target === t)) continue; T2.subVectors(t.p, s.p); const d = T2.length(); if (d < bk && T2.dot(d0) > d * .7) { best = t; bk = d; } } if (best) s.target = best; return best; }
+  // the flame behind every burning motor: fiercest in the first moment
+  motors() { const { fx } = this; fx.burns.list.length = 0; for (const s of this.shots) { if (!s.tr) continue; const B = BURN[s.sam ? 'sam' : s.kind]; if (!B) continue; const on = s.lit_ = s.lit_ ?? s.t, a = s.t - on; T3.copy(s.v).normalize(); T4.copy(s.p).addScaledVector(T3, -B[0]); fx.motor(T4, T3, B[1] * (1 + .5 * Math.exp(-a * 4)) * rnd(.93, 1.07), B[2] * (1 + .5 * Math.exp(-a * 6)), (B[3] + 2.4 * Math.exp(-a * 5)) * rnd(.9, 1.1)); } }
   // powered flight. One law for every enemy missile: it turns wide and sees only ahead, so a hard turn across it makes it fly past
   fly(s, K, tg, dt) {
     const { fl, fx } = this, lit = s.t > (s.mine ? K.lit : .05); if (!lit) s.v.y -= 9.8 * dt; else {
