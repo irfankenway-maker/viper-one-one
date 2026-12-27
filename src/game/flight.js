@@ -3,7 +3,7 @@ import * as THREE from 'three'; import { top, solids, coast, ground, QUAY, HALF,
 const V = THREE.Vector3, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), D = Math.PI / 180;
 export const F = { cruise: 225, min: 95, max: 430, burner: 560, pitch: 50 * D, push: 30 * D, roll: 190 * D, yaw: 13 * D, hiG: 1.75, turn: 40 * D, back: 25 };
 // the highest thing under a point, the bridge included
-export const floorAt = (x, z, pad = 0, y = 1e9) => { let h = top(x, z, pad); const az = Math.abs(z), ax = Math.abs(x); if (ax < BR.wide + 6 + pad && az < BR.half + 8 + BR.ramp) { const d = deckAt(z); if (ax < BR.wide + pad && !(az < BR.half && y < d - 6)) h = Math.max(h, d); if (Math.abs(az - 96) < 6 + pad && ax > 11.5 - pad) h = Math.max(h, 120); } return h; };
+export const floorAt = (x, z, pad = 0, y = 1e9) => { let h = top(x, z, pad, y); const az = Math.abs(z), ax = Math.abs(x); if (ax < BR.wide + 6 + pad && az < BR.half + 8 + BR.ramp) { const d = deckAt(z); if (ax < BR.wide + pad && !(az < BR.half && y < d - 6)) h = Math.max(h, d); if (Math.abs(az - 96) < 6 + pad && ax > 11.5 - pad) h = Math.max(h, 120); } return h; };
 export class Flight {
   constructor() { this.p = new V(-2300, 420, 1500); this.q = new THREE.Quaternion(); this.v = 240; this.vel = new V(); this.w = new V(); this.f = new V(0, 0, -1); this.u = new V(0, 1, 0); this.r = new V(1, 0, 0); this.th = .5; this.ab = 0; this.g = 1; this.dark = 0; this.help = 0; this.bank = 0; this.kick = 0; this.mist = 0; this.assist = true; this.brake = 0; this.stall = 0; }
   face(yaw, pitch = 0, roll = 0) { this.q.setFromEuler(new THREE.Euler(pitch, yaw, roll, 'YXZ')); this.axes(); }
