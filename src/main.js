@@ -78,7 +78,7 @@ function step(dt) {
 }
 let tick = 0; const hideList = [];
 function render(dt) {
-  { const on = gog && (state === 'fly' || state === 'pause'); pipe.nvDt = dt; hud.nv = on; c.dark = day.dark; pipe.nv = on ? Math.min(1, pipe.nv + dt / .55) : Math.max(0, pipe.nv - dt / .28); }
+  { const on = gog && (state === 'fly' || state === 'pause'); pipe.nvDt = dt; hud.nv = on; if (c.ground?.show) c.ground.show.nv = on; c.dark = day.dark; pipe.nv = on ? Math.min(1, pipe.nv + dt / .55) : Math.max(0, pipe.nv - dt / .28); }
   tick++; W.props.update(cam, time, ql.props); W.city.clutter.children.forEach((m) => { const s = m.geometry.boundingSphere; m.visible = s.center.distanceTo(cam.position) < 1500 * ql.props + s.radius; }); const cock = inside && state !== 'title' && state !== 'dead'; if (cock !== cockWas) document.body.classList.toggle('cockpit', cockWas = cock); jet.root.updateMatrixWorld(true); const vis = jet.root.visible;
   if (!cock && vis && !jet.stale) { js.aim(BOX.setFromCenterAndSize(fl.p, BS)); jet.flame.visible = jet.mist.visible = jet.glass.visible = false; jscene.add(jet.root); js.draw(r, jscene); scene.add(jet.root); jet.glass.visible = true; jet.flame.set(Math.max(0, Math.min(1, jet.ab * 1.15 - .12)), 1); jet.mist.set(state === 'fly' ? fl.mist : 0); }
   W.water.on = true; if (tick % (ql.mir > 4 ? 3 : 2) === 0 || !W.water.rt) W.water.reflect(r, scene, cam, [Math.round(pipe.w / ql.mir), Math.round(pipe.h / ql.mir)], () => { const h = [W.sky.mesh, W.city.clutter, W.props.group, jet.root, fx.streaks.mesh, fx.chunks, fx.scorchM, c.group, c.men.mesh].filter((x) => x.visible); for (const x of h) x.visible = false; return () => { for (const x of h) x.visible = true; }; });
