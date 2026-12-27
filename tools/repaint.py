@@ -7,7 +7,7 @@ def mask(draw, soft):                                        # places are given 
     m = Image.new('L', (N, N), 0); draw(ImageDraw.Draw(m)); return np.asarray(m.filter(ImageFilter.GaussianBlur(soft * K))).astype(np.float32)[..., None] / 255
 P = lambda pts: [(x * K, y * K) for x, y in pts]; box = lambda x0, y0, x1, y1: P([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
 base = np.asarray(im.filter(ImageFilter.GaussianBlur(14 * K))).astype(np.float32); lum = lambda v: v @ np.array([.3, .59, .11], np.float32)
-DARK, WING, SIDE, LOW, FIN, RAD = [np.array(c, np.float32) for c in ((82, 83, 83), (102, 103, 101), (156, 158, 155), (168, 170, 166), (180, 181, 176), (100, 97, 90))]
+DARK, WING, SIDE, LOW, FIN, RAD = [np.array(c, np.float32) for c in ((82, 83, 83), (102, 103, 101), (156, 158, 155), (168, 170, 166), (180, 181, 176), (133, 127, 116))]
 tgt = np.zeros_like(a); tgt[:] = SIDE; w = np.zeros((N, N, 1), np.float32)
 def put(c, m):
     global tgt, w; tgt = tgt + (c - tgt) * m; w = np.maximum(w, m)
