@@ -1,5 +1,5 @@
 // Raises the buildings of the plan: walls, set-backs, roofs with plant on them, all in a few big meshes. The windows and the rooms behind them are worked out in the shader.
-import * as THREE from 'three'; import { lit, U, SKY_GLSL } from '../gfx/common.js'; import { BUILD, QUAY, rand } from './layout.js'; import { Kit } from './kit.js'; import { makeHouses } from './houses.js';
+import * as THREE from 'three'; import { lit, U, SKY_GLSL } from '../gfx/common.js'; import { BUILD, QUAY, rand } from './layout.js'; import { Kit } from './kit.js'; import { makeHouses } from './houses.js'; import { WAR } from './war.js';
 export class Bag {                                                                                          // grows typed arrays, becomes one mesh
   constructor(n = 4096) { this.n = 0; this.k = 0; this.cap = n; this.p = new Float32Array(n * 3); this.u = new Float32Array(n * 2); this.m = new Int8Array(n * 4); this.b = new Uint8Array(n * 4); this.c = new Uint8Array(n * 4); this.i = []; }
   grow() { const n = this.cap * 2, g = (a, s) => { const b = new a.constructor(n * s); b.set(a); return b; }; this.p = g(this.p, 3); this.u = g(this.u, 2); this.m = g(this.m, 4); this.b = g(this.b, 4); this.c = g(this.c, 4); this.cap = n; }
@@ -19,7 +19,7 @@ export const STYLES = [[1.6, 3.9, .47, .40, .05, .34, .30, 1], [1.5, 3.8, .46, .
 const f3 = (v) => v.toFixed(3);
 export const FACADE = {
   key: 'facade', vpars: 'attribute vec4 aB, aC; varying vec4 vB, vC; varying vec2 vU; varying vec3 vN;', vert: 'vB = aB; vC = aC; vU = uv; vN = normal;',
-  pars: /* glsl */`varying vec4 vB, vC; varying vec2 vU; varying vec3 vN; uniform sampler2DArray tilesC, tilesN; uniform float night;
+  pars: /* glsl */`${WAR.pars} varying vec4 vB, vC; varying vec2 vU; varying vec3 vN; uniform sampler2DArray tilesC, tilesN; uniform float night;
 const vec4 SA[${STYLES.length}] = vec4[${STYLES.length}](${STYLES.map((s) => `vec4(${s.slice(0, 4).map(f3).join()})`).join()}); const vec4 SB[${STYLES.length}] = vec4[${STYLES.length}](${STYLES.map((s) => `vec4(${s.slice(4).map(f3).join()})`).join()});
 float h1(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); } float h2(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 vec3 roomCol(vec2 cell, float sd, out float on, float lp) { float a = h2(vec3(cell, sd * 91.)), b = h2(vec3(cell.yx, sd * 37. + 4.)); on = step(a, lp); return mix(vec3(1.0, .62, .30), vec3(.86, .92, 1.0), step(.62, b)) * (.5 + b); }`,
@@ -76,12 +76,13 @@ vec3 roomCol(vec2 cell, float sd, out float on, float lp) { float a = h2(vec3(ce
   else if (kind < 10.5) { // rows of seats, stairs between the blocks
     float nr = 1. - smoothstep(.2, .9, fw.y / .8), row = fract(vU.y / .8), a = fract(vU.x / 14.); diffuseColor.rgb = tint * mix(.8, mix(.35, 1.1, smoothstep(.25, .4, row)), nr); float st2 = 1. - smoothstep(.04, .04 + fw.x / 14. + .001, abs(a - .5)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.34, .33, .31), st2 * .85); diffuseColor.rgb *= .85 + .3 * h1(floor(vU / vec2(.55, .8))) * nr; roughnessFactor = .7; }
   else { vec3 a = texture(tilesC, vec3(wp.xz / 5.1, 0.)).rgb; float x = abs(vU.x), dash = step(abs(fract(vU.y / 9.) - .5), .3), aa = fw.x * .5 + .01; float l = max(1. - smoothstep(.09, .09 + aa, abs(x - .22)), max((1. - smoothstep(.08, .08 + aa, abs(x - 4.9))) * dash, 1. - smoothstep(.08, .08 + aa, abs(x - 9.8)))); diffuseColor.rgb = mix(a * .7, vec3(.6), l * .8); roughnessFactor = .8; }
+${WAR.surf}
   occ *= mix(.42, 1., smoothstep(0., 55., up)); occS *= mix(.5, 1., smoothstep(0., 40., up));
   if (kind < .5) occ *= .72 + .28 * smoothstep(0., 9., up);`,
   end: 'outgoingLight += sunCol * glassy * sunVis;',
 };
 export function buildCity(scene, uniforms) {
-  const S = 512, tiles = new Map(), clut = new Map(), get = (m, x, z) => { const k = Math.floor(x / S) * 1000 + Math.floor(z / S); let b = m.get(k); if (!b) m.set(k, b = new Kit(new Bag())); return b; }, beacons = [], mat = lit(new THREE.MeshStandardMaterial({ roughness: .8 }), { ...FACADE, uniforms }), H = makeHouses(rand(4242), STYLES, beacons);
+  const S = 512, tiles = new Map(), clut = new Map(), get = (m, x, z) => { const k = Math.floor(x / S) * 1000 + Math.floor(z / S); let b = m.get(k); if (!b) m.set(k, b = new Kit(new Bag())); return b; }, beacons = [], mat = lit(new THREE.MeshStandardMaterial({ roughness: .8 }), { ...FACADE, uniforms: { ...uniforms, ...WAR.uniforms } }), H = makeHouses(rand(4242), STYLES, beacons);
   for (const b of BUILD) { const x = (b.x0 + b.x1) / 2, z = (b.z0 + b.z1) / 2; (H[b.kind] || H.lot)(b, get(tiles, x, z), get(clut, x, z)); }
   const G = new THREE.Group(), near = new THREE.Group(), all = (m, to) => { for (const k of m.values()) { const o = k.g.mesh(mat); if (o) to.add(o); } }; all(tiles, G); all(clut, near); G.name = 'city'; near.name = 'clutter'; scene.add(G, near);
   return { walls: G, clutter: near, mat, beacons };
