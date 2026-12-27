@@ -31,7 +31,7 @@ export class Jet {
     // position lights and the strobe on the fin
     const lm = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false }), sg = new THREE.SphereGeometry(.03, 8, 6), add = (c, x, y, z) => { const q = new THREE.Mesh(sg, lm(c)); q.position.set(x, y, z); g.add(q); return q; };
     this.red = add(0xff2010, -4.672, .335, .45); this.green = add(0x10ff60, 4.672, .335, .45); this.strobe = add(0xffffff, 0, 3.57, 6.0); this.red.material.color.multiplyScalar(6); this.green.material.color.multiplyScalar(4);
-    this.lamps = jetLights([[-4.72, .335, .45, RED, 5], [4.72, .335, .45, GREEN, 3.2], [0, 3.60, 6.0, WHITE, 26, 1], [0, 3.2, 6.35, WHITE, 1.6]]); g.add(this.lamps.mesh); this.lamps.mesh.visible = false; this.model.updateMatrixWorld(true); this.strips();
+    this.lamps = jetLights([[-4.72, .335, .45, RED, 5], [4.72, .335, .45, GREEN, 3.2], [0, 3.60, 6.0, WHITE, 5, 1], [0, 3.2, 6.35, WHITE, .22]]); g.add(this.lamps.mesh); this.lamps.mesh.visible = false; this.model.updateMatrixWorld(true); this.strips();
     // hinge lines as printed by tools/f16.py
     const h = (x, y, z) => new THREE.Vector3(x, y, z).normalize(); this.hinge = { wingR_lef: h(3.175, 0, 2.227), wingL_lef: h(-3.175, 0, 2.227), wingR_flap: h(2.54, 0, .419), wingL_flap: h(2.54, 0, -.419) }; this.finAxis = h(0, 1.925, 1.324);
   }
@@ -52,7 +52,7 @@ export class Jet {
     q(p.wingR_lef, this.hinge.wingR_lef, -.30 * s.l); q(p.wingL_lef, this.hinge.wingL_lef, .30 * s.l);
     for (const [n, d] of [['brakeRT', -1], ['brakeLT', -1], ['brakeRB', 1], ['brakeLB', 1]]) q(p[n], X, d * .85 * s.b);
     const t = U.time.value, fl = .9 + .1 * Math.sin(t * 61) + .06 * Math.sin(t * 143); this.flame.set(clamp(this.ab * 1.15 - .12, 0, 1), fl); this.glowU.value = .022 + this.ab * 1.15 * fl; if (this.noz) this.noz.morphTargetInfluences[0] = .12 + .88 * this.ab;
-    this.strobe.visible = (t * 1.1) % 1 < .06; this.strobe.material.color.setScalar(30); this.lamps.u.flash.value = this.strobe.visible ? 1 : 0;
+    this.strobe.visible = (t * 1.1) % 1 < .06; this.strobe.material.color.setScalar(9); this.lamps.u.flash.value = this.strobe.visible ? 1 : 0;
   }
 }
 const AX = new THREE.Vector3(1, 0, 0);

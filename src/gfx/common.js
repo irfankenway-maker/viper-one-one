@@ -1,15 +1,15 @@
 // What every material shares: one sun, one sky, one haze, one big shadow map. lit() teaches a three.js material about them.
 import * as THREE from 'three';
 export const SUN = new THREE.Vector3(), aimSun = (el, az) => { el *= Math.PI / 180; az *= Math.PI / 180; return SUN.set(Math.cos(el) * Math.sin(az), Math.sin(el), -Math.cos(el) * Math.cos(az)); }; aimSun(9.98, -103);   // sun or moon; day.js moves it
-// air: ten colours that change with the time of day. Every value lives in the table of day.js, sunset too
+// air: twelve colours that change with the time of day. Every value lives in the table of day.js, sunset too
 export const U = {
   sky: { value: null }, noise3: { value: null }, sunDir: { value: SUN }, sunCol: { value: new THREE.Color(1, .60, .30).multiplyScalar(7.2) },
-  sunMap: { value: null }, sunMat: { value: new THREE.Matrix4() }, sunTexel: { value: 1 }, time: { value: 0 }, haze: { value: new THREE.Vector4(1 / 11500, 1 / 850, 1, Math.atan2(SUN.z, SUN.x)) }, air: { value: Array.from({ length: 10 }, () => new THREE.Vector3(.4, .4, .4)) },   // haze: density at sea level, 1 / scale height, strength, where the middle of the sky picture lies
+  sunMap: { value: null }, sunMat: { value: new THREE.Matrix4() }, sunTexel: { value: 1 }, time: { value: 0 }, haze: { value: new THREE.Vector4(1 / 11500, 1 / 850, 1, Math.atan2(SUN.z, SUN.x)) }, air: { value: Array.from({ length: 12 }, () => new THREE.Vector3(.4, .4, .4)) },   // haze: density at sea level, 1 / scale height, strength, where the middle of the sky picture lies
   jetMap: { value: null }, jetMat: { value: new THREE.Matrix4() }, flash: { value: new THREE.Vector4(0, 0, 0, 0) }, flashCol: { value: new THREE.Color(0, 0, 0) }, clip: { value: -1e4 },
   motor: { value: [new THREE.Vector4(), new THREE.Vector4()] },   // the two missile motors that light our jet most: where, how strong
 };
 export const SKY_GLSL = /* glsl */`
-uniform sampler2D sky; uniform vec3 sunDir; uniform vec3 sunCol; uniform vec4 haze; uniform vec3 air[10];
+uniform sampler2D sky; uniform vec3 sunDir; uniform vec3 sunCol; uniform vec4 haze; uniform vec3 air[12];
 vec3 skyDecode(vec3 v) { return (exp2(v * ${Math.log2(1 + 6 * 40).toFixed(6)}) - 1.) / 6.; }
 vec2 skyUv(vec3 d) { return vec2(fract(.5 + (atan(d.z, d.x) - haze.w) * .15915494), (.5 - asin(clamp(d.y, -1., 1.)) * .31830989) / .56); }
 vec3 skyAt(vec3 d, float lod) { return skyDecode(textureLod(sky, skyUv(d), lod).rgb); }
@@ -55,8 +55,8 @@ export function lit(mat, o = {}) {
     f = f.replace('#include <map_fragment>', `vec3 wp = cameraPosition - (vec4(vViewPosition, 0.) * viewMatrix).xyz; if (wp.y < clipY) discard; vec3 wv = normalize(wp - cameraPosition); float occ = 1., occS = 1., sunVis = 1.;\n${o.pre || ''}\n#include <map_fragment>`);
     f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n vec3 wn = normalize((vec4(nonPerturbedNormal, 0.) * viewMatrix).xyz);\n${o.surf || ''}\n${o.noshadow ? '' : 'sunVis *= sunShadow(wp, wn);'}\n${o.jet ? 'sunVis *= jetShadow(wp, wn);' : ''}`);
     // an explosion lights up what is around it
-    f = f.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n if (flash.w > 0.) { vec3 fl = flash.xyz - wp; float fd = dot(fl, fl); vec3 fn = normalize((vec4(normal, 0.) * viewMatrix).xyz); reflectedLight.directDiffuse += diffuseColor.rgb * flashCol * (.25 + .75 * max(dot(fn, normalize(fl)), 0.)) * flash.w / (1. + fd / 900.); }${o.jet ? MOTOR : ''}\n reflectedLight.indirectDiffuse *= occ; reflectedLight.indirectSpecular *= occS * occ;`);
-    f = f.replace('#include <opaque_fragment>', `${o.end || ''}\n outgoingLight = applyHaze(outgoingLight, cameraPosition, wp);\n#include <opaque_fragment>`);
+    f = f.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n if (flash.w > 0.) { vec3 fl = flash.xyz - wp; float fd = dot(fl, fl); vec3 fn = normalize((vec4(normal, 0.) * viewMatrix).xyz); reflectedLight.directDiffuse += diffuseColor.rgb * flashCol * (.25 + .75 * max(dot(fn, normalize(fl)), 0.)) * flash.w / (1. + fd / 900.); }${o.jet ? MOTOR : ''}\n vec3 rn = normalize((vec4(normal, 0.) * viewMatrix).xyz);${o.jet ? '' : ' reflectedLight.indirectDiffuse += diffuseColor.rgb * air[11] * exp(-max(wp.y - 6., 0.) * .045) * (1. - .8 * abs(rn.y)) * step(abs(wp.x), 3300.) * step(abs(wp.z), 3100.);'}\n reflectedLight.indirectDiffuse *= occ; reflectedLight.indirectSpecular *= occS * occ;`);
+    f = f.replace('#include <opaque_fragment>', `${o.end || ''}\n { float rm = 1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.); rm *= rm; outgoingLight += air[10] * rm * rm * (.25 + .75 * sunVis) * (.12 + diffuseColor.rgb) * (.3 + .7 * max(dot(wv, sunDir), 0.))${o.jet ? '' : ' * (1. - .95 * abs(rn.y))'}; }\n outgoingLight = applyHaze(outgoingLight, cameraPosition, wp);\n#include <opaque_fragment>`);
     sh.fragmentShader = f; mat.userData.sh = sh;
   };
   mat.customProgramCacheKey = () => (o.key || o.surf || '') + (o.vert || '') + (o.wvert || '') + (o.pars || '') + (o.jet ? 'j' : '') + (o.noshadow ? 'n' : '') + quality.soft;
