@@ -2,9 +2,9 @@
 import * as THREE from 'three'; import { Unit, soldiers } from '../models/units.js'; import { floorAt } from './flight.js'; import { NS, near, PORT, deckAt, QUAY, coast, BR } from '../world/layout.js'; import { U } from '../gfx/common.js';
 const V = THREE.Vector3, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), rnd = (a, b) => a + Math.random() * (b - a), T1 = new V(), T4 = new V(), T2 = new V(), T3 = new V(), M = new THREE.Matrix4(), UP = new V(0, 1, 0), O = new V(), pick = (a) => a[Math.floor(Math.random() * a.length)];
 export const SPECIALS = [
-  { id: 'bomb', name: 'GP BOMB', full: 'Free-fall bombs', max: 12, load: 7, on: 'ground' },
-  { id: 'agm', name: 'ANTI-TANK', full: 'Anti-tank missile', max: 14, load: 8, on: 'ground', range: 4200, cone: .80 },
-  { id: 'far', name: 'LONG RANGE', full: 'Long-range air missiles', max: 16, load: 10, on: 'air', range: 6500, cone: .74 },
+  { id: 'bomb', name: 'GP BOMB', short: 'BOMB', full: 'Free-fall bombs', max: 12, load: 7, cd: 1.3, on: 'ground' },
+  { id: 'agm', name: 'ANTI-TANK', short: 'TANK', full: 'Anti-tank missile', max: 14, load: 8, cd: 2.2, on: 'ground', range: 4200, cone: .80 },
+  { id: 'far', name: 'LONG RANGE', short: 'LONG', full: 'Long-range air missiles', max: 16, load: 10, cd: 5, on: 'air', range: 6500, cone: .74 },
 ];
 export const LEVELS = { easy: { dmg: .45, wait: 1.7, turn: .82, seek: .50, see: .74, hp: .8, name: 'Relaxed' }, normal: { dmg: 1, wait: 1, turn: 1, seek: .62, see: .86, hp: 1, name: 'Normal' }, hard: { dmg: 1.6, wait: .65, turn: 1.18, seek: .80, see: 1.02, hp: 1.25, name: 'Ace' } };
 const AX = near(NS, 0).c;
@@ -22,6 +22,12 @@ export class Combat {
       this.targets.push(t); } }
   friends() { this.hammer = { go: false, z: 0, t: 0, men: Array.from({ length: 20 }, (_, i) => ({ x: (i % 2 ? 1 : -1) * (5 + (i * 3.7) % 6), z: 214 + (i * 5.3) % 44 + (i % 3), d: rnd(0, 6), sp: rnd(4.6, 6), ph: rnd(0, 6), gun: rnd(0, 3) })), apc: [0, 1, 2].map((i) => { const u = this.unit('apc'); return { u, x: [-3.2, 3.6, -3.4][i], z: 232 + i * 17, v: 0, yaw: Math.PI * 0 }; }) }; if (!this.smoke) this.smoke = this.fx.column(new V(9.5, deckAt(204) + .4, 204), { fire: 0, r: .20, g: .36, b: .15, h: 52, s0: 1.4, s1: 13, life: 9, n: 34, old: 1 }); }
   noFriends() { if (this.hammer) for (const a of this.hammer.apc) this.group.remove(a.u.root); this.hammer = null; if (this.smoke) { this.smoke.until = this.fx.now; this.smoke = null; } }
+  // the three specials carried on this sortie, in slot order
+  get arms() { return SPECIALS; }
+  // ---- what a saved sortie remembers of the fight
+  save() { const v = (a) => [a.x, a.y, a.z].map((n) => +n.toFixed(3)), H = this.hammer; return { hp: this.hp, ammo: this.ammo, score: this.score, kills: this.kills, sp: this.sp, T: this.alive.map((t) => ({ a: t.type === 'air', ace: t.ace, g: t.gun, w: t.where, i: t.i, hp: t.hp, max: t.max, p: v(t.p), f: t.f && v(t.f), v: t.v, y: t.yaw })), H: H && { go: H.go, t: H.t, t0: H.t0, z: H.men.map((m) => +m.z.toFixed(1)), a: H.apc.map((a) => +a.z.toFixed(1)) } }; }
+  restore(s) { Object.assign(this, { hp: s.hp, ammo: { ...this.ammo, ...s.ammo }, score: s.score, kills: s.kills, sp: s.sp }); this.friends(); const H = this.hammer; if (s.H) { H.go = s.H.go; H.t = s.H.t; H.t0 = s.H.t0; s.H.z.forEach((z, i) => { if (H.men[i]) H.men[i].z = z; }); s.H.a.forEach((z, i) => { H.apc[i].z = z; }); }
+    for (const t of s.T) { if (t.a) this.bandits(1, { ace: t.ace }); else this.tanks(t.w, t.g ? 0 : 1, t.g ? 1 : 0); const n = this.targets[this.targets.length - 1]; n.hp = t.hp; n.max = t.max; n.p.set(...t.p); n.v = t.v; if (t.f) n.f.set(...t.f); if (!t.a) { n.i = t.i; n.yaw = t.y; if (t.w === 'avenue') n.stop = -478 - t.i * 26; } } }
   get alive() { return this.targets.filter((t) => t.hp > 0); }
   // ---- the player's weapons
   aimCone(t) { return T1.subVectors(t.p, this.fl.p).normalize().dot(this.fl.f); }

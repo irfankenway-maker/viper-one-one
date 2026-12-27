@@ -6,5 +6,8 @@ export async function buildWorld(renderer, { tile = 512, shadow = 4096 } = {}) {
   const tiles = await loadTiles(['asphalt', 'concrete', 'wall', 'plaster', 'brick', 'roof', 'metal', 'paving', 'grass', 'forest', 'sand', 'rock'], tile), uni = { ...tiles, night: NIGHT }; w.tiles = tiles;
   w.city = buildCity(scene, uni); w.ground = buildGround(scene, tiles, NIGHT); const bag = new Bag(32768); w.bridge = buildBridge(scene, bag, tiles, NIGHT, w.city.mat); quayWalls(bag); w.props = buildProps(scene, bag, w.city.mat, NIGHT); w.bag = bag; const st = bag.mesh(w.city.mat); st.name = 'structures'; scene.add(st);
   w.water = new Water(scene, w.ground.coast); w.shadow = new SunShadow(shadow, U.sunMap, U.sunMat); U.sunTexel.value = w.shadow.aim(new THREE.Box3(new THREE.Vector3(-3000, 0, -3000), new THREE.Vector3(3300, 330, 3000)));
-  w.bakeShadow = () => { const hide = [w.water.mesh, w.sky.mesh, w.city.clutter].filter((o) => o.visible); for (const o of hide) o.visible = false; w.props.shadowMode(true); scene.traverse((o) => { if (o.userData.noShadow && o.visible) { o.visible = false; hide.push(o); } }); w.shadow.draw(renderer, scene); for (const o of hide) o.visible = true; w.props.shadowMode(false); }; w.bakeShadow(); return w;
+  w.bakeShadow = () => { const hide = [w.water.mesh, w.sky.mesh, w.city.clutter].filter((o) => o.visible); for (const o of hide) o.visible = false; w.props.shadowMode(true); scene.traverse((o) => { if (o.userData.noShadow && o.visible) { o.visible = false; hide.push(o); } }); w.shadow.draw(renderer, scene); for (const o of hide) o.visible = true; w.props.shadowMode(false); }; w.bakeShadow();
+  w.update = (dt, o) => {};                 // traffic, fires and falling debris: called on every step while flying, o = { cam, fl, c, fx, audio }
+  w.damage = (p, power, radius) => {};       // an explosion at p: power 1 is a missile, 3 a bomb. Marks nearby buildings
+  return w;
 }
