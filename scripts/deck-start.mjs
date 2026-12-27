@@ -17,7 +17,7 @@ const errs = []; o.p.on('pageerror', (e) => errs.push(e.message)); const tap = (
 // The key stays down until the menu shows, because a slow test machine may draw less than one picture a second.
 const look = async () => { await key('keydown'); await o.p.waitForFunction(paused, null, { timeout: 60000, polling: 200 }).catch(() => {}); await key('keyup'); return o.p.evaluate(() => { const s = JSON.parse(localStorage.getItem('viper11.sortie') || 'null'); return { t: s?.m.total ?? -1, p: s?.p, page: document.querySelector('#ui h1, #ui h2')?.textContent }; }); };
 const shoot = () => { fs.mkdirSync('out', { recursive: true }); try { execSync('ffmpeg -y -loglevel error -f x11grab -video_size 1280x800 -i $DISPLAY -frames:v 1 out/deck_play.png'); } catch {} };
-await tap('Take off'); await wait(10000); const a = await look(); let z = a; const far = () => z.t > a.t && Math.hypot(z.p[0] - a.p[0], z.p[2] - a.p[2]) > 20;
+for (const t of ['Take off', 'OPEN ROAD', 'Take off']) { await tap(t); await wait(2500); } await wait(8000); const a = await look(); let z = a; const far = () => z.t > a.t && Math.hypot(z.p[0] - a.p[0], z.p[2] - a.p[2]) > 20;
 for (let i = 0; i < 5 && a.t > 0 && !far(); i++) { await wait(3000); await tap('Back to the fight'); await o.p.waitForFunction(() => !document.querySelector('#ui h2'), null, { timeout: 60000, polling: 200 }).catch(() => {}); await wait(15000); shoot(); z = await look(); }
 ok('flies', a.t > 0 && far(), JSON.stringify([a, z])); ok('no page errors', !errs.length, errs.join(' | '));
 await o.b.close(); await stop(o); fs.rmSync(home, { recursive: true, force: true }); process.exit();
