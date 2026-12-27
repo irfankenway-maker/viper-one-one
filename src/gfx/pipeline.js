@@ -32,7 +32,7 @@ void main() {
     }
     if (ws > 0.) { float ta = tw / ws; vec3 p = cam + rd * ta; float hz = hazeAmt(cam, p); hz = mix(hz, 1., smoothstep(12000., 26000., ta)); col = mix(col, hazeCol(rd) * (1. - T), hz); T = mix(T, 1., smoothstep(17000., 27000., ta)); col *= 1. - smoothstep(17000., 27000., ta); }
   }
-  col /= 1. + max(col.r, max(col.g, col.b)) * .35; vec4 o = vec4(col, T); float ta = ws > 0. ? tw / ws : 6000.; vec4 q = prev * vec4(cam + rd * ta, 1.); vec2 pu = q.xy / q.w * .5 + .5;
+  { float m = max(col.r, max(col.g, col.b)); col *= 3.6 * (1. - exp(-m / 3.6)) / max(m, 1e-4); m = max(col.r, max(col.g, col.b)); col /= 1. + m * .35; } /* no cloud is brighter than the small picture can hold, or its edge turns into blocks */ vec4 o = vec4(col, T); float ta = ws > 0. ? tw / ws : 6000.; vec4 q = prev * vec4(cam + rd * ta, 1.); vec2 pu = q.xy / q.w * .5 + .5;
   if (keep > 0. && q.w > 0. && pu.x > 0. && pu.y > 0. && pu.x < 1. && pu.y < 1.) { vec4 h = texture2D(hist, pu); float df = abs(h.a - T); o = mix(o, h, keep * (1. - smoothstep(.55, .95, df))); }
   gl_FragColor = o;
 }`;
@@ -42,7 +42,7 @@ void main() { vec3 c = texture2D(map, uv_).rgb * 4.; c += texture2D(map, uv_ + p
 const UP = /* glsl */`varying vec2 uv_; uniform sampler2D map, add; uniform vec2 px; uniform float mixv;
 void main() { vec3 c = texture2D(map, uv_ + px * vec2(-2., 0.)).rgb + texture2D(map, uv_ + px * vec2(2., 0.)).rgb + texture2D(map, uv_ + px * vec2(0., 2.)).rgb + texture2D(map, uv_ + px * vec2(0., -2.)).rgb; c += 2. * (texture2D(map, uv_ + px * vec2(-1., 1.)).rgb + texture2D(map, uv_ + px).rgb + texture2D(map, uv_ + px * vec2(1., -1.)).rgb + texture2D(map, uv_ - px).rgb); gl_FragColor = vec4(c / 12. * mixv + texture2D(add, uv_).rgb, 1.); }`;
 const FINAL = /* glsl */`
-varying vec2 uv_; uniform sampler2D scene, cloud, bloom, depth, fxT; uniform vec2 fpx; uniform float fxOn; uniform vec2 cpx, spx; uniform vec2 nf; uniform mat4 mbM; uniform vec3 mbJ; uniform vec2 mbT; uniform float mb, mbL; uniform float expo, dark, tunnel, red, grain, aspect, sharpen, rush, cloudOn; uniform vec4 shock[3];
+varying vec2 uv_; uniform sampler2D scene, cloud, bloom, depth, fxT; uniform vec2 fpx; uniform float fxOn; uniform vec2 cpx, spx; uniform vec2 nf; uniform mat4 mbM; uniform vec3 mbJ; uniform vec3 rays; uniform vec2 mbT; uniform float mb, mbL; uniform float expo, dark, tunnel, red, grain, aspect, sharpen, rush, cloudOn; uniform vec4 shock[3];
 #ifdef NVG
 uniform sampler2D nvA, nvH; uniform vec3 nvP, nvC; uniform float nvGain, nvW;   // how the eye behind the tube has settled | bright spots | where the circle is, its radius | phosphor | gain | tube warming up
 float nh(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -76,18 +76,23 @@ void main() {
     float x = dot(max(q, 0.), SE), h = 0.; for (int i = 0; i < 8; i++) { float a = float(i) * 2.39996, r = sqrt((float(i) + .5) / 8.) * nvP.z * .021; h += min(dot(texture2D(nvH, u + vec2(cos(a) / aspect, sin(a)) * r).rgb, SE), 2.5); }
     float eye = texture2D(nvA, vec2(.5)).r, G = nvGain / (1. + eye * 1.1 + eye * eye * 2.6); /* a blast closes the tube: first all white, then the fireball stands out of the lit ground */ x = x * G + h / 8. * G * .030 + dot(veil, SE) * G * .012; 
     vec2 np = floor(gl_FragCoord.xy / max(1., nvP.z / spx.y / 230.)); float n1 = nh(np + grain * 17.13), n2 = nh(np * 1.37 + 91. + grain * 5.7), y = .78 * (1. - exp(-x * 1.15)) + .22 * min(log(1. + x) / 3.6, 1.); /* a long shoulder, so a flame is still brighter than a lamp */ y = .012 + .988 * y; float few = 1. / sqrt(1. + x * 9.); /* few photons: the picture boils */
-    y += (n1 + n2 - 1.) * (.045 + .17 * few) * sqrt(y + .015) + step(.9988 - .0016 * few, n1) * (.10 + .30 * n2) * few; y = clamp(y, 0., 1.) * nvW * (1. - .22 * nr * nr); y = pow(y, 1.45); nvc = nvC * mix(vec3(.55, 1., .62), vec3(1.), smoothstep(0., .5, y)) * y + (vec3(1.) - nvC) * pow(y, 4.) * .62; }
+    y += (n1 + n2 - 1.) * (.045 + .17 * few) * sqrt(y + .015) + step(.9988 - .0016 * few, n1) * (.10 + .30 * n2) * few; y = clamp(y, 0., 1.) * nvW * (1. - .22 * nr * nr); y = pow(y, 1.45); nvc = nvC * mix(nvC.r > .6 ? vec3(.84, .94, 1.) : vec3(.55, 1., .62), vec3(1.), smoothstep(0., .5, y)) * y + (vec3(1.) - nvC) * pow(y, 4.) * .62; }
   #endif
-  c += veil * .085; c *= expo; 
-  float vg = dot(uv_ - .5, uv_ - .5); c *= 1. - vg * .55;
-  c = aces(c * 1.15); 
-  c = mix(c, c * c * (3. - 2. * c), .22); float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, 1.08); c = mix(c, c * vec3(.93, .99, 1.09), (1. - smoothstep(0., .42, l)) * .5); 
+  c += veil * .10;
+  if (rays.z > 0.) { // light shafts: what glows around the sun is smeared away from it, so towers, clouds and our own jet cut dark lanes into the glow
+    vec2 st = (rays.xy - uv_) / 11., p = uv_ + st * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); vec3 r = vec3(0.); float k = 1.; for (int i = 0; i < 10; i++) { r += min(texture2D(bloom, clamp(p, 0., 1.)).rgb, vec3(2.4)) * k; k *= .88; p += st; } c += r * rays.z * .013 * vec3(1., .74, .44); }
+  c *= expo * (1. - .36 * rays.z);   // the eye closes a little when it looks into the sun 
+  float vg = dot(uv_ - .5, uv_ - .5); c *= 1. - vg * .42;
+  c = aces(c * 1.24); 
+  // the colour finish: deeper contrast, pale colours lifted more than strong ones, blue shade and golden light
+  c = mix(c, c * c * (3. - 2. * c), .34); float l = dot(c, vec3(.2126, .7152, .0722)), sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b)); c = max(mix(vec3(l), c, 1.10 + .45 * (1. - sat)), 0.); { float y = clamp((min(c.r, c.g) - c.b) / max(c.r, 1e-3), 0., 1.) * smoothstep(-.02, .05, c.r - c.g); c.g *= 1. - .15 * y; } /* dark yellow looks like mustard: it leans to orange */ c *= mix(vec3(1.), vec3(.86, .98, 1.17), (1. - smoothstep(0., .45, l)) * .6); c *= mix(vec3(1.), vec3(1.05, 1., .93), smoothstep(.45, .95, l) * .7);
   #ifdef NVG
   c = mix(c * nvd, nvc, nvm);
   #endif
   float r = length((uv_ - .5) * vec2(1., .82)); c = mix(vec3(dot(c, vec3(.33))), c, 1. - tunnel * .7); c *= 1. - tunnel * smoothstep(.72 - tunnel * .62, .86 - tunnel * .30, r * 1.35); c = mix(c, vec3(.55, .02, .01) * l * 2., red * smoothstep(.2, .75, r)); c *= 1. - dark;
   c = pow(c, vec3(1. / 2.2)); float n = fract(sin(dot(gl_FragCoord.xy + grain, vec2(12.9898, 78.233))) * 43758.5453) - .5; c += n * (.018 + .006); gl_FragColor = vec4(c, 1.);
 }`;
+const RV = new THREE.Vector3();
 // The goggles' automatic gain: one pixel that follows how much bright light falls in, quick to close and slow to open
 const ADAPT = 'varying vec2 uv_; uniform sampler2D map, was; uniform float dt; uniform vec2 rad; void main() { float s = 0.; for (int i = 0; i < 24; i++) { float a = float(i) * 2.39996; s += min(dot(texture2D(map, .5 + vec2(cos(a), sin(a)) * rad * sqrt((float(i) + .5) / 24.)).rgb, vec3(.95, .42, .07)), 8.); } s /= 24.; float p = texture2D(was, vec2(.5)).r; if (!(p >= 0.)) p = s; gl_FragColor = vec4(mix(p, s, 1. - exp(-dt * (s > p ? 16. : 2.6)))); }';
 export class Pipeline {
@@ -96,8 +101,8 @@ export class Pipeline {
     const u = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { value: v }]));
     this.mCloud = pass(CLOUD_FS, { ...u({ depth: null, hist: null, inv: new THREE.Matrix4(), prev: new THREE.Matrix4(), cam: new THREE.Vector3(), nf: new THREE.Vector2(), frame: 0, keep: 0 }), sky: U.sky, sunDir: U.sunDir, sunCol: U.sunCol, haze: U.haze, air: U.air, noise3: U.noise3, time: U.time, flash: U.flash, flashCol: U.flashCol }, { STEPS: this.steps });
     this.mDown = pass(DOWN, u({ map: null, px: new THREE.Vector2(), cut: 0, fxT: null, fxk: 0 })); this.mUp = pass(UP, u({ map: null, add: null, px: new THREE.Vector2(), mixv: 1 }));
-    this.mFinal = pass(FINAL, u({ scene: null, cloud: null, bloom: null, depth: null, cpx: new THREE.Vector2(), spx: new THREE.Vector2(), nf: new THREE.Vector2(), expo: .62, dark: 0, tunnel: 0, red: 0, grain: 0, aspect: 1, sharpen: .35, rush: 0, cloudOn: 1, shock: this.shock, fxT: null, fpx: new THREE.Vector2(), fxOn: 0, nvA: null, nvH: null, nvP: new THREE.Vector3(0, 0, .3), nvC: new THREE.Vector3(.22, 1, .30), nvGain: 1, nvW: 1, mb: 0, mbL: .04, mbM: new THREE.Matrix4(), mbJ: new THREE.Vector3(), mbT: new THREE.Vector2() }), { MB_N: 10 }); this.blur = 0; this.jetAt = null; this.dt = 1 / 60; this.mbP = new THREE.Matrix4(); this.mbC = new THREE.Vector3(1e9, 0, 0); this.mbF = new THREE.Vector3(); this.mbV = new THREE.Vector3();
-    this.look = this.mFinal.uniforms; this.mGog = pass(FINAL, this.look, { MB_N: 6, NVG: 1 }); this.mAd = pass(ADAPT, u({ map: null, was: null, dt: 1 / 60, rad: new THREE.Vector2() })); this.nv = 0; this.nvDt = 1 / 60;   // nv: 0 no goggles .. 1 in front of the eyes; the plain picture keeps its own shader and pays nothing
+    this.mFinal = pass(FINAL, u({ scene: null, cloud: null, bloom: null, depth: null, cpx: new THREE.Vector2(), spx: new THREE.Vector2(), nf: new THREE.Vector2(), expo: .62, dark: 0, tunnel: 0, red: 0, grain: 0, aspect: 1, sharpen: .35, rush: 0, cloudOn: 1, shock: this.shock, fxT: null, fpx: new THREE.Vector2(), fxOn: 0, rays: new THREE.Vector3(), nvA: null, nvH: null, nvP: new THREE.Vector3(0, 0, .3), nvC: new THREE.Vector3(.22, 1, .30), nvGain: 1, nvW: 1, mb: 0, mbL: .04, mbM: new THREE.Matrix4(), mbJ: new THREE.Vector3(), mbT: new THREE.Vector2() }), { MB_N: 10 }); this.blur = 0; this.jetAt = null; this.dt = 1 / 60; this.mbP = new THREE.Matrix4(); this.mbC = new THREE.Vector3(1e9, 0, 0); this.mbF = new THREE.Vector3(); this.mbV = new THREE.Vector3();
+    this.look = this.mFinal.uniforms; this.mGog = pass(FINAL, this.look, { MB_N: 6, NVG: 1 }); this.mAd = pass(ADAPT, u({ map: null, was: null, dt: 1 / 60, rad: new THREE.Vector2() })); this.shafts = 1; this.nv = 0; this.nvDt = 1 / 60;   // nv: 0 no goggles .. 1 in front of the eyes; the plain picture keeps its own shader and pays nothing
   }
   rt(w, h, o = {}) { return new THREE.WebGLRenderTarget(Math.max(1, w | 0), Math.max(1, h | 0), { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, ...o }); }
   size(w, h) {
@@ -123,7 +128,7 @@ export class Pipeline {
     if (over) { r.setRenderTarget(m); const ac = r.autoClear, gl = r.getContext(); r.autoClear = false; gl.depthRange(0, .02); r.render(over.scene, over.cam); gl.depthRange(0, 1); r.autoClear = ac; }   // the cockpit, drawn on top with its own near distance
     let src = m; for (let i = 0; i < this.levels; i++) { const d = this.mDown.uniforms; d.map.value = src.texture; d.px.value.set(1 / src.width, 1 / src.height); d.cut.value = i ? 0 : 1.5; d.fxk.value = i ? 0 : f.fxOn.value; d.fxT.value = this.ft.texture; this.full(this.mDown, this.bl[i]); src = this.bl[i]; }
     for (let i = this.levels - 2; i >= 0; i--) { const d = this.mUp.uniforms; d.map.value = src.texture; d.add.value = this.bl[i].texture; d.px.value.set(1 / src.width, 1 / src.height); d.mixv.value = .82; this.full(this.mUp, this.bu[i]); src = this.bu[i]; }
-    this.smear(cam); f.scene.value = m.texture; f.bloom.value = src.texture; f.depth.value = m.depthTexture; f.cpx.value.set(1 / (this.cw || 1), 1 / (this.ch || 1)); f.spx.value.set(1 / this.w, 1 / this.h); f.nf.value.set(cam.near, cam.far); f.grain.value = this.frame % 97; f.aspect.value = this.w / this.h; const gog = this.nv > .001; if (gog) this.goggles(cam, f); this.full(gog ? this.mGog : this.mFinal, null);
+    this.smear(cam); f.scene.value = m.texture; f.bloom.value = src.texture; f.depth.value = m.depthTexture; f.cpx.value.set(1 / (this.cw || 1), 1 / (this.ch || 1)); f.spx.value.set(1 / this.w, 1 / this.h); f.nf.value.set(cam.near, cam.far); f.grain.value = this.frame % 97; f.aspect.value = this.w / this.h; { const q = RV.copy(U.sunDir.value).transformDirection(cam.matrixWorldInverse), z = -q.z; if (z > .15) { RV.applyMatrix4(cam.projectionMatrix); const x = RV.x * .5 + .5, y = RV.y * .5 + .5, off = Math.hypot(Math.max(0, Math.abs(x - .5) - .5), Math.max(0, Math.abs(y - .5) - .5)); f.rays.value.set(x, y, Math.max(0, 1 - off / .5) * Math.min(1, (z - .15) * 4) * this.shafts); } else f.rays.value.z = 0; } const gog = this.nv > .001; if (gog) this.goggles(cam, f); this.full(gog ? this.mGog : this.mFinal, null);
   }
   // nv runs from 0 to 1 in half a second: the tubes swing down from the helmet, then light up
   goggles(cam, f) {

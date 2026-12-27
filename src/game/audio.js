@@ -1,6 +1,7 @@
 // The engine, the wind and the tones are made here from noise; shots, launches and explosions are recordings from public/sfx (scripts/sfx.py),
 // with a noise version of each to stand in until they are loaded or if one is missing.
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
+const LOUD = 330;   // metres at which an explosion of size 1 is as loud as its recording; twice as far is half as loud
 const SOUND = 343, OLD = 20, FRONTS = 64, VOICES = 26;   // m/s, seconds a sound may be under way, sounds under way, sounds heard at once
 // how many takes there are of each sound
 const TAKES = { mid: 3, huge: 3, far: 3, small: 3, msl: 2, gun: 1, gunend: 1, hit: 1, ping: 2, drop: 2, agm: 2, rkt: 3, sam: 2, flare: 2, cannon: 2, flak: 2, debris: 2, gbu: 1, cbu: 1, open: 1, swm: 2, arm: 1 };
@@ -28,7 +29,7 @@ export class Audio3 {
   arrive(q, d, rate) { const pan = this.panOf ? this.panOf(q.p) : 0, g = Math.min(3, q.ref / Math.max(d, 15)), lp = this.air(d); if (q.kind === 'boom') return this.bang(d, q.s, pan, rate);
     if (q.kind === 'sam') { if (!this.shot('sam', { g, pan, lp, rate: rate * q.s })) this.launchS(q.s < 1.1, d); } else if (q.kind === 'crack') { if (!this.shot('open', { g, pan, lp, rate })) this.crackS(d); } else if (q.kind === 'flak') this.shot('flak', { g, pan, lp, rate: rate * q.s }); else if (!this.shot('cannon', { g, pan, lp, rate })) this.shellS(d); }
   // an explosion as it is heard at d metres: loudness goes with one over the distance, close by it is crack and body, far away a low roll
-  bang(d, s, pan = 0, rate = 1) { const g = Math.min(3, 125 * s / Math.max(d, 15)), lp = this.air(d), k = clamp((d - 300) / 1500, 0, 1), w = k * k * (3 - 2 * k), name = s < .85 ? 'small' : s < 2.4 ? 'mid' : 'huge'; if (g > .45) this.duck(0, Math.min(.86, .35 + g * .22), .8 + Math.min(1.8, g * .7)); if (!this.shot(name, { g: g * Math.sqrt(1 - w * .85), pan, lp, rate })) return this.boomS(d, s, pan); if (w > .02 && s >= .6) this.shot('far', { g: g * Math.sqrt(w) * 1.15, pan: pan * .7, lp: lp * 1.5, rate: rate * clamp(1.25 - s * .1, .85, 1.2) }); if (s > .85 && d < 420) this.shot('debris', { g: g * .16, pan: pan * .5, lp, delay: rnd(.25, .5) }); if (s >= 1.3 && g > .05) this.shot('far', { g: g * .26, pan: -pan * .8, lp: Math.min(520, lp), rate: .88, delay: rnd(.55, 1.1) }); /* back from the hills and the houses */ }
+  bang(d, s, pan = 0, rate = 1) { const g = Math.min(3, LOUD * s / Math.max(d, 15)), lp = this.air(d), k = clamp((d - 300) / 1500, 0, 1), w = k * k * (3 - 2 * k), name = s < .85 ? 'small' : s < 2.4 ? 'mid' : 'huge'; if (g > .45) this.duck(0, Math.min(.86, .35 + g * .22), .8 + Math.min(1.8, g * .7)); if (!this.shot(name, { g: g * Math.sqrt(1 - w * .85), pan, lp, rate })) return this.boomS(d, s, pan); if (w > .02 && s >= .6) this.shot('far', { g: g * Math.sqrt(w) * 1.15, pan: pan * .7, lp: lp * 1.5, rate: rate * clamp(1.25 - s * .1, .85, 1.2) }); if (s > .85 && d < 420) this.shot('debris', { g: g * .16, pan: pan * .5, lp, delay: rnd(.25, .5) }); if (s >= 1.3 && g > .05) this.shot('far', { g: g * .26, pan: -pan * .8, lp: Math.min(520, lp), rate: .88, delay: rnd(.55, 1.1) }); /* back from the hills and the houses */ }
   // after the Deck slept, or headphones were pulled out, the browser can leave the sound stopped
   again() { const c = this.ctx; if (c && c.state !== 'running') c.resume().catch(() => {}); }
   set(p, v, t = .06) { p.setTargetAtTime(v, this.ctx.currentTime, t); }
@@ -42,14 +43,14 @@ export class Audio3 {
   burst({ buf = this.brown, type = 'lowpass', f0 = 800, f1 = 80, g = .8, a = .004, d = 1, q = .7, delay = 0, pan = 0, rate = 1, out = this.world }) { if (!this.ok) return; const c = this.ctx, t = c.currentTime + delay, s = c.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate; const fl = c.createBiquadFilter(); fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + d); const v = c.createGain(); v.gain.setValueAtTime(.0001, t); v.gain.linearRampToValueAtTime(g, t + a); v.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(fl); fl.connect(v); if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; v.connect(p); p.connect(out); } else v.connect(out); s.start(t, Math.random() * 1.5, d + .05); }
   tone(f0, f1, d, g, type = 'sine', delay = 0, out = this.master) { if (!this.ok) return; const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), v = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + d); v.gain.setValueAtTime(.0001, t); v.gain.linearRampToValueAtTime(g, t + .004); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v); v.connect(out); o.start(t); o.stop(t + d + .05); }
   // d: metres now, s: size (1 a missile, 3 a bomb), p: where. Without a place it is our own jet, and at once
-  boom(d, s, p) { if (p) this.wave('boom', p, 125 * s, s); else if (this.ok) this.bang(Math.max(d, 45), s); }
-  boomS(d, s, pan) { const k = Math.min(1.2, 125 * s / Math.max(d, 15)); this.burst({ f0: 2600 / (1 + d / 260), f1: 60, g: k * 1.5, d: 1.1 + s * .5, pan }); this.burst({ f0: 180, f1: 34, g: k * 1.7, d: 1.8 + s * .7, delay: .015, pan: pan * .5, rate: .7 }); if (d < 900) { this.burst({ buf: this.noise, f0: 5200, f1: 300, g: k * .42, d: .35, pan }); this.tone(95, 28, .7, k * .55, 'sine', 0, this.world); } }
+  boom(d, s, p) { if (p) this.wave('boom', p, LOUD * s, s); else if (this.ok) this.bang(Math.max(d, 45), s); }
+  boomS(d, s, pan) { const k = Math.min(1.2, LOUD * s / Math.max(d, 15)); this.burst({ f0: 2600 / (1 + d / 260), f1: 60, g: k * 1.5, d: 1.1 + s * .5, pan }); this.burst({ f0: 180, f1: 34, g: k * 1.7, d: 1.8 + s * .7, delay: .015, pan: pan * .5, rate: .7 }); if (d < 900) { this.burst({ buf: this.noise, f0: 5200, f1: 300, g: k * .42, d: .35, pan }); this.tone(95, 28, .7, k * .55, 'sine', 0, this.world); } }
   // the moment something of theirs is finished: only a small soft tick. Its explosion is still on the way
   kill() { this.tone(1320, 1320, .045, .020, 'triangle'); this.tone(1980, 1980, .07, .016, 'triangle', .05); }
-  shell(p, hit) { if (hit) this.wave('boom', p, 60, .48); else this.wave('gun', p, 85); }
+  shell(p, hit) { if (hit) this.wave('boom', p, 160, .48); else this.wave('gun', p, 150); }
   shellS(d) { this.burst({ f0: 1200, f1: 60, g: Math.min(.8, 85 / Math.max(d, 15)), d: .7 }); }
   // their guns, called for every round: one burst is one sound
-  flak(p, small) { const N = this.near; for (let i = N.length - 1; i >= 0; i--) if (this.time - N[i].t > 1.15) N.splice(i, 1); else if (N[i].p.distanceToSquared(p) < 9e4) return; N.push({ p: p.clone(), t: this.time }); this.wave('flak', p, 75, small ? 1.3 : 1); }
+  flak(p, small) { const N = this.near; for (let i = N.length - 1; i >= 0; i--) if (this.time - N[i].t > 1.15) N.splice(i, 1); else if (N[i].p.distanceToSquared(p) < 9e4) return; N.push({ p: p.clone(), t: this.time }); this.wave('flak', p, 130, small ? 1.3 : 1); }
   // our own missile leaves: the rail lets go with a thump, the motor cracks alight a fifth of a second later, tears past the canopy and rolls away ahead
   fire(kind, side = 0, wait = 0, many = 1) { if (!this.ok) return; const O = OWN[kind]; if (O && this.shot(O[0], { g: O[2] * (many > 2 ? .72 : 1), pan: side * .8, rate: O[1], delay: wait })) { if (kind !== 'rkt') this.duck(wait + (kind === 'gbu' || kind === 'cbu' ? 0 : .2), .5, 1.2); return; } const big = kind !== 'msl', t = wait, m = wait + .21, k = many > 2 ? .40 : .62, N = this.noise, H = this.hard(), pan = side; if (this.other(kind, t, pan, N, H)) return;
 
@@ -74,7 +75,7 @@ export class Audio3 {
   launch(heavy, p) { this.wave('sam', p, heavy ? 190 : 110, heavy ? 1 : 1.22); }
   launchS(heavy, d) { const k = clamp(1 - d / 2200, .1, 1); this.burst({ buf: this.noise, type: 'bandpass', f0: heavy ? 500 : 900, f1: 2600, g: .34 * k, d: .5, q: .6 }); this.burst({ f0: 900, f1: 120, g: .9 * k, d: 1.5, a: .05, delay: .05 }); }
   flare() { if (this.sfx.flare?.length) { for (let i = 0; i < 6; i++) this.shot('flare', { g: rnd(.32, .46), pan: i % 2 ? .4 : -.4, delay: i * .13 }); return; } for (let i = 0; i < 5; i++) this.burst({ buf: this.noise, type: 'bandpass', f0: 1800, f1: 500, g: .22, d: .2, delay: i * .11 }); }
-  crack(p) { this.wave('crack', p, 95); }
+  crack(p) { this.wave('crack', p, 170); }
   crackS(d) { const k = clamp(1 - d / 2600, .1, 1); this.burst({ buf: this.noise, type: 'highpass', f0: 1800, f1: 3600, g: .5 * k, d: .09 }); this.burst({ f0: 2400, f1: 200, g: .7 * k, d: .22 }); }
   clunk() { if (this.shot('drop', { g: .62 })) return; this.burst({ f0: 700, f1: 90, g: .6, d: .12 }); this.tone(140, 60, .1, .2, 'square', 0, this.world); }
   // rounds that strike us ring on the skin; a missile is the loudest thing there is

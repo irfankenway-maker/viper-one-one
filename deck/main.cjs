@@ -19,10 +19,11 @@ else app.whenReady().then(() => {
   // How fast the Deck's screen runs right now. Its own frame limit changes that, and the browser does not notice.
   let screen = null; watch((v) => { screen = v; tell('deck-screen', v); }); w.webContents.on('did-finish-load', () => screen && tell('deck-screen', screen));
   // With "Update by itself" off in the game's settings it only looks, and downloads when the player asks for it. The choice is kept in a file, so it holds from the first second.
-  const pref = path.join(app.getPath('userData'), 'updates.json'); let auto = true; try { auto = JSON.parse(fs.readFileSync(pref, 'utf8')).auto !== false; } catch {}
-  const look = async (take = auto) => { let seen; const v = await check((n) => { seen = n; tell(take ? 'deck-found' : 'deck-held', n); }, take); if (v) tell('deck-update', v); else if (take && seen) tell('deck-found', ''); };
+  const pref = path.join(app.getPath('userData'), 'updates.json'); let auto = true, last = null; const say = (what, v) => { last = [what, v]; tell(what, v); }; try { auto = JSON.parse(fs.readFileSync(pref, 'utf8')).auto !== false; } catch {}
+  const look = async (take = auto) => { let seen; const v = await check((n) => { seen = n; say(take ? 'deck-found' : 'deck-held', n); }, take); if (v) say('deck-update', v); else if (take && seen) say('deck-found', ''); };
   setTimeout(() => look(), 4000); setInterval(() => look(), 12e5);
-  ipcMain.on('auto', (_, on) => { if (on === auto) return; auto = on; try { fs.writeFileSync(pref, JSON.stringify({ auto })); } catch {} if (!on) drop(); setTimeout(() => look(), 1500); });
+  // The page says this once when it is ready. A slow start can come after the news, so it hears the news again.
+  ipcMain.on('auto', (_, on) => { if (last) tell(...last); if (on === auto) return; auto = on; try { fs.writeFileSync(pref, JSON.stringify({ auto })); } catch {} if (!on) drop(); setTimeout(() => look(), 1500); });
   ipcMain.on('get', () => look(true));
   // Start again as the new version: a small helper waits until this one has closed, so the two never share a save.
   ipcMain.on('restart', () => { const file = process.env.APPIMAGE; keep(); if (file) { const env = { ...process.env }; for (const k of ['APPIMAGE', 'APPDIR', 'ARGV0', 'OWD']) delete env[k]; spawn('/bin/sh', ['-c', 'n=0; while kill -0 "$1" 2>/dev/null && [ $n -lt 100 ]; do sleep .1; n=$((n+1)); done; f="$2"; shift 2; exec "$f" "$@"', 'viperoneone', String(process.pid), file, ...process.argv.slice(1)], { detached: true, stdio: 'ignore', env }).unref(); } setTimeout(() => app.quit(), 150); });

@@ -11,7 +11,7 @@ const FLY = {
   bomb: { shape: 'bomb', life: 20 }, gbu: { shape: 'gbu', life: 22 }, cbu: { shape: 'cbu', life: 20 }, bit: { shape: null, life: 8 },
 };
 // motor flames: how far behind the middle, length, width, brightness
-const BURN = { msl: [1.5, 4.65, 0.18, 1.5], far: [1.9, 5.58, 0.21, 1.6], agm: [1.4, 4.34, 0.21, 1.5], arm: [2.1, 7.44, 0.25, 1.9], rkt: [.8, 2.79, 0.12, 1.2], swm: [.6, 2.11, 0.1, 1.1], foe: [1.5, 4.65, 0.18, 1.5], sam: [2.6, 9.3, 0.31, 1.9] };
+const BURN = { msl: [1.6, 5.4, 0.23, 1.8], far: [1.9, 6.2, 0.26, 1.9], agm: [1.4, 5.0, 0.26, 1.8], arm: [2.1, 7.44, 0.25, 1.9], rkt: [.8, 2.79, 0.12, 1.2], swm: [.6, 2.11, 0.1, 1.1], foe: [1.5, 4.65, 0.18, 1.5], sam: [2.6, 9.3, 0.31, 1.9] };
 export class Combat {
   constructor(o) {
     Object.assign(this, o); /* scene, fx, fl, jet, src, audio, emit, cam, chase, pad, world, lv */ this.targets = []; this.shots = []; this.rounds = []; this.flares = []; this.falling = []; this.group = new THREE.Group(); this.scene.add(this.group); this.loadout = [...LOADOUT]; this.idle = {}; this.jets = []; this.friendly = []; this.hammer = null;
