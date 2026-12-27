@@ -36,8 +36,8 @@ void main() {
   if (keep > 0. && q.w > 0. && pu.x > 0. && pu.y > 0. && pu.x < 1. && pu.y < 1.) { vec4 h = texture2D(hist, pu); float df = abs(h.a - T); o = mix(o, h, keep * (1. - smoothstep(.55, .95, df))); }
   gl_FragColor = o;
 }`;
-const DOWN = /* glsl */`varying vec2 uv_; uniform sampler2D map; uniform vec2 px; uniform float cut;
-void main() { vec3 c = texture2D(map, uv_).rgb * 4.; c += texture2D(map, uv_ + px * vec2(1., 1.)).rgb + texture2D(map, uv_ + px * vec2(-1., 1.)).rgb + texture2D(map, uv_ + px * vec2(1., -1.)).rgb + texture2D(map, uv_ - px).rgb; c /= 8.;
+const DOWN = /* glsl */`varying vec2 uv_; uniform sampler2D map, fxT; uniform vec2 px; uniform float cut, fxk;
+void main() { vec3 c = texture2D(map, uv_).rgb * 4.; c += texture2D(map, uv_ + px * vec2(1., 1.)).rgb + texture2D(map, uv_ + px * vec2(-1., 1.)).rgb + texture2D(map, uv_ + px * vec2(1., -1.)).rgb + texture2D(map, uv_ - px).rgb; c /= 8.; if (fxk > 0.) { vec4 e = texture2D(fxT, uv_); c = c * (1. - min(e.a, 1.)) + e.rgb; }   // fire glows too
   if (cut > 0.) { c = min(c, vec3(40.)); float l = max(c.r, max(c.g, c.b)); c *= smoothstep(cut * .6, cut * 2.2, l); } gl_FragColor = vec4(c, 1.); }`;
 const UP = /* glsl */`varying vec2 uv_; uniform sampler2D map, add; uniform vec2 px; uniform float mixv;
 void main() { vec3 c = texture2D(map, uv_ + px * vec2(-2., 0.)).rgb + texture2D(map, uv_ + px * vec2(2., 0.)).rgb + texture2D(map, uv_ + px * vec2(0., 2.)).rgb + texture2D(map, uv_ + px * vec2(0., -2.)).rgb; c += 2. * (texture2D(map, uv_ + px * vec2(-1., 1.)).rgb + texture2D(map, uv_ + px).rgb + texture2D(map, uv_ + px * vec2(1., -1.)).rgb + texture2D(map, uv_ - px).rgb); gl_FragColor = vec4(c / 12. * mixv + texture2D(add, uv_).rgb, 1.); }`;
@@ -71,7 +71,7 @@ export class Pipeline {
     this.r = renderer; this.cam2 = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.sc = new THREE.Scene(); this.quad = new THREE.Mesh(fullTri); this.quad.frustumCulled = false; this.sc.add(this.quad); this.frame = 0; this.w = this.h = 0; this.cloudDiv = 4; this.samples = 4; this.levels = 5; this.clouds = true; this.shock = [0, 1, 2].map(() => new THREE.Vector4()); this.prevM = new THREE.Matrix4(); this.keep = 0; this.tmp = new THREE.Matrix4(); this.steps = 44; this.fxDiv = 2; this.fx = null;
     const u = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { value: v }]));
     this.mCloud = pass(CLOUD_FS, { ...u({ depth: null, hist: null, inv: new THREE.Matrix4(), prev: new THREE.Matrix4(), cam: new THREE.Vector3(), nf: new THREE.Vector2(), frame: 0, keep: 0 }), sky: U.sky, sunDir: U.sunDir, sunCol: U.sunCol, haze: U.haze, noise3: U.noise3, time: U.time, flash: U.flash, flashCol: U.flashCol }, { STEPS: this.steps });
-    this.mDown = pass(DOWN, u({ map: null, px: new THREE.Vector2(), cut: 0 })); this.mUp = pass(UP, u({ map: null, add: null, px: new THREE.Vector2(), mixv: 1 }));
+    this.mDown = pass(DOWN, u({ map: null, px: new THREE.Vector2(), cut: 0, fxT: null, fxk: 0 })); this.mUp = pass(UP, u({ map: null, add: null, px: new THREE.Vector2(), mixv: 1 }));
     this.mFinal = pass(FINAL, u({ scene: null, cloud: null, bloom: null, depth: null, cpx: new THREE.Vector2(), spx: new THREE.Vector2(), nf: new THREE.Vector2(), expo: .62, dark: 0, tunnel: 0, red: 0, grain: 0, aspect: 1, sharpen: .35, rush: 0, cloudOn: 1, shock: this.shock, fxT: null, fpx: new THREE.Vector2(), fxOn: 0 }));
     this.look = this.mFinal.uniforms;
   }
@@ -93,7 +93,7 @@ export class Pipeline {
     }
     f.fxOn.value = 0; if (this.fx?.busy) { FXU.depthT.value = m.depthTexture; FXU.nfz.value.set(cam.near, cam.far); FXU.fpx.value.set(1 / this.ft.width, 1 / this.ft.height); r.setRenderTarget(this.ft); r.setClearColor(0, 0); r.clear(true, false, false); r.render(this.fx.scene, cam); f.fxT.value = this.ft.texture; f.fpx.value.copy(FXU.fpx.value); f.fxOn.value = 1; this.fx.shocks(cam, this.shock); } else for (const s of this.shock) s.w = 0;
     if (over) { r.setRenderTarget(m); const ac = r.autoClear, gl = r.getContext(); r.autoClear = false; gl.depthRange(0, .02); r.render(over.scene, over.cam); gl.depthRange(0, 1); r.autoClear = ac; }   // the cockpit, drawn on top with its own near distance
-    let src = m; for (let i = 0; i < this.levels; i++) { const d = this.mDown.uniforms; d.map.value = src.texture; d.px.value.set(1 / src.width, 1 / src.height); d.cut.value = i ? 0 : 1.5; this.full(this.mDown, this.bl[i]); src = this.bl[i]; }
+    let src = m; for (let i = 0; i < this.levels; i++) { const d = this.mDown.uniforms; d.map.value = src.texture; d.px.value.set(1 / src.width, 1 / src.height); d.cut.value = i ? 0 : 1.5; d.fxk.value = i ? 0 : f.fxOn.value; d.fxT.value = this.ft.texture; this.full(this.mDown, this.bl[i]); src = this.bl[i]; }
     for (let i = this.levels - 2; i >= 0; i--) { const d = this.mUp.uniforms; d.map.value = src.texture; d.add.value = this.bl[i].texture; d.px.value.set(1 / src.width, 1 / src.height); d.mixv.value = .82; this.full(this.mUp, this.bu[i]); src = this.bu[i]; }
     f.scene.value = m.texture; f.bloom.value = src.texture; f.depth.value = m.depthTexture; f.cpx.value.set(1 / (this.cw || 1), 1 / (this.ch || 1)); f.spx.value.set(1 / this.w, 1 / this.h); f.nf.value.set(cam.near, cam.far); f.grain.value = this.frame % 97; f.aspect.value = this.w / this.h; this.full(this.mFinal, null);
   }
