@@ -1,0 +1,10 @@
+// The sand between the town and the open sea, west side: a slope that follows the coast line, where the quay wall is left out.
+import * as THREE from 'three'; import { lit } from '../gfx/common.js'; import { QUAY, SAND, beach, coast } from './layout.js';
+export function buildBeach(scene, tiles) {
+  const S = 9, V = [], I = [], id = new Map(); const hgt = (x, z) => { const b = beach(x, z); if (b < .02) return null; const sd = coast(x, z); if (sd < -34 * b - 8 || sd > SAND * b + 26) return null; return Math.max(-2.2, Math.min(QUAY - .2, QUAY + (sd - SAND * b) / (46 * b) * 4.7)) + (sd < SAND * b ? .25 * Math.sin(x / 7.3 + Math.sin(z / 11)) * Math.sin(z / 9.1) * Math.min(1, (SAND * b - sd) / 8) * b : 0); };
+  const at = (i, j) => { const k = i * 4096 + j; let v = id.get(k); if (v === undefined) { const x = -2600 + i * S, z = -2990 + j * S, y = hgt(x, z); v = y === null ? -1 : V.length / 3; if (y !== null) V.push(x, y, z); id.set(k, v); } return v; };
+  for (let i = 0; i < 106; i++) for (let j = 0; j < 664; j++) { if (j > 188 && j < 495) continue; const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1); if (a >= 0 && c >= 0) { if (d >= 0) I.push(a, d, c); if (b >= 0) I.push(a, c, b); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); g.setIndex(I); g.computeVertexNormals();
+  const mat = lit(new THREE.MeshStandardMaterial({ roughness: .95 }), { key: 'beach', uniforms: { ...tiles }, vpars: '', pars: 'uniform sampler2DArray tilesC, tilesN;', surf: `vec2 p = wp.xz; vec3 a = texture(tilesC, vec3(p / 6., 10.)).rgb, b = texture(tilesC, vec3(p.yx / 47., 10.)).rgb; float wet = smoothstep(1.3, .35, wp.y + .5 * (b.r - .5) + .18 * sin(time * .5 + p.y / 40.)); vec3 c = mix(a, b, .4) * vec3(1.5, 1.38, 1.14); c = mix(c, c * vec3(.42, .40, .38), wet); c = mix(c, vec3(.10, .09, .06), .5 * smoothstep(.10, .0, abs(wp.y - 1.5 - .5 * (b.g - .4))) * smoothstep(.35, .6, a.g + b.b)); diffuseColor.rgb = c; roughnessFactor = mix(.95, .25, wet);` });
+  const m = new THREE.Mesh(g, mat); m.matrixAutoUpdate = false; m.renderOrder = 4; m.name = 'beach'; scene.add(m); return m;
+}

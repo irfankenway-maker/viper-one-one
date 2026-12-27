@@ -1,6 +1,6 @@
 // What moves by itself: buses, trains, boats with their wakes, the yachts in the marina, cars on the causeway. Every place is a plain function of the time, so nothing has to be stepped.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'; import { lit } from '../gfx/common.js';
-import { paint, box, INST } from './props.js'; import { QUAY, LM, AIR, mid, rand } from './layout.js'; import { BERTHS } from './landmarks.js';
+import { paint, box, INST } from './props.js'; import { QUAY, LM, AIR, mid, rand, coast } from './layout.js'; import { BERTHS } from './landmarks.js';
 const LIV = [1, 1, 1, 0], DK = [.03, .032, .036, .6], WIN = [.02, .025, .03, .3], LIT = [1, .8, .5, .5], WHITE = [.62, .62, .60, 0], WOOD = [.23, .13, .06, 0];
 const P = (w, h, d, x, y, z, c) => paint(box(w, h, d, x, y, z), typeof c === 'function' ? c : () => c), pole = (r, h, x, y, z, c) => paint(new THREE.CylinderGeometry(r * .7, r, h, 5, 1, true).translate(x, y + h / 2, z), () => c);
 // a boat's hull. S: stations from stern to bow, each z, half width at the deck, half width at the water, deck height
@@ -29,7 +29,7 @@ export function buildLife(night) {
   const X0 = -2100, X1 = 1380, W = 62, len = X1 - X0, turn = Math.PI * W, loop = 2 * (len + turn), out = { x: 0, z: 0, t: 0 };
   const track = (s) => { s = ((s % loop) + loop) % loop; let x, z, d; if (s < len) { x = X0 + s; z = W; d = 1; } else if (s < len + turn) { const a = (s - len) / W; x = X1 + Math.sin(a) * W; z = Math.cos(a) * W; d = 0; out.t = Math.PI / 2 + a; } else if (s < 2 * len + turn) { x = X1 - (s - len - turn); z = -W; d = -1; } else { const a = (s - 2 * len - turn) / W; x = X0 - Math.sin(a) * W; z = -Math.cos(a) * W; d = 0; out.t = -Math.PI / 2 + a; } if (d) out.t = d * Math.PI / 2 - (mid(x + 6) - mid(x - 6)) / 12; out.x = x; out.z = z + mid(x); return out; };
   const strait = Array.from({ length: 13 }, (_, i) => ({ f: i % 3 === 0, s: i / 13 * loop + r() * 200, v: 0, k: r() })); for (const b of strait) b.v = 7.5;
-  const rings = Array.from({ length: 16 }, (_, i) => ({ x: -2350 + r() * 500, z: i % 2 ? -900 - r() * 1300 : 500 + r() * 700, a: 90 + r() * 200, p: r() * 6.28, d: r() < .5 ? 1 : -1, k: r(), s: .9 + r() * .5 }));
+  const rings = Array.from({ length: 60 }, (_, i) => ({ x: -2350 + r() * 500, z: i % 2 ? -900 - r() * 1300 : 500 + r() * 700, a: 90 + r() * 200, p: r() * 6.28, d: r() < .5 ? 1 : -1, k: r(), s: .9 + r() * .5 })).filter((b) => { for (let a = 0; a < 6.28; a += .4) if (coast(b.x + Math.cos(a) * b.a, b.z + Math.sin(a) * b.a) > -45) return false; return true; }).slice(0, 16);
   const way = [-7, -3.5, 3.5, 7].map((o, j) => ({ z: AIR.way + o, d: o > 0 ? 1 : -1, v: j % 3 ? 21 : 17, a: Array.from({ length: 8 }, (_, i) => [i * 60 + r() * 40, r()]) }));
   const scares = [], y0 = (x) => QUAY + .2 + (LM.line.y - QUAY) * Math.max(0, Math.min(1, (x - LM.line.x0) / (LM.line.up - LM.line.x0)));
   return { group, bus: buses.add,
