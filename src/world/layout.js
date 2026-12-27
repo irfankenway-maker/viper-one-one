@@ -22,6 +22,8 @@ export function ground(x, z) {                                                  
   const c = coast(x, z), far = Math.max(Math.abs(x), Math.abs(z)); if (c < 0 && far > HALF - 200) return -14; const d = Math.max(ss(2500, 5200, Math.abs(z)), ss(3000, 5600, x)); if (d <= 0) return QUAY;
   const r = 1 - Math.abs(fbm(x / 2900 + 3, z / 2900, 5) * 2 - 1), m = fbm(x / 6100, z / 6100 + 7, 3); const near = ss(30, 1500, c); return QUAY + d * near * (r * r * 640 * (.35 + m) + 60 * fbm(x / 700, z / 700, 3)) * (1 + .9 * ss(5000, 14000, Math.hypot(x, z)));
 }
+// height of the land as it is drawn: straight between the points of a 128 m grid
+export function land(x, z) { const u = (x + HALF) / 128, v = (z + HALF) / 128, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, at = (a, b) => Math.max(QUAY, ground(a * 128 - HALF, b * 128 - HALF)); return f + g < 1 ? at(i, j) * (1 - f - g) + at(i + 1, j) * f + at(i, j + 1) * g : at(i + 1, j + 1) * (f + g - 1) + at(i + 1, j) * (1 - g) + at(i, j + 1) * (1 - f); }
 // ---------- streets: straight lines, unevenly spaced. {c: middle, h: half width of the road, k: 0 street, 1 avenue, 2 main avenue}
 function lines(seed, from, to, lo, hi, main) { const r = rand(seed), L = [{ c: 0, h: main, k: 2 }]; for (const s of [1, -1]) { let p = 0, n = 0; while (p < (s > 0 ? to : -from)) { p += lo + r() * (hi - lo); n++; L.push({ c: s * p, h: n % 4 === 0 ? 11 : 6.6 + (r() < .3 ? 1.6 : 0), k: n % 4 === 0 ? 1 : 0 }); } } return L.sort((a, b) => a.c - b.c); }
 const A2 = 1001;                                                                                                      // the street that crosses the second bridge
@@ -42,6 +44,8 @@ const zone = (id, x0, x1, z0, z1) => { const a = near(NS, x0), b = near(NS, x1),
 export const ZONES = [zone('stadium', -1257, -799, -931, -589), zone('power', 2028, 2531, -752, -400), zone('rail', 167, 1374, 1797, 2185), zone('square', -957, -799, 677, 889), zone('hotel', 1001, 1374, -400, -228)];
 export const zoneAt = (x, z, p = 0) => ZONES.find((q) => in_(q, x, z, p)) || (x < AIR.x1 + 60 && coast(x, z) > 0 ? AIR : null);
 // where the pieces of the landmarks stand; the drawing and the collision both read this
+// wind mills on the ridges: x, z
+export const MILLS = [[-900, -3560], [-640, -3640], [-380, -3580], [-120, -3680], [140, -3600], [2300, 3560], [2560, 3640], [2820, 3570], [3080, 3660]];
 export const LM = {
   bowl: { x: -1106, z: -760, rx: 124, rz: 102, h: 40 }, cool: [[2106, -668], [2212, -668]], hall: { x0: 2278, x1: 2430, z0: -724, z1: -660, h: 30 }, boiler: { x0: 2300, x1: 2400, z0: -660, z1: -634, h: 52 }, stacks: [[2458, -700], [2490, -700]],
   station: { x0: 200, x1: 226, z0: 1812, z1: 1944 }, shed: { x0: 226, x1: 420, z0: 1818, z1: 1938 }, line: { z: 1876, x0: 1150, up: 1360, x1: 3260, y: QUAY + 9 },
@@ -88,9 +92,12 @@ export function plan() {
     else if (D === 'works') { K.push([i, j, 4]); if (r() < .2) { const n = Math.floor(w / 42), m = Math.floor(h / 42); for (let p = 0; p < n; p++) for (let q = 0; q < m; q++) if (r() < .85) { const R = rr(10, 17), X = x0 + w * (p + .5) / n, Z = z0 + h * (q + .5) / m; put(X - R, X + R, Z - R, Z + R, rr(9, 16), D, 'tank'); } } else cut(x0, x1, z0, z1, 0, 110, (a, b, c, d) => { if (r() < .1) return; const e = rr(4, 9); put(a + e, b - e, c + e, d - e, rr(8, 15), D, 'shed'); }); }
     else { const big = T > 150 ? 78 : T > 70 ? 66 : 58; cut(x0, x1, z0, z1, 0, big, (a, b, c, d) => { const e = T > 90 ? 1.5 + r() * 3 : r() < .6 ? .4 : 2 + r() * 2; a += e; b -= e; c += e; d -= e; if (b - a < 11 || d - c < 11 || r() < .035) return; const t = tallness((a + b) / 2, (c + d) / 2) * (D === 'shore' ? 1.2 : 1), H = Math.max(10, Math.min(t * (.42 + Math.pow(r(), 1.7) * 1.25), Math.min(b - a, d - c) * 8.5)); put(a, b, c, d, H, D, 'lot'); }); }
   }
+  // villages in the hills: a church, a few lanes of houses that follow the slope
+  const V = []; for (let n = 0; n < 900 && V.length < 18; n++) { const x = rr(-1900, 3950), z = (r() < .5 ? -1 : 1) * rr(3020, 3950) * (x > 3300 ? r() : 1), h = land(x, z); if (h < 12 || h > 120 || inCity(x, z) || coast(x, z) < 120 || V.some((q) => Math.hypot(q[0] - x, q[1] - z) < 620)) continue; if (Math.max(...[[70, 0], [-70, 0], [0, 70], [0, -70]].map(([a, b]) => Math.abs(land(x + a, z + b) - h))) > 17) continue; V.push([x, z]);
+    const base = (a, b, c, d) => Math.max(land(a, c), land(b, c), land(a, d), land(b, d)) + .1, house = (a, b, w, d, H, ax, kind) => { const x0 = a - w / 2, x1 = a + w / 2, z0 = b - d / 2, z1 = b + d / 2, y = base(x0, x1, z0, z1); B.push({ x0, x1, z0, z1, h: H, y, s: r(), t: 0, d: 'village', kind, ax }); }; house(x, z, 9, 22, 9, 1, 'chapel'); for (let k = 0; k < 34; k++) { const a = r() * 6.283, q = 24 + 95 * Math.sqrt(r()), X = x + Math.cos(a) * q, Z = z + Math.sin(a) * q * .8, ax = r() < .5 ? 1 : 0, w = ax ? 8 : rr(9, 15), d = ax ? rr(9, 15) : 8; if (B.slice(-40).some((b) => X + w / 2 + 3 > b.x0 && X - w / 2 - 3 < b.x1 && Z + d / 2 + 3 > b.z0 && Z - d / 2 - 3 < b.z1)) continue; house(X, Z, w, d, rr(5, 7.5), ax, 'row'); } }
   // four towers everybody can find their way by
   const top = (x, z, h, kind) => { let b = null, m = 1e9; for (const q of B) { if (q.kind !== 'lot') continue; const d = Math.hypot((q.x0 + q.x1) / 2 - x, (q.z0 + q.z1) / 2 - z) - Math.min(q.x1 - q.x0, q.z1 - q.z0) * 3; if (d < m) { m = d; b = q; } } if (b) { b.h = h; b.kind = kind; } }; top(820, -1330, 388, 'spire'); top(-760, 1330, 262, 'crown'); top(1130, -1080, 305, 'taper'); top(560, -1560, 282, 'slabtop');
-  return { B, P, K };
+  return { B, P, K, V };
 }
 // ---------- what can be hit: a grid of building boxes. y0: where the box begins, for things one can fly under
 export class Solids {
@@ -100,7 +107,7 @@ export class Solids {
   hit(p, r = 0) { const a = this.g.get(this.key(Math.floor(p.x / this.n), Math.floor(p.z / this.n))); if (a) for (const b of a) if (p.y < b.h + r && p.y > (b.y0 || 0) - r && p.x > b.x0 - r && p.x < b.x1 + r && p.z > b.z0 - r && p.z < b.z1 + r) return b; return null; }
 }
 export const deckAt = (z) => { const a = Math.abs(z); return a < BR.half + 8 ? BR.deck : a < BR.half + 8 + BR.ramp ? BR.deck + (QUAY - BR.deck) * ss(0, 1, (a - BR.half - 8) / BR.ramp) : QUAY; };   // height of the road at x = 0
-export const { B: BUILD, P: PARKS, K: BLOCKS } = plan();
+export const { B: BUILD, P: PARKS, K: BLOCKS, V: VILLAGES } = plan();
 export const solids = new Solids(); for (const b of BUILD) solids.add(b);
 // the landmarks, as boxes
 {
@@ -110,6 +117,8 @@ export const solids = new Solids(); for (const b of BUILD) solids.add(b);
   box(LM.station, 24); box(LM.shed, 25); { const L = LM.line; solids.add({ x0: L.up, x1: L.x1, z0: L.z - 6, z1: L.z + 6, h: L.y + 2 }); solids.add({ x0: L.x0 + 90, x1: L.up, z0: L.z - 6, z1: L.z + 6, h: L.y - 2 }); }
   const C = LM.church; add(C.x, (C.z0 + C.z1) / 2, 13, 44, 24); add(C.x, 838, 27, 9, 24); add(C.x, 838, 11, 11, 62); for (const s of [-1, 1]) add(C.x + s * 13, C.z0 + 5, 6, 6, 76);
   add(LM.needle.x, LM.needle.z, 7, 7, LM.needle.h - 40); add(LM.needle.x, LM.needle.z, 21, 21, 232, 196); for (const q of LM.sails) { add(q.x, q.z, 40, 13, 152); } add(1190, -318, 34, 8, 122, 104);
+  for (let z = 850; z < 950; z += 45) add(-3060, z, 14, 14, 14); solids.add({ x0: -3212, x1: -3156, z0: 1210, z1: 1790, h: QUAY + 12, big: 1 }); solids.add({ x0: 1080, x1: 1300, z0: -345, z1: -292, h: QUAY + 10, big: 1 });
+  for (const [x, z] of MILLS) add(x, z, 4, 4, land(x, z) + 88);
   box(LM.terminal, 20); add(LM.ctrl.x, LM.ctrl.z, 9, 9, 58); for (const [x, z] of LM.hangars) add(x, z, 34, 36, 24);
   for (let z = BR2.n; z < BR2.s; z += 8) { const y = deck2At(z + 4); solids.add({ x0: BR2.x - BR2.wide - 1.5, x1: BR2.x + BR2.wide + 1.5, z0: z, z1: z + 8, h: y, y0: y > QUAY + 9 ? y - 4 : 0 }); }
   for (let i = 0; i < 24; i++) { const t = (i + .5) / 24, z = BR2.a + (BR2.b - BR2.a) * t, y = arch(t); for (const s of [-1, 1]) solids.add({ x0: BR2.x + s * 13.6 - 2, x1: BR2.x + s * 13.6 + 2, z0: z - 7.5, z1: z + 7.5, h: y + 4, y0: Math.max(.1, y - 10) }); }
