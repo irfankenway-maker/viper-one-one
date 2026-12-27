@@ -11,7 +11,7 @@ export function flameSet(r = .44, L = 6.4, stretch = 1) {
         float w = 1. + .10 * sin(min(z * 5., 1.) * 3.14) - .45 * z; r /= w; r += (n - .5) * .9 * z; float zz = z / len; if (zz > 1.) continue; float fade = pow(1. - zz, 1.6);
         float sr = (r - .78) / .20, shell = exp(-sr * sr) * .5, body = exp(-r * r * 2.4); 
         float k = p.z / (R * 2.15) + .15, f = fract(k) - .5; float cell = floor(k); float dia = exp(-f * f * 34.) * exp(-r * r * (9. + 40. * abs(f))) * exp(-cell * .42) * step(cell, 7.); 
-        vec3 c = mix(vec3(.30, .34, 1.0), vec3(1.25, .42, .14), smoothstep(.02, .42, zz)) * (body * .9 + shell) * fade; c += vec3(1.7, 1.0, .62) * dia * 5.5 * (1. - zz); c += vec3(1.6, .75, .32) * exp(-r * r * 3.) * exp(-p.z / R * 1.1) * 1.6; sum += c; }
+        vec3 c = mix(vec3(.30, .34, 1.0), vec3(1.25, .42, .14), smoothstep(.02, .42, zz)) * (body * .9 + shell) * fade; c += vec3(1.7, 1.0, .62) * dia * 5.5 * (1. - zz); c += vec3(1.6, .75, .32) * exp(-r * r * 3.) * exp(-p.z / R * 1.1) * .8; sum += c; }
       sum *= st / R * power * power * .75; gl_FragColor = vec4(sum / (1. + max(sum.r, sum.b) * .12), 1.); }` });
   const g = new THREE.Mesh(cube, m); g.frustumCulled = false; g.renderOrder = 60; g.set = (p, fl = 1) => { g.visible = p > .03; u.power.value = p * fl; }; return g;
 }

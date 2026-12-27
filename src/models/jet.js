@@ -19,7 +19,7 @@ export class Jet {
       // the nozzle: uv.x marks the inside of the leaves and the pipe; lp.z runs from the flame holder (-1) to the lip (+.8)
       hot: lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .44, metalness: .55, side: THREE.DoubleSide }), { jet: true, key: 'hot', uniforms: { glow: this.glowU, ...FU }, pars: 'uniform float glow; varying vec3 lp; varying float hin;' + FP, pre: FD, vpars: 'varying vec3 lp; varying float hin;', vert: 'lp = position; hin = uv.x;', surf: `float inn = step(.5, hin), deep = 1. - smoothstep(-1., .28, lp.z), an = atan(lp.y, lp.x); vec3 hp = vec3(cos(an) * 1.3, sin(an) * 1.3, lp.z * .35);
         float so = texture(noise3, hp * vec3(1.1, 1.1, .5)).r, s2 = texture(noise3, vec3(an * 2.6, lp.z * .22, .3)).r; diffuseColor.rgb *= mix(.80 + .45 * so, .45 + 1.05 * s2, inn); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.22, .98, .80), (1. - inn) * smoothstep(.35, .8, lp.z) * so * 1.2);
-        roughnessFactor = mix(.46 + .26 * so, .80, inn); metalnessFactor = mix(.42, .10, inn); occ = mix(1., mix(.16, .75, smoothstep(-.9, .8, lp.z)), inn); occS = occ; totalEmissiveRadiance += glow * mix(vec3(3.4, .80, .16), vec3(3.4, 1.5, .5), min(glow * .5, 1.)) * inn * (deep * (.25 + 11. * diffuseColor.r) + .08 + .22 * smoothstep(.8, .1, lp.z));` }),
+        roughnessFactor = mix(.46 + .26 * so, .80, inn); metalnessFactor = mix(.42, .10, inn); occ = mix(1., mix(.16, .75, smoothstep(-.9, .8, lp.z)), inn); occS = occ; totalEmissiveRadiance += glow * mix(vec3(3.4, .80, .16), vec3(3.4, 1.5, .5), min(glow * .5, 1.)) * inn * (deep * (.20 + 5. * diffuseColor.r) + .08 + .22 * smoothstep(.8, .1, lp.z));` }),
       glass: null,
     };
     // tinted bubble: the sky mirrored in it, stronger at the edges, a little gold
@@ -34,15 +34,17 @@ export class Jet {
     // hinge lines as printed by tools/f16.py
     const h = (x, y, z) => new THREE.Vector3(x, y, z).normalize(); this.hinge = { wingR_lef: h(3.175, 0, 2.227), wingL_lef: h(-3.175, 0, 2.227), wingR_flap: h(2.54, 0, .419), wingL_flap: h(2.54, 0, -.419) }; this.finAxis = h(0, 1.925, 1.324);
   }
+  // what has just been fired is gone from its rail until the next one is ready
+  carry(rail, bay) { const p = this.parts, show = (n, v) => { if (p[n]) p[n].visible = v; }; show('aam1', rail[0] <= 0); show('aam0', rail[1] <= 0); show('agm1', bay.agm <= 0); for (const n of ['bomb00', 'bomb01', 'bomb10']) show(n, bay.bomb <= 0); }
   // 0 solid .. 1 mostly see-through (a quarter is left). Only a number changes, so it may be called every frame; shadows are drawn elsewhere and stay whole
   fade(k) { this.fadeU.value = clamp(k, 0, 1); if (k > 0) this.root.getWorldPosition(this.fadeAt.value); }
   // e, a, r: pitch, roll, yaw asked for (-1..1); ab: burner 0..1; brake 0..1; load: how hard the turn is
   pose(dt, { e = 0, a = 0, r = 0, ab = 0, brake = 0, load = 0, slow = 0 } = {}) {
     const s = this.s, p = this.parts, q = (o, ax, v) => o && o.quaternion.setFromAxisAngle(ax, v), X = AX, k = 11; s.e = damp(s.e, e, k, dt); s.a = damp(s.a, a, k, dt); s.r = damp(s.r, r, 7, dt); s.b = damp(s.b, brake, 5, dt); s.l = damp(s.l, clamp(load * .9 + slow * .6, 0, 1), 3, dt); this.ab = damp(this.ab, ab, ab > this.ab ? 5 : 3.5, dt);
-    q(p.stabR, X, .36 * s.e - .20 * s.a); q(p.stabL, X, .36 * s.e + .20 * s.a); q(p.wingR_flap, this.hinge.wingR_flap, -.30 * s.a + .10 * s.l); q(p.wingL_flap, this.hinge.wingL_flap, .30 * s.a + .10 * s.l); q(p.rudder, this.finAxis, -.4 * s.r);
+    q(p.stabR, X, -.36 * s.e - .20 * s.a); q(p.stabL, X, -.36 * s.e + .20 * s.a); q(p.wingR_flap, this.hinge.wingR_flap, -.30 * s.a + .10 * s.l); q(p.wingL_flap, this.hinge.wingL_flap, .30 * s.a + .10 * s.l); q(p.rudder, this.finAxis, .4 * s.r);
     q(p.wingR_lef, this.hinge.wingR_lef, -.30 * s.l); q(p.wingL_lef, this.hinge.wingL_lef, .30 * s.l);
-    for (const [n, d] of [['brakeRT', 1], ['brakeLT', 1], ['brakeRB', -1], ['brakeLB', -1]]) q(p[n], X, d * .85 * s.b);
-    const t = U.time.value, fl = .9 + .1 * Math.sin(t * 61) + .06 * Math.sin(t * 143); this.flame.set(clamp(this.ab * 1.15 - .12, 0, 1), fl); this.glowU.value = .022 + this.ab * 2.6 * fl; if (this.noz) this.noz.morphTargetInfluences[0] = .12 + .88 * this.ab;
+    for (const [n, d] of [['brakeRT', -1], ['brakeLT', -1], ['brakeRB', 1], ['brakeLB', 1]]) q(p[n], X, d * .85 * s.b);
+    const t = U.time.value, fl = .9 + .1 * Math.sin(t * 61) + .06 * Math.sin(t * 143); this.flame.set(clamp(this.ab * 1.15 - .12, 0, 1), fl); this.glowU.value = .022 + this.ab * 1.15 * fl; if (this.noz) this.noz.morphTargetInfluences[0] = .12 + .88 * this.ab;
     this.strobe.visible = (t * 1.1) % 1 < .06; this.strobe.material.color.setScalar(30);
   }
 }
