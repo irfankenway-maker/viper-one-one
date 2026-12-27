@@ -1,2 +1,3 @@
-import { defineConfig } from 'vite';
-export default defineConfig({ base: './', server: { port: 5311, strictPort: true, open: false }, preview: { port: 5312, strictPort: true }, build: { target: 'es2022', chunkSizeWarningLimit: 1500, rollupOptions: { input: { main: 'index.html' } } } });
+import { defineConfig } from 'vite'; import { readFileSync } from 'node:fs'; const version = JSON.parse(readFileSync(new URL('./package.json', import.meta.url))).version;
+const says = { name: 'version', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version }) }); } };   // the running game asks for this file to learn of an update
+export default defineConfig({ base: './', plugins: [says], define: { __VERSION__: JSON.stringify(version) }, server: { port: 5311, strictPort: true, open: false }, preview: { port: 5312, strictPort: true }, build: { target: 'es2022', chunkSizeWarningLimit: 1500, rollupOptions: { input: { main: 'index.html' } } } });

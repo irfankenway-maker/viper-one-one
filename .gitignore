@@ -3,3 +3,6 @@ dist
 .DS_Store
 __pycache__
 out
+deck/dist
+deck/out
+deck/node_modules
