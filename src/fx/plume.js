@@ -13,7 +13,7 @@ export function flameSet(r = .44, L = 6.4, stretch = 1) {
         float k = p.z / (R * 2.15) + .15, f = fract(k) - .5; float cell = floor(k); float dia = exp(-f * f * 34.) * exp(-r * r * (9. + 40. * abs(f))) * exp(-cell * .42) * step(cell, 7.); 
         vec3 c = mix(vec3(.30, .34, 1.0), vec3(1.25, .42, .14), smoothstep(.02, .42, zz)) * (body * .9 + shell) * fade; c += vec3(1.7, 1.0, .62) * dia * 5.5 * (1. - zz); c += vec3(1.6, .75, .32) * exp(-r * r * 3.) * exp(-p.z / R * 1.1) * .8; sum += c; }
       sum *= st / R * power * power * .75; gl_FragColor = vec4(sum / (1. + max(sum.r, sum.b) * .12), 1.); }` });
-  const g = new THREE.Mesh(cube, m); g.frustumCulled = false; g.renderOrder = 60; g.set = (p, fl = 1) => { g.visible = p > .03; u.power.value = p * fl; }; return g;
+  const g = new THREE.Mesh(cube, m); g.frustumCulled = false; g.renderOrder = 60; g.set = (p, fl = 1) => { g.visible = m.visible = p > .03; /* the material too: whoever shows the whole jet again must not bring back a flame that is out */ u.power.value = p * fl; }; return g;
 }
 // Mist torn out of the air above the wings and off their edges in a hard turn
 export function vapour(o = {}) {
@@ -23,5 +23,5 @@ export function vapour(o = {}) {
       float lift = .10 + back * .10; float y = (p.y - .15 - lift * .8) / (.16 + back * .085); float d = exp(-y * y) * smoothstep(0., .9, back) * exp(-back * .30) * smoothstep(4.8, 3.6, ax) * smoothstep(.55, 1.2, ax); 
       float vx = ax - 1.25 - back * .05, vy = p.y - .55 - back * .06; d += 2.2 * exp(-(vx * vx + vy * vy) / (.03 + back * .035)) * exp(-back * .22) * smoothstep(0., 1.4, back); return d * smoothstep(.55 - power * .30, .85 - power * .25, n * .6 + n2 * .5); }
     void main() { vec3 d = normalize(lp - lc); vec2 h = hit(lc, d); if (h.y <= h.x) discard; float st = (h.y - h.x) / 14.; float t = h.x + st * ig(gl_FragCoord.xy + fract(time) * 50.), T = 1.; for (int i = 0; i < 14; i++, t += st) { T *= exp(-den(lc + d * t) * st * 1.5 * power); } float a = 1. - T; gl_FragColor = vec4((sunCol * .085 + air[2] * .93) * a, a); }` });
-  const g = new THREE.Mesh(cube, m); g.frustumCulled = false; g.renderOrder = 58; g.visible = false; g.set = (p) => { u.power.value = p; g.visible = p > .03; }; return g;
+  const g = new THREE.Mesh(cube, m); g.frustumCulled = false; g.renderOrder = 58; g.visible = false; g.set = (p) => { u.power.value = Math.max(0, p - .03) / .97; /* starts from nothing, so it does not pop */ g.visible = m.visible = p > .03; /* worked out at nothing this still cost half a millisecond */ }; return g;
 }
