@@ -7,13 +7,13 @@ const N = 48, HEAR = 16, TRY = 74, near = (r) => { const k = [30, 36, 40, 45, 48
 export const evenly = (hz, limit) => { const r = hz / limit, n = r < 1.2 ? 1 : Math.ceil(r - 0.08); return n > 1 && hz / n < 28 ? n - 1 : n; };
 export class Pace {
   // out: whether something outside the game can hold pictures back at all. Phones have no such limiter, only pictures that take long, and those must not be taken for one.
-  constructor({ out = true } = {}) { this.out = out; this.best = 1e9; this.skip = this.tries = this.ebb = 0; this.two = 0; this.rest = 10e3; this.tick = 0; this.rate = 0; this.prev = 0; this.last = -1e9; this.n = 1; this.mean = 0; this.owed = 0; this.panel = 0; this.lim = 0; this.dry = 0; this.busy = this.half = 0; this.drift = this.slower = this.odds = this.push = 0; this.wane = 4e3; this.after = this.stale = 0; this.noRow = false; this.few = []; this.all = false; this.ask(); }
+  constructor({ out = true } = {}) { this.out = out; this.news = []; /* what the Deck told and when, for the speed test */ this.best = 1e9; this.skip = this.tries = this.ebb = 0; this.two = 0; this.rest = 10e3; this.tick = 0; this.rate = 0; this.prev = 0; this.last = -1e9; this.n = 1; this.mean = 0; this.owed = 0; this.panel = 0; this.lim = 0; this.dry = 0; this.busy = this.half = 0; this.drift = this.slower = this.odds = this.push = 0; this.wane = 4e3; this.after = this.stale = 0; this.noRow = false; this.few = []; this.own = false; this.open = false; this.seen = 0; this.quickT = 0; this.ask(); }
   // hz: what the screen itself really does, when somebody can tell (the Steam Deck's window can). lim: the number on the limiter; it may be an old one, so a new number only means: look again. The browser there goes on believing in 90 after the Deck's limiter has turned the screen down to 60.
-  told(hz, lim = 0) { if (hz === this.panel && lim === this.lim) return; this.panel = hz > 20 && hz < 400 ? hz : 0; this.lim = lim; this.ask(); }
+  told(hz, lim = 0) { this.news.push([Math.round(performance.now() / 1000), hz, lim]); if (this.news.length > 12) this.news.shift(); if (hz === this.panel && lim === this.lim) return; const known = hz > 20 && hz < 400; if (!known && this.panel) return; /* nobody answered for a moment: that is no news */ this.panel = known ? hz : 0; this.lim = lim; if (this.open && this.panel <= this.openAt * 1.06) return; /* what it says fits what is seen */ this.quickT = 0; this.ask(); }
   // Look again how the screen beats, and whether something outside the game holds the pictures back.
-  ask() { this.hear = HEAR; this.try = TRY; this.calm = 3e3; this.peek = this.look = this.miss = 0; this.cap = this.next = this.prev = this.again = 0; this.gaps = []; this.full = []; }
+  ask() { this.hear = HEAR; this.try = TRY; this.calm = 3e3; this.peek = this.look = this.miss = 0; this.cap = this.next = this.prev = this.again = 0; this.gaps = []; this.full = []; this.open = false; this.seen = 0; }
   // How many pictures a second there are places for.
-  get real() { const b = this.tick ? 1000 / this.tick : 0, r = Math.min(this.panel || 1e3, this.cap || 1e3); return r < b * 0.97 ? r : b; }
+  get real() { if (this.open) return Math.min(this.openAt, this.cap || 1e3, this.panel || 1e3); const b = this.tick ? 1000 / this.tick : 0, r = Math.min(this.panel || 1e3, this.cap || 1e3); return r < b * 0.97 ? r : b; }
   // The refreshes of the last moment: their usual gap, and how many really arrive.
   heard() { const q = this.gaps.slice().sort((a, b) => a - b), m = q.reduce((a, b) => a + b, 0) / q.length; this.gaps = []; return [at(q, 0.3), 1000 / m]; }
   // Fewer pictures come through than the screen and the game could show: a limiter outside. L: how many came through in the first and in the second half of a look, busy: ms the game itself needs for one.
@@ -27,13 +27,13 @@ export class Pace {
   // gave 45 pictures to a screen doing 60, which is as uneven as it gets. So it listens for a moment, then draws every refresh for a moment, and looks how many come through.
   // at: the moment the wanted picture belongs to. By it the game counts late pictures and moves on, not by the browser's date: see keep().
   wants(t, limit, { draws = true, busy = 0, sure = true, late = 0, work = 0 } = {}) {
-    this.at = t; this.kept = 0; if (this.all && draws) { this.last = t; this.at = t + late; return true; } // all: the speed test tries what happens when every call gets its picture
+    this.at = t; this.kept = 0; if (draws && this.free(limit)) { if (!this.own) return this.every(t, limit, late); /* the speed test flies once with the way of 0.16.1 to compare: calls left out, on a beat of the game's own */ const p = this.panel, g = this.prev ? t + late - this.prev : 0; this.prev = t + late; this.panel = Math.round(this.real); const y = this.keep(t, limit, g, work, late, busy); this.panel = p; return y; }
     if (!draws) { this.prev = this.came = 0; this.gaps = []; this.full = []; this.next = 0; if (t - this.last < 1000 / limit - 3) return false; this.last = t; return true; }
     const gap = this.prev ? t - this.prev : 0, yes = () => { this.last = t; return true; }; this.prev = t; if (gap > 2 && gap < 100) this.gaps.push(gap); const wait = this.came ? t + late - this.came : gap; this.came = t + late;
     if (this.hear > 0) { if (--this.hear === 0) { this.tick = this.heard()[0] || 1000 / 60; this.best = Math.min(this.best, this.tick); this.mean = this.tick / 1000; if (!this.out) { this.try = 0; this.again = 1e12; } if (!this.try) { this.mean = evenly(this.real, limit) / this.real; if (this.real < 990 / this.tick) this.drain(); } } return this.hear & 1 && gap < 40 ? false : yes(); }
     if (this.try > 0) {
       if (--this.try === TRY - 14) { this.gaps = []; this.busy = 0; } else if (this.try === (TRY - 14) >> 1) this.half = this.heard()[1]; if (this.try < TRY - 14) this.busy = Math.max(this.busy, Math.min(busy, 200));
-      if (this.try === 0) { const got = this.heard()[1], old = this.cap, c = this.outside([this.half, got], this.busy, limit, sure); this.rate = got; if (old && !c && !this.miss) { this.miss = 1; this.again = t + 3e3; } /* a limiter does not vanish because of one busy moment: look twice */ else { this.miss = 0; if (c && c === old) this.calm = 240e3; this.cap = c; this.again = (c && !this.panel) || (!c && got < 930 / this.tick) ? t + this.calm : 1e12; this.calm = Math.min(this.calm * 2.6, 240e3); } this.peek = this.tick > this.best * 1.15 ? t + 700 : 0; this.look = 2500; this.tries = 0; this.mean = Math.max(evenly(this.real, limit) / this.real, 0.8 / got); if (this.real < 990 / this.tick) this.drain(); } return yes();
+      if (this.try === 0) { const got = this.heard()[1]; if (this.out && limit * 1.06 < 1000 / this.tick && got <= limit * 1.06 && this.half <= limit * 1.1) { this.cap = this.outside([this.half, got], this.busy, limit, sure); this.start(limit); return yes(); } const old = this.cap, c = this.outside([this.half, got], this.busy, limit, sure); this.rate = got; if (old && !c && !this.miss) { this.miss = 1; this.again = t + 3e3; } /* a limiter does not vanish because of one busy moment: look twice */ else { this.miss = 0; if (c && c === old) this.calm = 240e3; this.cap = c; this.again = (c && !this.panel) || (!c && got < 930 / this.tick) ? t + this.calm : 1e12; this.calm = Math.min(this.calm * 2.6, 240e3); } this.peek = this.tick > this.best * 1.15 ? t + 700 : 0; this.look = 2500; this.tries = 0; this.mean = Math.max(evenly(this.real, limit) / this.real, 0.8 / got); if (this.real < 990 / this.tick) this.drain(); } return yes();
     }
     if (this.panel && this.panel < 75 && !this.cap && !(t > this.again && this.lim > 9 && this.lim < this.panel * 0.97)) return this.keep(t, limit, wait, work, late, busy);
     const ms = this.tick, real = this.real, own = Math.abs((real * ms) / 1000 - 1) < 0.03; this.n = evenly(real, limit); if (t < this.two && this.n === 1) { if (busy && busy < ms * 0.75 && sure) this.two = 0; else this.n = 2; }
@@ -50,6 +50,14 @@ export class Pace {
     if (wait > work * 1.15 && wait < ms * 4 && (wait > ms * 1.3 || (wait > this.best * 1.3 && Math.abs((wait * real) / 1000 - 1) < 0.08))) this.full.push(t); this.full = this.full.filter((x) => t - x < 400); if (this.full.length > 5 && this.ebb <= 0 && t - this.dry > 4000) { this.full = []; this.dry = t; this.drain(); } // refreshes come late again and again though the game itself is quick: the row is full, so let it empty
     this.next += P; this.ebb--; return yes();
   }
+  // The browser counts more refreshes than the limit asks for, and still not more than the limit come through when each of them gets its picture: the screen itself (the Deck's at 60) holds the game back, and nobody does that more evenly than the screen.
+  // Measured on Irfan's Deck with 0.16.1 (2026-12-28): a picture for every call gave 59.9 a second and not one gap over 25 ms, while leaving out calls by what the Deck tells (or tells late, or not at all) gave 39 with half of them late.
+  // The price is a row that is always full: the controls answer about one refresh later. It is watched all the time: if more pictures come than the limit allows, it was a quicker screen, and the search begins anew.
+  free(limit) { if (this.open && this.limit_ !== limit) this.ask(); if (!this.open && this.out && this.panel && this.panel <= limit * 1.06 && this.panel > limit * 0.6 && this.tick && limit * 1.06 < 1000 / this.tick && !this.hear && this.quickT < 2) { this.try = 0; this.start(limit); } return this.open; }
+  start(limit) { this.open = true; this.limit_ = this.openAt = limit; this.n = 1; this.seen = 0; this.gaps = []; this.full = []; this.next = 0; this.mean = 1 / this.real; }
+  every(t, limit, late) {
+    const now = t + late; if (!this.seen || now - this.last > 250) { this.since = now; this.seen = 0; } this.seen++; if (now - this.since > 2000) { this.rate = (this.seen - 1) * 1000 / (now - this.since); this.seen = 1; this.since = now; if (this.cap && this.rate > this.cap * 1.06) this.cap = 0; /* it was only a slow moment */ if (this.rate > limit * 1.12) { this.quickT = 2; this.last = t; this.cap = 0; this.ask(); return true; } }
+    this.last = this.at = now; this.kept = 1 / this.real; return true; }
   // The Steam Deck's screen at 60 (or another rate it tells), while the browser there goes on believing in 90. Told of every real refresh, it starts its beats anew at each: two of them for one refresh of the screen, 11 and 6 ms apart. Whoever takes now the first and now the
   // second gives gaps of 28 ms, one picture in six on Irfan's Deck (2026-12-28), and whoever listens again and again for the browser's beat never gets to rest. So: pictures at the screen's own rate and nothing else, and their moment is drawn towards the refresh that was taken.
   // The browser's date is no good for judging that: a call that comes a hair before a beat is dated back to the one before, so pictures that come every 16 or 17 ms are dated 28 and 6 ms apart (0.13.0 on Irfan's Deck: one in five). They were counted as late, and sharpness and detail went for nothing.
@@ -65,7 +73,7 @@ export class Pace {
     this.drift = Math.max(-D * 0.004, Math.min(D * 0.004, this.drift + off * 0.0015)); /* told in whole numbers: 60 can be 59.94 */ this.slower *= 0.9998; this.next += P * (this.ebb > 0 ? 1.2 : 1 + this.slower) + off * 0.15 + this.drift; this.ebb--; this.last = t; return true;
   }
   // How long a picture may take to be made, in seconds. Judged by the quickest beat this screen has shown, never by the one it has now: a device that is a little too slow makes refreshes late, and taken for a slower screen it would stay slow at full sharpness.
-  want(limit) { const r = Math.min(this.panel || 1e3, this.cap || 1e3, 1000 / this.best || 1e3); return this.best < 1e8 ? Math.max(1 / limit, evenly(r, limit) / r) : 1 / limit; }
+  want(limit) { if (this.open) return Math.max(1 / limit, 1 / this.real); const r = Math.min(this.panel || 1e3, this.cap || 1e3, 1000 / this.best || 1e3); return this.best < 1e8 ? Math.max(1 / limit, evenly(r, limit) / r) : 1 / limit; }
   // The clock reports 11, 22, 11, 22 ms while the pictures reach the eye evenly: whoever moves by those numbers jerks. This gives even steps that add up to the same time; a real hitch is passed on as it is.
   even(real) {
     if (this.kept) { // whole beats of the screen, and what the clock says beyond them comes in a hair at a time. Pictures that go on being slow are for the rest of this function
@@ -78,12 +86,14 @@ export class Pace {
     this.mean += (real - this.mean) * 0.04; this.owed += real - this.mean; const k = Math.max(-this.mean * 0.15, Math.min(this.mean * 0.15, this.owed * 0.06)); this.owed -= k; return this.mean + k;
   }
   // After a pause: nothing about the screen has changed, so the first picture already has the right beat.
-  go() { if (this.tick && !this.hear && !this.try) { this.gaps = []; this.full = []; this.prev = this.came = this.next = 0; } else this.ask(); }
+  go() { if (this.tick && !this.hear && !this.try) { this.gaps = []; this.full = []; this.prev = this.came = this.next = 0; this.seen = 0; } else this.ask(); }
+  // How it goes about it right now, for the speed test: O every call, K the Deck's number, N one of n.
+  get way() { return `${this.open ? 'O' : this.panel && this.panel < 75 && !this.cap ? 'K' : 'N' + this.n}.${this.panel || 0}.${this.lim || 0}.${Math.round(this.cap || 0)}.${Math.round(this.rate || 0)}`; }
   get looking() { return !this.tick || this.hear > 0 || this.try > 0; }
   // For Sharp: the browser's beat when it is not the screen's.
   get loose() { return this.tick && Math.abs((this.real * this.tick) / 1000 - 1) > 0.03 ? this.tick / 1000 : 0; }
   // How far apart the refreshes of the screen are, as far as anybody knows: a picture that came late is one that missed one of these, whatever beats the browser has in between.
-  get beat() { return this.panel && this.panel < 75 && !this.cap ? 1000 / this.panel : this.tick; }
+  get beat() { return this.open ? 1000 / this.real : this.panel && this.panel < 75 && !this.cap ? 1000 / this.panel : this.tick; }
   get hz() { return near(this.real) || (this.panel ? Math.round(this.real) : 0); } // 0: not a screen's rate, so nobody should call it one
   // What a limit really gives on this screen.
   gives(limit) { return this.hz ? Math.min(this.hz, Math.round(this.hz / evenly(this.hz, limit))) : limit; }
