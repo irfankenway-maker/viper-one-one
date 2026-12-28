@@ -7,7 +7,7 @@
 #define G 7
 #define PG (P*G)
 static unsigned char o[PG*5+PG/4][PG];
-static float cl(float a){return a<0?0:a>1?1:a;}static float win(int i){return 18+(62-18)*powf(i/48.f,.62f);}static float tm(int i){return 6*powf(i/48.f,1.55f);}
+static float cl(float a){return a<0?0:a>1?1:a;}static float win(int i){return 26+(66-26)*powf(i/48.f,.62f);}static float tm(int i){return 6*powf(i/48.f,1.55f);}
 static void fill(float*v,float*w,int n){ // push and pull: empty places take the colour of what lies around them
   if(n<=1)return;int m=(n+1)/2;float*a=calloc(m*m,4),*b=calloc(m*m,4);for(int y=0;y<n;y++)for(int x=0;x<n;x++){int i=x/2+y/2*m;a[i]+=v[y*n+x]*w[y*n+x];b[i]+=w[y*n+x];}for(int i=0;i<m*m;i++)if(b[i]>0){a[i]/=b[i];b[i]=b[i]>1?1:b[i];}fill(a,b,m);
   for(int y=0;y<n;y++)for(int x=0;x<n;x++){float X=(x-.5f)/2,Y=(y-.5f)/2;int i=floorf(X),j=floorf(Y);X-=i;Y-=j;float s=0,t=0;for(int k=0;k<4;k++){int e=i+(k&1),f=j+(k>>1);if(e<0||f<0||e>=m||f>=m)continue;float q=((k&1)?X:1-X)*((k>>1)?Y:1-Y);s+=q*a[f*m+e];t+=q;}int q=y*n+x;float g=w[q]>1?1:w[q];v[q]=v[q]*g+(t?s/t:0)*(1-g);}free(a);free(b);}
