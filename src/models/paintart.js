@@ -4,6 +4,7 @@ import * as THREE from 'three';
 const W = 2048, SH = 768, TH = 1536, SPAN = 15; let S = null, T = null, TS, TT;
 const canvas = (h) => { const c = document.createElement('canvas'); c.width = W; c.height = h; return c; }, tex = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t; };
 const poly = (g, c, ...p) => { g.fillStyle = c; g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
+export function free() { TS?.dispose(); TT?.dispose(); S = T = TS = TT = null; }   // the canvases are large, and only needed while something is painted
 export function draw(s, F) {
   if (!S) { S = canvas(SH * 2); T = canvas(TH); TS = tex(S); TT = tex(T); }
   const z0 = F.zn - .1, len = F.zt + .1 - z0, k = W / len, y0 = -1.7, g = S.getContext('2d'), t = T.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, SH * 2); t.setTransform(1, 0, 0, 1, 0, 0); t.clearRect(0, 0, W, TH);
