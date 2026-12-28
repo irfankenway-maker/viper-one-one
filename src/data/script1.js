@@ -226,6 +226,40 @@ W: Tell them. Tell them it took you a whole night. | V: I will tell them.
 # ace_out
 S: Sky is empty, Viper. Truly empty. | V: Then I am coming down off the ceiling.
 V: Skywatch, Viper. Wraith is finished. | S: I have been listening. We all have.
+# br_3
+S: Viper, a second column is coming up the south avenue, with fighters above it. They want that bridge back. | V: They had their turn.
+H: Viper, Hammer. Engines behind us, a lot of them! They came around the south side! | V: Copy, Hammer. Viper is turning south. | H: Cleared hot, cleared hot!
+# br_3c
+H: South side is quiet. The ambulances are rolling. | S: Good work, Viper. That road stays open.
+# po_4
+S: Viper, some of that fuel got out of the docks. South avenue, moving fast, with fighters on top of it. | V: Viper is turning. It will not get far.
+# po_4c
+S: Convoy destroyed. Nothing leaves the docks today. | V: Then let us finish the job.
+# pw_4
+S: Viper, armor is gathering by the stadium, with fighters overhead. The power station is next on their list. | V: Then they never leave the stadium.
+# pw_4c
+S: That column is broken. Northgate has a few quiet minutes. | V: Quiet is good.
+# st_4
+S: Viper, a launcher just went up on the avenue. The ambulances cannot move under that. | V: Magnum. Going in.
+# st_4c
+S: Launcher is down. The ambulances are moving again. | V: Tell them the sky is mine.
+# ra_4
+S: Viper, they are pulling armor off the south avenue to save the yard. Cut them off. | V: Copy. Viper is in hot.
+# ra_4c
+S: Nobody is coming to save that yard now. | V: Good. Where is the rest of it?
+# ai_4
+S: Viper, a column just left the stadium. It reaches the runway in minutes. Stop it on the road. | V: Copy. It stops there.
+# ai_4c
+S: Column is gone. Atlas Nine is closing the doors. | T: Atlas copies. Please keep that sky clear, Viper.
+# rd_out
+K: Viper, Dagger is outbound, and they are chasing us! Fighters and gunships! | V: Keep flying, Dagger. I have your back.
+S: Viper, everything they have left is going after Dagger. Cover the way out. | V: Nobody touches those helicopters.
+# rd_outc
+K: Dagger is clear! All five, and everybody on board. | S: Skywatch copies. Beautifully done, Viper.
+# both
+S: Fighters above and armor below, Viper. Both are yours. | V: I will take them together.
+S: Viper, they are coming at you from the air and from the road. | V: Good. Saves me the trip.
+S: Bandits high, vehicles low. Weapons free on everything. | V: Copy. Everything.
 # bandits
 S: Viper, bandits inbound, high and fast. Weapons free. | V: Copy. Turning into them.
 S: New contacts, Viper. Fighters, coming for you this time. | V: About time somebody noticed me.
