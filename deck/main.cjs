@@ -27,6 +27,10 @@ else app.whenReady().then(() => {
   ipcMain.on('get', () => look(true));
   // Start again as the new version: a small helper waits until this one has closed, so the two never share a save.
   ipcMain.on('restart', () => { const file = process.env.APPIMAGE; keep(); if (file) { const env = { ...process.env }; for (const k of ['APPIMAGE', 'APPDIR', 'ARGV0', 'OWD']) delete env[k]; spawn('/bin/sh', ['-c', 'n=0; while kill -0 "$1" 2>/dev/null && [ $n -lt 100 ]; do sleep .1; n=$((n+1)); done; f="$2"; shift 2; exec "$f" "$@"', 'viperoneone', String(process.pid), file, ...process.argv.slice(1)], { detached: true, stdio: 'ignore', env }).unref(); } setTimeout(() => app.quit(), 150); });
+  // For the speed test only: the moments at which pictures really were on the screen, as the browser hears them from the display. One tiny note for each picture. 'on' starts, 'off' gives the gaps in ms, 'end' lets go.
+  { const d = w.webContents.debugger; let ev = [], done = null, on = false; d.on('message', (_, m, p) => { if (m === 'Tracing.dataCollected') { for (const e of p.value) if (e.name === 'Display::FrameDisplayed') ev.push(e.ts); } else if (m === 'Tracing.tracingComplete') done?.(); });
+    const end = async () => { if (!on) return; on = false; const over = new Promise((ok) => { done = ok; setTimeout(ok, 2500); }); await d.sendCommand('Tracing.end'); await over; done = null; };
+    ipcMain.handle('shown', async (_, what) => { try { if (what === 'on') { if (!d.isAttached()) d.attach('1.3'); await end(); ev = []; await d.sendCommand('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['disabled-by-default-display.framedisplayed'], excludedCategories: ['*'] } }); on = true; return []; } await end(); if (what === 'end') { if (d.isAttached()) d.detach(); return []; } ev.sort((a, b) => a - b); return ev.slice(1).map((t, i) => (t - ev[i]) / 1000).slice(0, 4000); } catch { on = false; return []; } }); }
   ipcMain.on('quit', () => { keep(); app.quit(); });
   powerMonitor.on('resume', () => tell('deck-awake', 1));   // the Deck slept: the game opens its sound again
   app.on('second-instance', () => w.focus());

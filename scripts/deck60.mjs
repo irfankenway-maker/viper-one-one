@@ -15,7 +15,7 @@ export function anchored(Pace, { kind = 'swap', hz = 60, tick = 90, limit = 60, 
     let dt = date; if (now > date + G) { while (anch.length && anch[0].at <= now) { const a = anch.shift(); if (a.tb > tb) tb = a.tb; } dt = Math.max(date, tb + Math.floor((now - tb) / G + 1e-9) * G); lastTick = dt; }
     now += rnd() * jit; t = now; wokeN++;
     if (P.wants(dt, limit, { busy: Math.max(chip, cpu), sure: true, late: Math.max(0, now - dt), work: own })) {
-      let w = Math.max(1, cpu + nz() * wob), c = Math.max(1, chip + nz() * wob); if (hitch && now > nextHitch) { nextHitch += 4000; w += hitch; } own = w; const real = last ? (dt - last) / 1000 : 1 / 60; if (last) gaps.push([dt, real * 1000]); last = dt; steps.push([now, P.even(real), real]);
+      let w = Math.max(1, cpu + nz() * wob), c = Math.max(1, chip + nz() * wob); if (hitch && now > nextHitch) { nextHitch += 4000; w += hitch; } own = w; const at = P.at ?? dt, real = last ? (at - last) / 1000 : 1 / 60; if (last) gaps.push([at, real * 1000]); last = at; steps.push([now, P.even(real), real]);
       mainFree = now + w; const sw = mainFree + comp, st = Math.max(sw, gpuFree); gpuFree = st + c; const v = Math.max(last_v(gpuFree) + D, lastV + D); lastV = v; shown.push({ d: now, v });
       if (kind === 'swap') anch.push({ at: sw, tb: last_v(sw) }); if (kind === 'shown') anch.push({ at: v + hl, tb: v });
     }
