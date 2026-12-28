@@ -26,8 +26,13 @@ const TOUGH = { bomber: 2.1, ship: 1.8 }, SOFT = { far: .8, lng: .5, agm: .55, b
 export class Boss {
   constructor(c) { this.c = c; this.art = {}; this.on = false; this.done = false; this.kind = ''; this.p = new V(); this.q = new Q(); this.f = new V(0, 0, -1); this.vel = new V(); this.bits = []; this.loose = []; this.root = new THREE.Matrix4(); this.inv = new THREE.Matrix4(); this.bar = null; this.hive = new Hive(this); }
   brood(n) { brood.call(this, n); }
+  // the aim goes to what counts now, unless the pilot is busy with somebody else
+  look(t) { const { c } = this, o = c.cur; if (t && c.targets.includes(t) && o !== t && (!o || o.hp <= 0 || o.boss === this || c.lock < .5)) { c.cur = t; c.lock = 0; } }
+  // what to do next, in a few words under its bar
+  get want() { return this.core ? 'core' : this.K.want?.call(this) || ''; }
+  get goal() { if (!this.on || this.done) return ''; const g = this.K.goal?.call(this); if (g) return g; const H = this.K.core.name; if (this.core) return 'HIT THE ' + H; const n = this.parts.filter((t) => t.hp > 0).length - COREAT; return n > 0 ? `${H} OPENS AFTER ${n} MORE ${n > 1 ? 'PIECES' : 'PIECE'}` : ''; }
   // the heart has opened: whoever was after something small looks at it now
-  show_() { const { c } = this; if (this.core && c.targets.includes(this.core) && !(c.cur?.boss === this && c.cur !== this.core)) { c.cur = this.core; c.lock = 0; } }
+  show_() { const { c } = this; if (this.core && c.targets.includes(this.core) ) this.look(this.core); }
   // the shapes are made while the game loads: 0.2 s, nothing to prepare in the middle of a fight
   make(kind) { const A = this.art[kind] ||= buildBoss(kind); if (!A.scene) { A.scene = new THREE.Scene(); A.scene.matrixWorldAutoUpdate = false; A.proxy = new THREE.Mesh(A.mesh.geometry, A.depth); A.proxy.frustumCulled = false; A.proxy.matrixAutoUpdate = false; A.scene.add(A.proxy); A.mesh.matrixAutoUpdate = false; A.u.bossMap = A.u.bossMap; (KINDS[kind]?.ground ? this.c.scene : this.c.group).add(A.mesh); A.mesh.visible = false; } return A; }
   prime() { for (const k of [...Object.keys(KINDS), 'drone']) { const A = this.make(k); A.mesh.matrix.makeTranslation(0, -900, 0); A.mesh.matrixWorld.copy(A.mesh.matrix); A.mesh.visible = true; } this.wake(); this.foam.visible = true; this.c.scene.add(this.floor = sheet(460, 0)); this.floor.visible = true; this.floor.position.y = -900; for (const k in GIANTS) if (GIANTS[k].extra) { const E = (this.extra ||= {})[k] = GIANTS[k].extra(); for (const m of Object.values(E)) { m.position.y = -900; m.visible = true; this.c.scene.add(m); } } this.first = 2; }
@@ -61,7 +66,7 @@ export class Boss {
   // ---- one step
   step(dt) {
     if (!this.on || dt <= 0) return; const { c } = this, { fl, fx } = c; this.t += dt; this.turn ||= []; this.course(this.a, dt); if (this.done) this.dying(dt); this.guns(dt); this.pose(dt); for (const t of this.parts) if (t.hp > 0) this.track(t, dt); if (this.core?.hp > 0) this.track(this.core, dt);
-    if (!this.done) { this.shoot(dt); this.launch(dt); this.show(dt); } this.K.step?.call(this, dt); this.touch(dt); this.fall(dt); this.burn(dt); this.count(dt); this.A.u.dusk.value = c.dark ? 1 : .15; void fl; void fx; }
+    if (!this.done) { this.shoot(dt); this.launch(dt); this.show(dt); } this.K.step?.call(this, dt); this.K.stop?.call(this, dt); this.touch(dt); this.fall(dt); this.burn(dt); this.count(dt); this.A.u.dusk.value = c.dark ? 1 : .15; void fl; void fx; }
   // turrets follow whoever comes near, inside the arc they can see
   guns(dt) {
     if (this.K.guns) { this.K.guns.call(this, dt); return; }
@@ -103,8 +108,8 @@ export class Boss {
   // a piece that goes down with another one
   drop(t) { const { c } = this; t.hp = 0; t.over = true; const i = c.targets.indexOf(t); if (i >= 0) c.targets.splice(i, 1); if (c.cur === t) c.cur = null; }
   after(quiet) {
-    const { c } = this, L = this.parts.filter((t) => t.hp > 0), n = L.length, say = (...a) => { if (!quiet) c.emit(...a); }; say('bosspart', this, n); if (!this.half && n <= this.parts.length / 2) { this.half = true; if (n > COREAT) say('bosshalf', this); }
-    if ((this.K.ready ? this.K.ready.call(this) : n <= COREAT) && !this.core && !this.done) { this.core = this.part(this.K.core, TOUGH[this.kind] * c.lv.hp * (1 + .12 * (this.level - 1))); this.track(this.core, 0); c.targets.push(this.core); this.A.u.state.value[0].w = Math.max(.6, this.A.u.state.value[0].w); if (this.kind === 'ship') this.fire(21, [0, 31, 22], 2.6); this.K.opened?.call(this, quiet); say('bosscore', this); if (!c.cur) c.pickTarget(); } }
+    const { c } = this, L = this.parts.filter((t) => t.hp > 0), n = L.length, say = (...a) => { if (!quiet) c.emit(...a); }; say('bosspart', this, n); if (!this.half && n <= this.parts.length / 2 && !this.K.early?.call(this)) { this.half = true; if (n > COREAT) say('bosshalf', this); }
+    if ((this.K.ready ? this.K.ready.call(this) : n <= COREAT) && !this.core && !this.done) { this.core = this.part(this.K.core, TOUGH[this.kind] * c.lv.hp * (1 + .12 * (this.level - 1))); this.track(this.core, 0); c.targets.push(this.core); this.A.u.state.value[0].w = Math.max(.6, this.A.u.state.value[0].w); if (this.kind === 'ship') this.fire(21, [0, 31, 22], 2.6); this.K.opened?.call(this, quiet); say('bosscore', this); if (!quiet) this.look(this.core); if (!c.cur) c.pickTarget(); } }
   // ---- the end: beaten by the player, the rest is a show
   down(t) { const { c } = this; this.done = true; this.end = 0; this.core = t; for (const q of this.parts) if (q.hp > 0) this.drop(q); for (const s of c.shots) if (!s.mine) s.fooled = true; c.safe = Math.max(c.safe, 6); this.big_ = 1; this.v3 = this.vel.clone(); this.boomT = 0; this.cutN = 0; c.emit('bossdown', this); const P = t.p.clone(); if (this.kind === 'ship') P.y = Math.max(16, P.y); c.fx.boom(P, 2.4, { air: true, v: this.vel.clone(), kind: 'fuel' }); c.audio.boom(P.distanceTo(c.fl.p), 4, P); if (c.score !== undefined) c.score += 1500; }
   dying(dt) {
