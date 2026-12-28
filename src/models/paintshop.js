@@ -49,7 +49,7 @@ function shape(jet) {
   return jet.form = { /* where the front edge of the wing is, x metres out */ wing: (x) => E[0][1] + (E[1][1] - E[0][1]) * (x - E[0][0]) / (E[1][0] - E[0][0]), y0, y1: top, at, zn, zt, T, nose, body(z) { const i = Math.max(0, Math.min(nose.length - 2, (z - nose[0][0]) / .25)), k = Math.floor(i), f = i - k; return [1, 2].map((j) => nose[k][j] + (nose[k + 1][j] - nose[k][j]) * f); } }; }
 export function unbake(jet) { jets.delete(jet); jet.worn?.dispose(); jet.worn = null; }
 export function bake(jet, s) {
-  if (!R || !jet.src.c.image) return null; tools(); const t0 = jet.src.c, W = t0.image.width, u = mat.uniforms, F = shape(jet), T = jet.spec.paint;
+  if (!R || !jet.src.c.image) return null; tools(); const t0 = jet.src.g || jet.src.c /* the plain sheet, where the jet has one */, W = t0.image.width, u = mat.uniforms, F = shape(jet), T = jet.spec.paint;
   const keep = R.getRenderTarget(), col = R.getClearColor(new THREE.Color()), al = R.getClearAlpha(), auto = R.autoClear, sh = R.shadowMap.autoUpdate; R.autoClear = false; R.shadowMap.autoUpdate = false;
   if (!jet.wear_) { const w = jet.wear_ = new THREE.WebGLRenderTarget(W / 2, W / 2, { format: THREE.RedFormat, depthBuffer: false }); wearM.uniforms.map.value = t0; const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), wearM); m.frustumCulled = false; sc.add(m); R.setRenderTarget(w); R.render(sc, cam); sc.remove(m); m.geometry.dispose(); }
   if (!jet.worn) { jet.worn = new THREE.WebGLRenderTarget(W, W, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, colorSpace: THREE.SRGBColorSpace, anisotropy: t0.anisotropy }); jets.add(jet); }
@@ -60,4 +60,5 @@ export function bake(jet, s) {
   R.setRenderTarget(jet.worn); R.setClearColor(C(s.c[0]), 1); R.clear(true, true, false);
   // first the parts themselves, then the same again moved a few points to every side, behind them: so the paint runs on past every seam and no gap shows from far away
   const e = 2 / W, L = [[0, 0]]; for (const r of [2, 5]) for (let i = 0; i < 8; i++) L.push([Math.round(Math.cos(i * Math.PI / 4) * r), Math.round(Math.sin(i * Math.PI / 4) * r)]); const tx = jet.worn.texture; L.forEach(([x, y], i) => { u.off.value.set(x * e, y * e, i * .05); mat.uniformsNeedUpdate = true; tx.generateMipmaps = i === L.length - 1; R.render(sc, cam); });
+  if (jet.src.g && t0 !== jet.src.c) t0.dispose(); /* only read here: off the chip until the next paint */
   sc.remove(G); R.setRenderTarget(keep); R.setClearColor(col, al); R.autoClear = auto; R.shadowMap.autoUpdate = sh; return tx; }
