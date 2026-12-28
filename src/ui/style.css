@@ -60,3 +60,6 @@ h2::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; heigh
 .it.f { background: linear-gradient(90deg, #1f8fcf99, #1f8fcf40 55%, #1f8fcf00); box-shadow: inset 0 1px 0 #a9e6ff70, inset 0 -1px 0 #a9e6ff40; text-shadow: 0 0 12px #8fe3ff80; }
 .set .it:not(.f) { box-shadow: inset 0 -1px 0 #8fe3ff1c; }
 .stats div { border-left: 1px solid #8fe3ff66; padding-left: calc(12 * var(--u)); } .toast { background: #071825e6; }
+
+/* the weapons page of a raid has more to say and more rows: closer together, so that all of it stands on a Steam Deck without scrolling */
+@media (min-height: 700px) and (orientation: landscape) { .raidpg { gap: calc(9 * var(--u)); } .raidpg .menu { gap: calc(2 * var(--u)); max-height: 74vh; } .raidpg .set .it, .raidpg .menu.set .it { min-height: calc(37 * var(--u)); } .raidpg .brief { min-height: 2.9em; } }
