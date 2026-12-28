@@ -12,6 +12,9 @@ export const JETS = [
   { id: 'f35', n: 'F-35A Lightning II', short: 'F-35A', one: 'One engine, hard to see', say: 'The quiet one. Enemy missiles have trouble holding on to it, and it finds its own targets sooner and further out. It hides its weapons inside, so it carries fewer of them.', plus: ['Enemy missiles turn worse', 'Locks on faster and further'], minus: ['One less of each special', '5% slower', 'Weaker cannon'],
     mod(u) { u.cold *= .88; u.lock *= 1.15; u.reach *= 1.12; u.speed *= .95; u.turn *= .97; u.more -= 1; u.gun *= .88; u.fill *= 1.06; },
     perks: { 5: ['Data link', 'Locks on 6% faster', (u) => { u.lock *= 1.06; }], 10: ['Cool skin', 'Enemy missiles turn 3% worse', (u) => { u.cold *= .97; }], 20: ['Clean release', 'Special weapon damage +6%', (u) => { u.spc *= 1.06; }] }, paints: { 8: 'ghost', 25: 'volt' } },
+  { id: 'su37', n: 'Su-37 Terminator', short: 'Su-37', one: 'Two engines whose nozzles swing', say: 'The dancer. Small front wings and swinging nozzles throw it around at any speed, and it brings one more of every special weapon. It is a big target and easy to see.', plus: ['Tightest turns when slow', 'One more of each special'], minus: ['Enemy missiles turn better', 'Lighter skin', '4% slower'],
+    mod(u) { u.turn *= 1.03; u.slow = .26; u.more += 1; u.speed *= .96; u.cold *= 1.08; u.tough *= .94; },
+    perks: { 5: ['Heat seeker', 'Locks on 6% faster', (u) => { u.lock *= 1.06; }], 10: ['Loose nozzles', 'Turns 3% tighter', (u) => { u.turn *= 1.03; }], 20: ['Long reach', 'Locks on 8% further out', (u) => { u.reach *= 1.08; }] }, paints: { 8: 'dusk', 25: 'tiger' } }, /* its own two paints come with the paint work */
 ];
 export const JET = Object.fromEntries(JETS.map((j) => [j.id, j])), ready = () => JETS.filter((j) => !j.soon);
 // ---- proficiency. No last level; each one takes nine percent more than the one before
