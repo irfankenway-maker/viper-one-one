@@ -406,4 +406,17 @@ V: There are doors under it, and they are moving. | S: That is the launch hall. 
 # boss_down_carrier
 S: Broodwing is breaking up, and the drones are falling with it! Get clear, Viper! | V: Clear. It is raining airplanes.
 V: No more eggs from that one. | S: The whole sky just went quiet. Fine work, Viper.
+# boss_in_crawler
+S: Viper, the goods yard is shaking. That is no train. Codename Goliath, a battleship on tracks! | V: Somebody forgot the sea.
+S: Its big gun needs time to charge. When the barrel glows, turn away, and watch the shell come! | V: Glow means go. Understood.
+S: Goliath is rolling toward the station. Break its tracks and it stays where it is! | V: Then I start at its feet.
+# boss_half_crawler
+S: It is dragging one side, Viper. Half of its guns are quiet! | V: And the other half are cross with me.
+V: Armour plates all over the yard. | S: We can hear them land from here. Keep hitting it!
+# boss_core_crawler
+S: The lids on its back are open. That is the reactor, Viper, straight down! | V: Lining up from above.
+V: Something is glowing behind the tower. | S: That is its heart. Put everything you have in there!
+# boss_down_crawler
+S: The reactor is running away! Climb, Viper, climb! | V: Climbing! Do not wait for me!
+V: Goliath has stopped. For good, I think. | S: The yard will need a very big tow truck. Well done, Viper.
 `;
