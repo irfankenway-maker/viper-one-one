@@ -265,27 +265,16 @@ V: Nice and low. Guns.
 V: Rifle.
 V: Missile away, going for the armor.
 V: Rifle! Over the roofs it goes.
-V: Tank killer is off the rail.
 # shot_bomb
 V: Bombs away.
 V: Three away.
 V: Pickle, pickle, pickle.
 V: Heavy ones on the way.
-# shot_gbu
-V: Guided bomb away. Watch this.
-V: Big one released.
-V: One away. It knows where to go.
-V: Guided one is off. Cover your ears.
 # shot_cbu
 V: Cluster away.
 V: Canister is off. Opening.
 V: Cover the street.
 V: Cluster released. Get inside, everybody.
-# shot_arm
-V: Magnum!
-V: Magnum, magnum. Follow the signal.
-V: Anti-radar missile away.
-V: Keep talking, radar. It is listening.
 # shot_rkt
 V: Rockets, rockets!
 V: Rippling rockets.
@@ -293,34 +282,17 @@ V: Eight in the air.
 V: Rockets away.
 # shot_far
 V: Fox three.
-V: Fox three! Long shot.
-V: Long-range missile away.
 V: Fox three, multiple.
-# shot_swm
-V: Swarm is out.
-V: Eight away. Pick one each.
-V: Swarm! Everyone gets one.
-V: Letting the hornets out.
 # shot_hnt
-V: Hunter away. Run if you like.
 V: Fox two! Turn all you want.
 V: Off the rail. It does not let go.
-V: Hunter is out.
-# shot_pod
-V: Pod is hot!
-V: Heavy gun, heavy gun!
-V: Thirty mike-mike, going in.
-V: Hold still, tank.
+# shot_lng
+V: Fox three! Long shot.
+V: Long-range missile away.
 # shot_crz
-V: Cruise missile away. Long trip.
 V: Bruiser! It knows the way.
 V: Big bird released. Clear the block.
 V: One away, and it brings the whole street down.
-# shot_fae
-V: Fuel-air away. Everybody down!
-V: Heavy one falling. Look away!
-V: This one is loud. Take cover!
-V: Released. Close your eyes.
 # strike
 K: Viper, Dagger. We have two of them from up here. Bombs away.
 K: Save some for us, One-One. Dagger is in hot.

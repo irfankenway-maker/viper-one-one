@@ -1,6 +1,6 @@
 // The long game: the war (missions in a row until you are shot down), the cards won on the way, and the hangar, where the jet itself keeps getting better.
 // Everything a card or a hangar level does ends up in one plain list of numbers, `power`, which combat.js and flight.js read as c.up and fl.up.
-import { ARMS, LOADOUT, LEVELS } from './arms.js'; import { SORTIES } from './sorties.js';
+import { ARMS, LOADOUT, LEVELS, today } from './arms.js'; import { SORTIES } from './sorties.js';
 const int = (v, d = 0, a = 0, b = 1e9) => Number.isFinite(v) ? Math.max(a, Math.min(b, Math.floor(v))) : d, pct = (k) => '+' + Math.round((k - 1) * 100) + '%', pct1 = (k) => '+' + ((k - 1) * 100).toFixed(1) + '%';
 
 // ---- the hangar: six parts, each without a last level. `now` says what a level gives, in words the pilot can feel
@@ -53,8 +53,10 @@ export function foe(diff, n) { const L = LEVELS[diff] || LEVELS.normal, m = Math
 export const PERKS = { funds: { t: '+60% funds', funds: 1.6 }, rare: { t: 'Better upgrades to choose from', rare: true }, two: { t: 'Two upgrades instead of one', two: true }, plain: { t: '' } };
 const CITY = SORTIES.filter((s) => !s.roll && !s.boss).map((s) => s.id), RAID = SORTIES.filter((s) => s.roll).map((s) => s.id), pick = (L) => L[Math.floor(Math.random() * L.length)];
 export const BOSSES = SORTIES.filter((s) => s.boss).map((s) => s.id);
+// a giant waits after every three to five missions. next: the mission it comes in
+export function untilBoss(w) { const gap = () => 3 + Math.floor(Math.random() * 3); if (!(w.next > 0)) w.next = w.n < 3 ? gap() : w.n + 1 + Math.floor(Math.random() * 3); while (w.next < w.n) w.next = w.next + gap(); return w.next - w.n; }
 export function roads(w) {
-  const n = w.n, seen = w.seen || [], fresh = CITY.filter((id) => !seen.slice(-3).includes(id)), out = []; if (BOSSES.length && n % 5 === 0) { const L = BOSSES.filter((b) => b !== w.boss); w.boss = pick(L.length ? L : BOSSES); return [{ id: w.boss, perk: 'two' }]; }
+  const n = w.n, seen = w.seen || [], fresh = CITY.filter((id) => !seen.slice(-3).includes(id)), out = []; if (BOSSES.length && untilBoss(w) === 0) { let L = BOSSES.filter((b) => !(w.met || []).includes(b)); /* everyone once before anyone twice */ if (!L.length) { w.met = [w.boss].filter(Boolean); L = BOSSES.filter((b) => b !== w.boss); } w.boss = pick(L.length ? L : BOSSES); w.met = [...(w.met || []), w.boss]; return [{ id: w.boss, perk: 'two' }]; }
   out.push({ id: pick(fresh), perk: 'plain' }); if (n === 1) return out; const raid = n % 2 === 0 && RAID.length; out.push(raid ? { id: pick(RAID), perk: n % 4 ? 'rare' : 'two' } : { id: pick(fresh.filter((id) => id !== out[0].id)), perk: pick(['funds', 'rare']), hard: 2 }); return out; }
 
 // three cards, all different. Better ones come more often the longer the war lasts
@@ -65,7 +67,7 @@ export function deal(w, rare) {
 // head: a pilot who has mastered this jet starts with a card
 export const newWar = (lo, head) => { const w = { v: 1, n: 1, cards: {}, seen: [], lo: [...(lo || LOADOUT)], score: 0, funds: 0, air: 0, ground: 0, time: 0, stage: 'road', picks: 0, offer: null, go: null }; w.roads = roads(w); if (head) { w.head = true; w.stage = 'card'; w.picks = 1; w.offer = deal(w); } return w; };
 export function readWar(o) {
-  if (!o || typeof o !== 'object' || Array.isArray(o)) return null; const w = newWar(); w.n = int(o.n, 1, 1, 9999); for (const k in o.cards || {}) if (CARD[k]) w.cards[k] = int(o.cards[k], 1, 1, CARD[k].max || 999); if (Array.isArray(o.lo) && o.lo.length === 3 && o.lo.every((id) => ARMS.some((a) => a.id === id))) w.lo = [...o.lo]; for (const k of ['score', 'funds', 'air', 'ground', 'time', 'picks']) w[k] = int(o[k]); if (Array.isArray(o.seen)) w.seen = o.seen.filter((x) => typeof x === 'string').slice(-6); if (typeof o.boss === 'string') w.boss = o.boss;
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null; const w = newWar(); w.n = int(o.n, 1, 1, 9999); for (const k in o.cards || {}) if (CARD[k]) w.cards[k] = int(o.cards[k], 1, 1, CARD[k].max || 999); if (Array.isArray(o.lo) && o.lo.length === 3) w.lo = today(o.lo); w.next = int(o.next, 0, 0, 99999) || undefined; if (w.next > w.n + 5) w.next = undefined; w.met = Array.isArray(o.met) ? o.met.filter((b) => BOSSES.includes(b)) : []; for (const k of ['score', 'funds', 'air', 'ground', 'time', 'picks']) w[k] = int(o[k]); if (Array.isArray(o.seen)) w.seen = o.seen.filter((x) => typeof x === 'string').slice(-6); if (typeof o.boss === 'string') w.boss = o.boss;
   const road = (r) => r && SORTIES.some((s) => s.id === r.id) && PERKS[r.perk] ? { id: r.id, perk: r.perk, hard: int(r.hard, 0, 0, 5), ...(Number.isFinite(r.seed) ? { seed: r.seed } : {}) } : null; w.roads = (Array.isArray(o.roads) ? o.roads.map(road).filter(Boolean) : []); w.go = road(o.go); w.offer = Array.isArray(o.offer) && o.offer.length && o.offer.every((id) => CARD[id]) ? o.offer.slice(0, 3) : null; if (o.head) w.head = true; w.stage = ['road', 'fly', 'card'].includes(o.stage) ? o.stage : 'road'; if (w.stage === 'card' && !w.offer) w.offer = deal(w); if (w.stage === 'fly' && !w.go) w.stage = 'road'; if (!w.roads.length) w.roads = roads(w); return w; }
 // a mission of the war is won: count it, and lay out the cards
 export function won(w, r) { const p = PERKS[w.go?.perk] || PERKS.plain; w.score += r.score; w.air += r.air; w.ground += r.ground; w.time += r.time; w.seen = [...(w.seen || []), w.go?.id].filter(Boolean).slice(-6); w.picks = p.two ? 2 : 1; w.offer = deal(w, p.rare || p.two); w.rare = false; w.stage = 'card'; w.go = null; }
@@ -75,5 +77,5 @@ export const fundsFor = (w) => (PERKS[w.go?.perk]?.funds || 1) * (1 + .10 * (w.n
 // ---- the hangar on disk
 export function readHangar(o, total = 0, weapons = [], paints = []) {
   const h = { v: 1, funds: 0, lv: {}, own: [], paint: 'std' }; for (const p of PARTS) h.lv[p.id] = 0; if (!o || typeof o !== 'object') { h.funds = Math.min(20000, Math.round(total / 10)); return h; }   // the points flown before there was a hangar are worth something too
-  h.funds = int(o.funds); for (const p of PARTS) h.lv[p.id] = int(o.lv?.[p.id], 0, 0, 9999); if (Array.isArray(o.own)) h.own = weapons.filter((id) => o.own.includes(id)); if (paints.includes(o.paint)) h.paint = o.paint; return h; }
+  h.funds = int(o.funds); for (const p of PARTS) h.lv[p.id] = int(o.lv?.[p.id], 0, 0, 9999); if (Array.isArray(o.own)) { const own = o.own.map((id) => id === 'pod' ? 'lng' : id); if (own.includes('fae')) h.funds += 25000; /* a weapon that is gone is paid back */ h.own = weapons.filter((id) => own.includes(id)); } if (paints.includes(o.paint)) h.paint = o.paint; return h; }
 export const locked = (h) => ARMS.filter((a) => a.cost && !h.own.includes(a.id));
