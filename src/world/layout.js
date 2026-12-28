@@ -9,29 +9,31 @@ export const BR = { half: 172, deck: 21, ramp: 215, wide: 13 };                 
 // the airport stands on an island of its own in the bay, joined to the city by a causeway
 export const AIR = { x0: -3790, x1: -2950, z0: 400, z1: 2480, run: -3650, half: 23, taxi: -3490, road: -2990, way: 2185, wide: 24 };
 const slab = (x, z, x0, x1, z0, z1, r) => { const a = Math.min(x - x0, x1 - x), b = Math.min(z - z0, z1 - z); return a < r && b < r ? r - Math.hypot(r - a, r - b) : Math.min(a, b); };
+// ---------- a second map stands beside this one. Whoever asks about the land gets the answer of the map that is in use; null is the city (desert_layout.js, world.js)
+export let LAND = null;
 // ---------- the ground of an enemy base: a levelled field with sloping sides that a raid lays over hill or sea (raid.js). Without a raid there is none
 export let PAD = null; export const setPad = (p) => { PAD = p; };
 export const bare = (fn) => { const p = PAD; PAD = null; try { return fn(); } finally { PAD = p; } };                 // asks about the land as it is without any base
 const off = (x, z) => Math.hypot(Math.max(PAD.x0 - x, 0, x - PAD.x1), Math.max(PAD.z0 - z, 0, z - PAD.z1));
 // metres to the water, positive on land
-export function coast(x, z) { const c = coast0(x, z); if (!PAD?.sea || c > 0) return c; const d = off(x, z) - (PAD.h - QUAY) / PAD.k; return Math.max(c, d > 0 ? -d : 4 + Math.min(60, -d)); }
+export function coast(x, z) { if (LAND) return 900; const c = coast0(x, z); if (!PAD?.sea || c > 0) return c; const d = off(x, z) - (PAD.h - QUAY) / PAD.k; return Math.max(c, d > 0 ? -d : 4 + Math.min(60, -d)); }
 function coast0(x, z) { const c = shore(x, z); return x > -2150 || z < -200 || z > 3000 ? c : Math.max(c, slab(x, z, AIR.x0, AIR.x1, AIR.z0, AIR.z1, 90), slab(x, z, AIR.x1 - 40, -2380, AIR.way - AIR.wide, AIR.way + AIR.wide, 1)); }
 function shore(x, z) {
   const w = BR.half + ss(-800, -2700, x) * 1500 + 250 * ss(1350, 1750, x) * (1 - ss(2650, 3050, x)) - 70 * ss(3000, 4300, x);
   const a = Math.abs(z - mid(x) - 120 * ss(1350, 1750, x) * (1 - ss(2650, 3050, x))) - w, b = x + 2560 + 210 * Math.sin(z / 830 + 1) + 90 * Math.sin(z / 310) + ss(1800, 5000, Math.abs(z)) * 500; const k = 60, h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25;
 }
 // how much of a beach the shore is: 0 a quay wall, 1 a full strip of sand. The same sum stands in the ground shader
-export const beach = (x, z) => x > -1700 || x < -2940 ? 0 : Math.max(ss(1500, 1660, z) * ss(60, 150, Math.abs(z - AIR.way)), ss(1330, 1500, -z));
+export const beach = (x, z) => LAND || x > -1700 || x < -2940 ? 0 : Math.max(ss(1500, 1660, z) * ss(60, 150, Math.abs(z - AIR.way)), ss(1330, 1500, -z));
 export const SAND = 26;
 export function ground(x, z) { if (!PAD) return ground0(x, z); const d = off(x, z), h = PAD.h - d * PAD.k; return d > 260 ? ground0(x, z) : PAD.sea ? Math.max(coast0(x, z) > 0 ? ground0(x, z) : -14, h) : Math.max(ground0(x, z), h); }
-function ground0(x, z) {                                                                                         // height of the bare land
+function ground0(x, z) { if (LAND) return LAND.ground(x, z);                                                                                         // height of the bare land
   const c = coast(x, z), far = Math.max(Math.abs(x), Math.abs(z)); if (c < 0 && far > HALF - 200) return -14; const d = Math.max(ss(2500, 5200, Math.abs(z)), ss(3000, 5600, x)); if (d <= 0) return QUAY;
   const r = 1 - Math.abs(fbm(x / 2900 + 3, z / 2900, 5) * 2 - 1), m = fbm(x / 6100, z / 6100 + 7, 3); const near = ss(30, 1500, c); const h = d * near * (r * r * 640 * (.35 + m) + 60 * fbm(x / 700, z / 700, 3)) * (1 + .9 * ss(5000, 14000, Math.hypot(x, z)));
   const k = ss(45, 260, h); if (k <= 0) return QUAY + h; const a = x + 130 * vnoise(x / 310 + 9, z / 310), b = z + 130 * vnoise(x / 290, z / 290 + 5), rg = (s) => 1 - Math.abs(2 * vnoise((a * .8 + b * .6) / s, (b * .8 - a * .6) / s) - 1);   // ribs and gullies on the slopes
   return QUAY + h + k * ((rg(470) - .55) * 120 + (rg(205) - .55) * 46);
 }
-// height of the land as it is drawn: straight between the points of a 64 m grid
-export function land(x, z) { const u = (x + HALF) / 64, v = (z + HALF) / 64, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, at = (a, b) => Math.max(QUAY, ground(a * 64 - HALF, b * 64 - HALF)); return f + g < 1 ? at(i, j) * (1 - f - g) + at(i + 1, j) * f + at(i, j + 1) * g : at(i + 1, j + 1) * (f + g - 1) + at(i + 1, j) * (1 - g) + at(i, j + 1) * (1 - f); }
+// height of the land as it is drawn: straight between the points of a 64 m grid (32 m in the desert)
+export function land(x, z) { const C = LAND ? LAND.cell : 64, u = (x + HALF) / C, v = (z + HALF) / C, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, at = (a, b) => Math.max(QUAY, ground(a * C - HALF, b * C - HALF)); return f + g < 1 ? at(i, j) * (1 - f - g) + at(i + 1, j) * f + at(i, j + 1) * g : at(i + 1, j + 1) * (f + g - 1) + at(i + 1, j) * (1 - g) + at(i, j + 1) * (1 - f); }
 // ---------- streets: straight lines, unevenly spaced. {c: middle, h: half width of the road, k: 0 street, 1 avenue, 2 main avenue}
 function lines(seed, from, to, lo, hi, main) { const r = rand(seed), L = [{ c: 0, h: main, k: 2 }]; for (const s of [1, -1]) { let p = 0, n = 0; while (p < (s > 0 ? to : -from)) { p += lo + r() * (hi - lo); n++; L.push({ c: s * p, h: n % 4 === 0 ? 11 : 6.6 + (r() < .3 ? 1.6 : 0), k: n % 4 === 0 ? 1 : 0 }); } } return L.sort((a, b) => a.c - b.c); }
 const A2 = 1001;                                                                                                      // the street that crosses the second bridge
@@ -40,8 +42,8 @@ export const NS = lines(11, -2700, 3300, 128, 205, 13).map((l) => Math.abs(l.c -
 export const EW = [...EW0.filter((l) => Math.abs(l.c) > 470), { c: -400, h: 11, k: 1 }, { c: 400, h: 11, k: 1 }, { c: -228, h: 7, k: 0 }, { c: 228, h: 7, k: 0 }].sort((a, b) => a.c - b.c);
 export const near = (L, v) => { let lo = 0, hi = L.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (L[m].c < v) lo = m; else hi = m; } return Math.abs(L[lo].c - v) < Math.abs(L[hi].c - v) ? L[lo] : L[hi]; };
 const g2 = (x, z, a, b, r) => Math.exp(-((x - a) ** 2 + (z - b) ** 2) / (r * r)), in_ = (R, x, z, p = 0) => x > R.x0 - p && x < R.x1 + p && z > R.z0 - p && z < R.z1 + p;
-export const tallness = (x, z) => 26 + 250 * g2(x, z, 820, -1330, 560) + 120 * g2(x, z, 1250, -900, 430) + 190 * g2(x, z, -760, 1330, 520) + 90 * g2(x, z, 640, 1050, 600) + 60 * g2(x, z, -1300, -1200, 700);
-export const inCity = (x, z) => coast(x, z) > 24 && x > -2850 && x < 3150 && Math.abs(z) < 2900 && ground(x, z) < QUAY + 9;
+export const tallness = (x, z) => LAND ? 0 : 26 + 250 * g2(x, z, 820, -1330, 560) + 120 * g2(x, z, 1250, -900, 430) + 190 * g2(x, z, -760, 1330, 520) + 90 * g2(x, z, 640, 1050, 600) + 60 * g2(x, z, -1300, -1200, 700);
+export const inCity = (x, z) => LAND ? LAND.inCity(x, z) : coast(x, z) > 24 && x > -2850 && x < 3150 && Math.abs(z) < 2900 && ground(x, z) < QUAY + 9;
 export const PORT = { x0: 1480, x1: 2900, z0: 560, z1: 1000 };
 // the second bridge: a steel arch at x = 1001. n and s are where its ramps touch the ground
 export const BR2 = { x: near(NS, A2).c, wide: 11, deck: 21, a: -134, b: 223, n: -350, s: 386, top: 98 };
@@ -50,7 +52,9 @@ export const deck2At = (z) => z > BR2.a && z < BR2.b ? BR2.deck : BR2.deck + (QU
 // ---------- big places that swallow whole blocks: no streets run through them. Edges are the kerbs around them
 const zone = (id, x0, x1, z0, z1) => { const a = near(NS, x0), b = near(NS, x1), c = near(EW, z0), d = near(EW, z1); return { id, x0: a.c + a.h, x1: b.c - b.h, z0: c.c + c.h, z1: d.c - d.h }; };
 export const ZONES = [zone('stadium', -1257, -799, -931, -589), zone('power', 2028, 2531, -752, -400), zone('rail', 167, 1374, 1797, 2185), zone('square', -957, -799, 677, 889), zone('hotel', 1001, 1374, -400, -228)];
-export const zoneAt = (x, z, p = 0) => ZONES.find((q) => in_(q, x, z, p)) || (x < AIR.x1 + 60 && coast(x, z) > 0 ? AIR : null);
+// where a side fight can stand, and the two streets that cross there
+export const crossAt = (x, z) => { if (LAND) return LAND.openAt(x, z) ? [{ c: x, h: 9 }, { c: z, h: 9 }] : null; const l = near(NS, x), e = near(EW, z); return !inCity(l.c, e.c) || coast(l.c, e.c) < 45 || tallness(l.c, e.c) > 110 || zoneAt(l.c, e.c, 40) ? null : [l, e]; };
+export const zoneAt = (x, z, p = 0) => LAND ? LAND.zoneAt(x, z, p) : ZONES.find((q) => in_(q, x, z, p)) || (x < AIR.x1 + 60 && coast(x, z) > 0 ? AIR : null);
 // where the pieces of the landmarks stand; the drawing and the collision both read this
 export const LM = {
   bowl: { x: -1106, z: -760, rx: 124, rz: 102, h: 40 }, cool: [[2106, -668], [2212, -668]], hall: { x0: 2278, x1: 2430, z0: -724, z1: -660, h: 30 }, boiler: { x0: 2300, x1: 2400, z0: -660, z1: -634, h: 52 }, stacks: [[2458, -700], [2490, -700]],
@@ -144,3 +148,8 @@ export const LANDMARKS = [
   { id: 'hotel', name: 'Twin Sails Hotel', x: 1190, z: -318, r: 110, h: 160 }, { id: 'arch', name: 'Arch Bridge', x: BR2.x, z: 44, r: 190, h: 102 }, { id: 'bridge', name: 'Strait Bridge', x: 0, z: 0, r: 190, h: 118 },
   { id: 'port', name: 'the docks', x: 2190, z: 780, r: 600, h: 70 }, { id: 'marina', name: 'the marina', x: 1190, z: -96, r: 140, h: 12 }, { id: 'park', name: 'Grand Park', x: -560, z: -900, r: 200, h: 12 },
 ];
+// ---------- changing maps. Only what is known about the land changes here; world.js builds what one sees. The arrays and the grid keep their identity, so everybody who holds them sees the new map
+const CITY = { g: solids.g, VILLAGES: [...VILLAGES], LANDMARKS: [...LANDMARKS], BR: { ...BR } }, fill = (a, b) => a.splice(0, a.length, ...b);
+export function useLand(m) { if (m === LAND) return; LAND = m; solids.g = m ? m.solids.g : CITY.g; fill(VILLAGES, m ? m.VILLAGES : CITY.VILLAGES); fill(LANDMARKS, m ? m.LANDMARKS : CITY.LANDMARKS); Object.assign(BR, m ? { half: -60, wide: -1e5 } : CITY.BR); /* no bridge there */ }
+// asks a question about one map while another is in use
+export const onLand = (m, fn) => { const was = LAND, p = PAD; PAD = null; useLand(m); try { return fn(); } finally { useLand(was); PAD = p; } };

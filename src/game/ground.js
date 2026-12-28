@@ -1,6 +1,6 @@
 // The battle on the ground: two lines of soldiers and vehicles that advance, take cover and fire, and one thing that must not be lost.
 // What the two sides fire at each other is for the eye only: it lands beside its target and costs nobody anything. Only the player decides.
-import * as THREE from 'three'; import { Fleet } from '../models/fleet.js'; import { soldiers } from '../models/men.js'; import { FIELDS, land, spot, free, lane, standAt, clearSpots } from './places.js'; import { floorAt } from './flight.js'; import { Show } from './show.js'; import { nearest, inside } from './plan.js'; import { Raiders } from './raiders.js'; import { BR, deckAt, NS, EW, near, coast, inCity, tallness, zoneAt } from '../world/layout.js';
+import * as THREE from 'three'; import { Fleet } from '../models/fleet.js'; import { soldiers } from '../models/men.js'; import { FIELDS, land, spot, free, lane, standAt, clearSpots } from './places.js'; import { floorAt } from './flight.js'; import { Show } from './show.js'; import { nearest, inside } from './plan.js'; import { Raiders } from './raiders.js'; import { BR, deckAt, NS, EW, near, coast, inCity, tallness, zoneAt, crossAt } from '../world/layout.js';
 const V = THREE.Vector3, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), rnd = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.floor(Math.random() * a.length)], wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), T1 = new V(), T2 = new V(), T3 = new V();
 // hp, hit radius, points, speed, half width, half length, height of the middle, where the muzzle sits
 export const KIND = {
@@ -72,7 +72,7 @@ export class Ground {
   // finds an open crossing 700 to 1900 m from the main fight, away from the other areas and from tall houses. near_: where it should rather be
   area() {
     const f = this.f, [mx, mz] = land(f, 0, f.front * .6), had = [[mx, mz], ...this.areas.map((F) => F.o)]; let best = null, top = -1e9;
-    for (let i = 0; i < 70; i++) { const w = rnd(0, 6.283), d = rnd(700, 1900), l = near(NS, mx + Math.cos(w) * d), e = near(EW, mz + Math.sin(w) * d), x = l.c, z = e.c; if (!inCity(x, z) || coast(x, z) < 45 || tallness(x, z) > 110 || zoneAt(x, z, 40)) continue; const far = Math.min(...had.map((q) => Math.hypot(q[0] - x, q[1] - z))), m = Math.hypot(x - mx, z - mz); if (far < 620 || m > 2100) continue;
+    for (let i = 0; i < 70; i++) { const w = rnd(0, 6.283), d = rnd(700, 1900), X = crossAt(mx + Math.cos(w) * d, mz + Math.sin(w) * d); if (!X) continue; const [l, e] = X, x = l.c, z = e.c; const far = Math.min(...had.map((q) => Math.hypot(q[0] - x, q[1] - z))), m = Math.hypot(x - mx, z - mz); if (far < 620 || m > 2100) continue;
       const v = far - m * .35 - tallness(x, z) * 5 + Math.max(l.h, e.h) * 24 + rnd(0, 260); if (v <= top) continue; for (const dir of (l.h >= e.h ? [[0, 1], [0, -1], [1, 0], [-1, 0]] : [[1, 0], [-1, 0], [0, 1], [0, -1]])) { const L = dir[0] ? e : l; if (L.h > 5 && lane(x - dir[0] * 40, z - dir[1] * 40, x + dir[0] * 175, z + dir[1] * 175, 3.4)) { top = v; best = this.street([x, z], dir, L.h); break; } } }
     if (best) this.areas.push(best); return best; }
   // one such street: what they are shelling at its end, and smoke that shows from far away where it is

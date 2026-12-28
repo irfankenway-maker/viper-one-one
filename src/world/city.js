@@ -106,8 +106,9 @@ ${WAR.surf}
   if (kind < .5) occ *= .72 + .28 * smoothstep(0., 9., up);`,
   end: 'outgoingLight += sunCol * glassy * sunVis;',
 };
-export function buildCity(scene, uniforms) {
-  const S = 512, tiles = new Map(), clut = new Map(), get = (m, x, z) => { const k = Math.floor(x / S) * 1000 + Math.floor(z / S); let b = m.get(k); if (!b) m.set(k, b = new Kit(new Bag())); return b; }, beacons = [], mat = lit(new THREE.MeshStandardMaterial({ roughness: .8 }), { ...FACADE, uniforms: { ...uniforms, ...WAR.uniforms } }), H = makeHouses(rand(4242), STYLES, beacons);
+export const facade = (uniforms) => lit(new THREE.MeshStandardMaterial({ roughness: .8 }), { ...FACADE, uniforms: { ...uniforms, ...WAR.uniforms } });
+export function buildCity(scene, mat) {
+  const S = 512, tiles = new Map(), clut = new Map(), get = (m, x, z) => { const k = Math.floor(x / S) * 1000 + Math.floor(z / S); let b = m.get(k); if (!b) m.set(k, b = new Kit(new Bag())); return b; }, beacons = [], H = makeHouses(rand(4242), STYLES, beacons);
   for (const b of BUILD) { const x = (b.x0 + b.x1) / 2, z = (b.z0 + b.z1) / 2; (H[b.kind] || H.lot)(b, get(tiles, x, z), get(clut, x, z)); }
   const G = new THREE.Group(), near = new THREE.Group(), all = (m, to) => { for (const k of m.values()) { const o = k.g.mesh(mat, true); if (o) to.add(o); } }; all(tiles, G); all(clut, near); G.name = 'city'; near.name = 'clutter'; scene.add(G, near);
   return { walls: G, clutter: near, mat, beacons };

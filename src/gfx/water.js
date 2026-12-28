@@ -38,10 +38,13 @@ export class Water {
         gl_FragColor = vec4(applyHaze(col, cameraPosition, wp), 1.); }` });
     this.mesh = new THREE.Mesh(geo, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 10; scene.add(this.mesh); this.rt = null; this.mc = new THREE.PerspectiveCamera(); this.on = true; this.tick = 0;
   }
+  // another map: its picture of the coast, or none where there is no sea
+  over(coast) { this.off = !coast; this.mesh.visible = !!coast; if (coast) this.mat.uniforms.coast.value = coast; this.fresh = true; this.half = false; this.beat = 99; }
   // The city mirrored: drawn small, from under the water, with only the far-off shapes. `prep` hides what is not wanted.
   // It takes two pictures to draw, half of the things in each, so no single one has to carry it all; the old one stays up until the new one is whole. `every`: pictures from one start to the next.
   // `sea`: how much sea the eye sees, 0 to 1. None: nothing is drawn.
   reflect(r, scene, cam, size, prep, every = 2, sea = 1) {
+    if (this.off) { this.mirOn.value = 0; return; }
     // a cut to another place: the old reflection does not belong there, so this one is drawn whole at once
     const e = cam.matrixWorld.elements, L = this.last; if (L && ((e[12] - L[0]) ** 2 + (e[13] - L[1]) ** 2 + (e[14] - L[2]) ** 2 > 3600 || e[8] * L[3] + e[9] * L[4] + e[10] * L[5] < .82)) { this.fresh = true; this.half = false; this.beat = 99; } this.last = [e[12], e[13], e[14], e[8], e[9], e[10]];
     this.beat = (this.beat ?? 99) + 1; if (this.half) { this.second(r, scene); return; } if (this.rt && this.mirOn.value > 0 && cam.position.y <= 900 && this.beat < every) return; this.beat = 0;
