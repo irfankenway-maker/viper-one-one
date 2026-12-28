@@ -419,4 +419,17 @@ V: Something is glowing behind the tower. | S: That is its heart. Put everything
 # boss_down_crawler
 S: The reactor is running away! Climb, Viper, climb! | V: Climbing! Do not wait for me!
 V: Goliath has stopped. For good, I think. | S: The yard will need a very big tow truck. Well done, Viper.
+# boss_in_cannon
+S: Viper, there is a fort in the bay, and it is pointing at you. Codename Skybreaker! | V: That is not a lighthouse, then.
+S: The dome stops everything we have. Three generators feed it. Take them out first! | V: Generators first. Then we talk to the gun.
+S: See the red line? That is where Skybreaker aims. When it stops moving, be somewhere else! | V: I like being somewhere else.
+# boss_half_cannon
+S: Half the fort is burning. Watch the vents, they open after every shot! | V: So I let it shoot at me. Great plan.
+V: It fires, it opens up, I go in. | S: That is the rhythm, Viper. Keep to it!
+# boss_core_cannon
+S: It cannot cool down any more. The breech is open, right behind the barrel! | V: Coming in from the back.
+V: The whole tower is glowing. | S: Then it is nearly over. Hit the breech!
+# boss_down_cannon
+S: The charge has nowhere to go! Get away from that tower! | V: Already leaving!
+V: Skybreaker is down. The bay is quiet. | S: Quiet looks good on it. Nice work, Viper.
 `;
