@@ -1,6 +1,6 @@
 // The soundtrack: picks a track for what is happening, fades between them, dips while the radio talks. Files load only when needed.
 import LOOPS from './loops.json';
-export const TRACKS = [['menu', 'First Light Over Merrin', 'Main menu'], ['ground', 'Danger Close', 'Ground attack'], ['ground2', 'Steel on the Water', 'Ground attack'], ['air', 'Merge', 'Dogfight'], ['air2', 'Contrails', 'Dogfight'], ['ace', 'Knife Edge', 'Final dogfight'], ['last', 'Hold the Line', 'Last stand'], ['calm', 'High Cover', 'Quiet sky']];
+export const TRACKS = [['menu', 'First Light Over Merrin', 'Main menu'], ['ground', 'Danger Close', 'Ground attack'], ['ground2', 'Steel on the Water', 'Ground attack'], ['air', 'Merge', 'Dogfight'], ['air2', 'Contrails', 'Dogfight'], ['ace', 'Wraith', 'Enemy ace'], ['last', 'Hold the Line', 'Last stand'], ['calm', 'High Cover', 'Quiet sky']];
 const MOOD = { menu: ['menu'], ground: ['ground', 'ground2'], air: ['air', 'air2'], ace: ['ace'], last: ['last'], calm: ['calm'] };
 export class Music {
   constructor(audio, radio) { this.a = audio; this.radio = radio; this.on = true; this.vol = .7; this.buf = new Map(); this.cur = null; this.mood = null; this.want = null; this.wantT = 0; this.held = 0; this.prev = null; this.pick = null; this.level = 0; this.log = []; }
