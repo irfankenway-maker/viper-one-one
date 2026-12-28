@@ -80,7 +80,7 @@ def button(k,u,v,w,h,style,d=.0045):
         fu,fv,fn=fr(k); o=at(k,u,v); r=w/2; lathe(o,(fu,fv,fn),[(r+.0016,0),(r+.0016,.0012),(r,.0014),(r,d-.0010),(r-.0010,d)],KNB,28,cap=False); q=[(cos(a)*(r-.0010),sin(a)*(r-.0010)) for a in np.arange(28)*2*pi/28]
         W.add([o+fu*a+fv*b+fn*d for a,b in q],[list(range(28))],PRT,0,[[suv(k,u+a,v+b) for a,b in q]]); return
     U,V_,N=fr(k); o=at(k,u,v); p=[(-1,-1),(1,-1),(1,1),(-1,1)]; x,y=w/2,h/2; c=.0012; c=min(c,x*.45,y*.45); R=[(-x+c,-y),(x-c,-y),(x,-y+c),(x,y-c),(x-c,y),(-x+c,y),(-x,y-c),(-x,-y+c)]
-    side=((.60,.60,.56),.5,0,0) if style in 'wo' else KNB; box(o,fr(k),w+.003,h+.003,.0010,DKG,.0006); box(o,fr(k),w,h,d,side,.0012,top=(PRT,[suv(k,u+a*(1-c/x),v+b*(1-c/y)) for a,b in R]),z0=.0004)
+    side=((.60,.60,.56),.5,0,0) if style in 'wop' else KNB; box(o,fr(k),w+.003,h+.003,.0010,DKG,.0006); box(o,fr(k),w,h,d,side,.0012,top=(PRT,[suv(k,u+a*(1-c/x),v+b*(1-c/y)) for a,b in R]),z0=.0004)
 def lampbox(k,u,v,w,h): box(at(k,u,v),fr(k),w+.002,h+.002,.0016,DKG,.0004)
 def wheel(k,u,v):
     U,V_,N=fr(k); box(at(k,u,v),fr(k),.0125,.028,.0014,DKG,.0006); seg=26; o=at(k,u,v,-.004); r=.0115
@@ -209,6 +209,7 @@ for s in (-1,1):
     for i,p in enumerate(c): p=np.array(p); o=np.array([s,0,0]); V+=[p-o*.022-Y*.030,p-o*.022+Y*.004,p-o*.014+Y*.012,p+o*.012+Y*.012,p+o*.020-Y*.030]
     Fc=[[i*5+j,i*5+j+1,(i+1)*5+j+1,(i+1)*5+j] for i in range(len(c)-1) for j in range(4)]; W.add(V,Fc if s<0 else [f[::-1] for f in Fc],GRY); 
     for i in range(3,len(c)-1,3): lathe(np.array(c[i])+Y*.0122-np.array([s*.002,0,0]),(X,Z*-1,Y),[(.0032,0),(.0026,.0010),(.00001,.0012)],STL,8)
+    for i in range(2,len(c)-1,2): lathe(np.array(c[i])-np.array([s*.0222,.012,0]),(Z*s,Y,X*-s),[(.0066,0),(.0062,.0016),(.0040,.0032),(.00001,.0037)],DKG,12)   # the bolts along the inner wall
     # hook latches and the canopy switch on the sill
     for z in (-.30,.06): box(np.array([s*.478,-.315,z]),(Z*-s,Y,X*-s),.045,.022,.016,STL,.003)
 deck=[[(x*w,-.272-.004*abs(x)*4,z) for x in np.linspace(-1,1,13)] for z,w in ((-.62,.45),(-.8,.41),(-1.0,.32),(-1.15,.225),(-1.26,.10))]; sheet(deck,PAD,flip=True)
