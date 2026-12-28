@@ -551,6 +551,123 @@ S: No radar, no runway, no more surprises from the mountains. Come home, Viper. 
 J: Sentry to Viper. You can see your trail from up here. All the way home. | V: Then wave.
 # loss_thinair
 S: The field is lost and they still see everything. Break off, Viper. | V: Copy. I will be back for that ridge.
+# hi_lowtide
+S: Viper One-One, Skywatch. Welcome to the Maravei Islands. Their gunboats are tied up in Port Selu, and tonight they were meant to go hunting. | V: Then I will cancel the trip. | S: Start with the strait.
+S: Viper, Skywatch. One harbour, one bridge, one strait. Everything they land on these islands comes through there. | V: Busy little place. | S: Make it a quiet one.
+V: Skywatch, Viper One-One, over the water. I can see the bottom from up here. | S: Enjoy it, Viper. The boats have seen you too.
+# lt_1
+S: Gunboats in the Narrows, Viper, and fighters coming down on top of them. | V: I will take the ones that float first.
+V: Skywatch, two boats in the strait, moving fast. | S: They are going for the landing beach. Do not let them reach it.
+# lt_1c
+S: The Narrows are clear. Nothing left on the water but foam. | V: Good. Next, the bridge.
+V: Boats are down. | S: Copy, Viper. The beach is ours.
+# lt_2
+H: Viper, Hammer. We are ashore, but they are holding the river bridge, and it is the only one there is! | V: Hammer, stay in the trees. I will knock for you.
+S: Armor on the west bank of the Selu, Viper, dug in behind the bridge. | V: I see the bridge. Rusty old thing. I will aim past it.
+# lt_2c
+H: They are off the bridge! Hammer is going over! | V: One at a time, Hammer. It looks older than you do.
+S: The river crossing is open. Good shooting, Viper.
+# lt_3
+M: Viper, Mercy. We are in the village on the water, and there are trucks coming over the meadow! | V: Mercy, get everybody out over the walkways. I have the trucks.
+S: Vehicles moving on Ambara, Viper. That is a fishing village. | V: Then they have taken the wrong road.
+# lt_3c
+M: They have stopped! The whole village is out on the planks, waving at you. | V: Tell them to wave from indoors for a while.
+S: Ambara is safe. Back to the harbour, Viper.
+# lt_4
+S: They are moving fuel on the east island, with fighters over it. | V: Boats need fuel. I will see to both.
+V: Smoke and tanks on Kiri, Skywatch. | S: That is their fuel point. It is all hostile, and so is the sky above it.
+# lt_4c
+S: The tanks on Kiri are burning. I can see it from here. | V: So can the whole ocean.
+V: East island is done. | S: Copy. The harbour is all they have left.
+# lt_5
+H: Hammer is on the harbour road! They are casting off, Viper, everything that still floats! | V: Nobody leaves. I am coming in over the masts.
+S: Last one, Viper. The harbour, and every boat still in it. | V: Closing time in Port Selu.
+# lt_5c
+H: The quay is ours! There is a very nice crane here with nobody in it! | V: Leave it alone, Hammer.
+S: Port Selu is closed, Viper. Nothing sails from here tonight.
+# win_lowtide
+S: No boats, no fuel, no way in. Come home, Viper. | V: Climbing out. Save me a week here when it is over.
+H: Hammer is taking its boots off. There is a beach, Viper. | V: You have earned an hour of it.
+# loss_lowtide
+S: They are putting to sea, Viper. Break off. We will find them again. | V: Copy. It is not that big an ocean.
+# hi_redearth
+S: Viper One-One, Skywatch. They have cut a runway out of the jungle, on the west side of the big island. | V: How long is it? | S: Long enough to be a problem.
+S: Viper, Skywatch. Korua Strip was forest three months ago. Now there are helicopters on it. | V: Then the forest can have it back.
+V: Skywatch, Viper One-One, over the islands. A lot of green down there. | S: Look for the red line in it. That is the strip.
+# re_1
+H: Viper, Hammer. We are stuck in the old plantation, between the palm rows, and they have us in the open! | V: Hammer, stay low. I am right behind the ridge.
+S: Armor in the plantation on Tuamo, Viper. They want that island before we use it. | V: They picked a bad morning.
+# re_1c
+H: The plantation is clear! Hammer is picking coconuts out of the vents. | V: Count that as lunch.
+S: Tuamo is ours. Go north, Viper.
+# re_2
+S: Fighters over the river mouth, Viper, and vehicles all along the landing beach. | V: Above and below. I will take turns.
+V: I have movement on the shore road. | S: Hostile, Viper. They are trying to keep us in the water.
+# re_2c
+S: The beach is quiet and the sky is empty. | V: That is how a beach should be.
+V: Shore road is clear. | S: Copy. The way inland is open.
+# re_3
+M: Viper, this is Mercy. The hospital boat is in Ambara, and they have found us! | V: Mercy, keep your heads down. I can see the roofs.
+S: They are coming at Ambara over the meadow, Viper. | V: That is far enough for them.
+# re_3c
+M: Nobody is hurt! The children are counting your turns, Viper. | V: Tell them I am not finished.
+S: The village is safe. Now the runway.
+# re_4
+S: Helicopters lifting off from Korua, Viper, with fighters to cover them. | V: They will not need the landing lights.
+V: Dust on the strip, Skywatch. Something is taking off. | S: Then you are just in time.
+# re_4c
+S: Nothing left in the air over Korua. | V: Then I will do the ground next.
+V: Their helicopters are down. | S: Copy, Viper. The strip itself is next.
+# re_5
+N: Anchor is at the end of the runway! They have pushed everything they have onto it! | V: Anchor, stay on the grass. This will be loud.
+S: This is all of it, Viper. Launchers, armor and fuel, on one red road. | V: Hard to miss.
+# re_5c
+N: The strip is ours! Anchor is digging the first trench across it now! | V: Dig two.
+S: Korua is closed, Viper. In a year nobody will find it.
+# win_redearth
+S: One runway less on the map. Come home, Viper. | V: On my way. The trees will thank us.
+N: Anchor has the strip, Viper. We are planting something in the middle of it. | V: Make it a big one.
+# loss_redearth
+S: Another transport is down on Korua, Viper. They are too strong now. Break off. | V: Copy. The strip will still be there tomorrow. So will I.
+# hi_cloudline
+S: Viper One-One, Skywatch. There is a station up on Mount Ondar, above the clouds. It sees every ship for two hundred miles. | V: Then let us give it something to look at. | S: First, the launchers around it.
+S: Viper, Skywatch. The fleet cannot pass these islands while Ondar Station is looking. | V: How long have I got? | S: Until the mist lifts.
+V: Skywatch, Viper One-One. I have the mountain. Cloud halfway up. | S: The station sits on a shelf on the south side. Mind the peak behind it.
+# cl_1
+S: Launchers on Kiri, Viper. They cover the whole east side of the mountain. | V: Then the east side is where I start.
+J: Viper, Sentry. We are in the reeds next to those tanks. The launchers are awake! | V: Sentry, stay in the reeds. I am coming in low.
+# cl_1c
+J: Launchers are gone! Something here is burning very nicely. | V: Move away from it, Sentry.
+S: The east side is open. Good work, Viper.
+# cl_2
+S: Vehicles on the landing beach, Viper, and fighters high above them. | V: They do like that beach.
+V: Skywatch, I have fighters over the Narrows. | S: And trucks below them. All of it is hostile.
+# cl_2c
+S: Beach and sky are clear. | V: Somebody should put a chair there.
+V: The shore is quiet. | S: Copy, Viper. Hammer is coming in behind you.
+# cl_3
+H: Hammer is at the river bridge, and there is armor on the far side! | V: Hammer, hold there. I will clear the other bank.
+S: They are blocking the road to the mountain, Viper, at the bridge over the Selu. | V: Then the road needs work.
+# cl_3c
+H: The far bank is clear! Hammer is on the way up! | V: Take it slowly. That road was drawn by a goat.
+S: The road to the station is open.
+# cl_4
+S: They are flying people out from Korua, Viper. Helicopters, with fighters on top. | V: No early finish today.
+V: Movement on the jungle strip. | S: They know the station is next. Do not let them go.
+# cl_4c
+S: Nothing got away from Korua. | V: Good. Now the mountain.
+V: The strip is quiet. | S: Copy. Only the station is left.
+# cl_5
+H: Hammer is on the shelf! They are firing from between the domes, Viper! | V: Keep your heads down. I am coming around the peak.
+S: This is Ondar Station, Viper. Everything they have left is on that shelf. | V: Nice view. Shame about the neighbours.
+# cl_5c
+H: The dish has stopped! Hammer has the mountain! | V: How is the view? | H: All cloud, Viper!
+S: Ondar Station is dark. The fleet is moving, Viper.
+# win_cloudline
+S: The islands are blind and the fleet is through. Come home, Viper. | V: Give my best to the fleet.
+H: Hammer is above the clouds for once, Viper. | V: Do not get used to it. That is my place.
+# loss_cloudline
+S: The mist is gone and the station is still looking. Break off, Viper. | V: Copy. There is always another cloud.
 # hi_refinery
 S: Viper One-One, Skywatch. Welcome to the Hadar Basin. The refinery is still ours, and there is armor on three sides of it. | V: Copy. I will start with the closest side. | S: Mind your fires, Viper. Everything down there burns.
 S: Viper, Skywatch. If that refinery goes up, half the front runs dry by morning. | V: And if it stays up? | S: Then the other half does. Theirs.
