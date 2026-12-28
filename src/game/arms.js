@@ -10,6 +10,7 @@ export const ARMS = [
   { id: 'far', name: 'LONG RANGE', short: 'LONG', full: 'Long-range air missiles', blurb: 'Locks up to four fighters at once, from far away.', on: 'air', max: 16, load: 22, cd: 5, range: 6500, cone: .74, locks: 4, dmg: 78 },
   { id: 'swm', name: 'SWARM', short: 'SWARM', full: 'Eight-target swarm', blurb: 'Eight small missiles that each pick their own target, in the air or on the ground.', on: 'both', max: 3, load: 44, cd: 6, range: 3600, cone: .70, locks: 8, dmg: 74, R: 14 },
 ];
+export const USE = { air: 'AA', ground: 'AG', both: 'AA/AG' };                          // what a weapon is for, as written beside its name: anti-air, anti-ground, or both
 export const ARM = Object.fromEntries(ARMS.map((a) => [a.id, a]));
 export const LOADOUT = ['bomb', 'agm', 'far'];
 export const MSL = 60;                                                             // standard missiles carried; they come back slowly, and in a bunch after every fight
