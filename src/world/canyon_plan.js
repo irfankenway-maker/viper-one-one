@@ -10,7 +10,7 @@ export const arcX = (z, R = DAM.R) => DAM.x + Math.sqrt(Math.max(0, R * R - (z -
 for (let z = -DAM.half; z < DAM.half; z += 14) { const Z = DAM.z + z + 7, x = arcX(Z); solids.add({ x0: x - DAM.thick - 5, x1: x + 1.5, z0: Z - 7.2, z1: Z + 7.2, h: DAM.crest + 1.4, big: 1 }); solids.add({ x0: x - DAM.thick - 14, x1: x - 6, z0: Z - 7.2, z1: Z + 7.2, h: 118, big: 1 }); solids.add({ x0: x - DAM.base, x1: x - 12, z0: Z - 7.2, z1: Z + 7.2, h: 52, big: 1 }); }
 export const INTAKES = [[arcX(-84) + 26, -84], [arcX(24) + 26, 24]]; for (const [x, z] of INTAKES) put(x, z, 7, 7, 34, LAKE, { big: 1 });
 put((YARD.x0 + YARD.x1) / 2, (YARD.z0 + YARD.z1) / 2, (YARD.x1 - YARD.x0) / 2, (YARD.z1 - YARD.z0) / 2, 23, ground(700, 80), { big: 1 });
-export const COILS = [0, 1, 2, 3, 4].map((i) => [758 + i * 19, 76]); for (const [x, z] of COILS) put(x, z, 5, 4, 8);
+export const COILS = [0, 1, 2, 3, 4].map((i) => [652 + i * 16, 104]); for (const [x, z] of COILS) put(x, z, 5, 4, 8);
 // ---------- the high bridge: a steel arch from ledge to ledge, the deck level with the plain. One can fly under it
 export const ARCH = { z0: -150, z1: 230, y0: 96, top: TOP - 14 }; { const { x, z0, z1, half, y } = HIGH; for (let z = z0 - 6; z < z1 + 6; z += 30) solids.add({ x0: x - half - 1, x1: x + half + 1, z0: z, z1: Math.min(z1 + 6, z + 30), y0: y - 7, h: y + 1.4, big: 1 }); }
 export const archY = (z) => { const t = (z - ARCH.z0) / (ARCH.z1 - ARCH.z0) * 2 - 1; return ARCH.y0 + (ARCH.top - ARCH.y0) * (1 - t * t); };
