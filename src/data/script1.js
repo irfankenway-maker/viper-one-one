@@ -19,7 +19,6 @@ S: Viper, Skywatch. Mercy has been asking for you by name. | V: Tell them I am t
 # hi_rail
 S: Viper One-One, Skywatch. The goods yard is full of ammunition trucks. Somebody parked them nose to tail. | V: Somebody is going to regret that.
 V: Skywatch, Viper One-One, checking in. | S: Viper, your target is the Central Goods Yard. One good hit and the whole yard should do the work for you.
-S: Viper, Skywatch. Be careful tonight. We have one unknown fighter on the edge of the picture. Only one, and very patient. | V: I will keep an eye out. Yard first.
 # hi_airport
 S: Viper One-One, Skywatch. One transport is still on the ground at Meridian Airport. Ninety people on board, more on the ramp. | V: And everybody wants to stop it. | S: Everybody but you.
 V: Skywatch, Viper One-One, turning for the airport. | S: The airfield is cut off on both sides. Sentry is holding the fence with one tank. | V: One tank and one Viper. Fine.
@@ -163,7 +162,7 @@ S: No radar, no launchers, full power. A perfect night. Come home, Viper.
 M: Viper, from everyone in the tents. We do not even know your name. | V: You know my call sign. That will do.
 S: Mercy is safe, Viper. Bring that jet home before something falls off it. | V: Something already did.
 # win_rail
-S: The yard is gone, and so is their ace. That is a good night by any measure. Come home. | V: Viper is on the way.
+S: Viper One-One, Skywatch. All tasking complete. Return to base. | V: Copy. Coming home.
 V: Skywatch, Viper. Yard destroyed, sky clear. | S: They will be sweeping that up until spring. Well done.
 # win_airport
 S: Viper One-One, a transport full of people is over the sea because of you. Return to base. | V: Best cargo there is.
@@ -230,10 +229,15 @@ V: Skywatch, Viper. Wraith is finished. | S: I have been listening. We all have.
 S: Viper, bandits inbound, high and fast. Weapons free. | V: Copy. Turning into them.
 S: New contacts, Viper. Fighters, coming for you this time. | V: About time somebody noticed me.
 S: Heads up. Fighters climbing out of the north. | V: Tally. Viper is engaged.
-S: Bandits, bandits. They are between you and the next target. | V: Not for long.
+?!final S: Bandits, bandits. They are between you and the next target. | V: Not for long.
 S: Fighters on the scope, closing at speed. You are cleared to engage. | V: Cleared hot. Fight's on.
 # air_clear
 S: Picture clear. No hostile aircraft. | V: Good. Back to the ground work.
+S: That was the last one. Sky is yours. | V: Copy, clear skies.
+V: Splash, last one. | S: Skywatch confirms. Clean scope.
+V: No more takers up here. | S: Scope is clean. Nicely flown.
+# air_end
+S: Sky is empty, Viper. Truly empty. | V: Then I am coming down off the ceiling.
 S: That was the last one. Sky is yours. | V: Copy, clear skies.
 V: Splash, last one. | S: Skywatch confirms. Clean scope.
 V: No more takers up here. | S: Scope is clean. Nicely flown.

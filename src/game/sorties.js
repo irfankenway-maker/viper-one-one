@@ -1,5 +1,5 @@
 // The sorties: each a small story of a few minutes. A step of the arc is a fight:
-//   k: 'ground' a place to clear, 'air' fighters, 'ace' a duel, 'last' hold out until the time is up
+//   k: 'ground' a place to clear, 'air' fighters, 'ace' a duel (ace.js, in no sortie since 0.5.2: they took too long to shoot down), 'last' hold out until the time is up
 //   at: the field (places.js). foes: [seconds, who comes], the next group also comes early when the field is nearly empty. jets: [seconds, how many] fighters that join in
 //   guard: what must not be lost. say, clear: calls at the start and the end (data/lines.js). obj, done: what the screen says
 const HAMMER = { name: 'HAMMER 2-6', apc: 2, inf: 2 }, ANCHOR = { name: 'ANCHOR', apc: 1, inf: 2 }, RAPTOR = { name: 'SENTRY', apc: 2, inf: 2, tank: 1 }, MERCY = { name: 'MERCY', apc: 1, inf: 2, medic: 2 };
@@ -8,7 +8,7 @@ export const SORTIES = [
     { k: 'ground', at: 'bridge', friends: HAMMER, guard: { kind: 'medic', name: 'AMBULANCES' }, smoke: true, foes: [[0, { tank: 2, aa: 1, inf: 1, tech: 1 }], [13, { tank: 1, fuel: 1, tech: 1, aa: 1 }], [25, { tech: 2, apc: 1 }], [37, { tank: 2, inf: 1 }]], say: 'br_1', clear: 'br_1c', obj: 'DESTROY THE TANKS NORTH OF THE BRIDGE', done: 'THE BRIDGE IS OPEN' },
     { k: 'air', n: 3, say: 'bandits', clear: 'air_clear', obj: 'SHOOT DOWN THE FIGHTERS', done: 'SKY CLEAR' },
     { k: 'ground', at: 'avenue', friends: { ...HAMMER, tank: 1 }, guard: { kind: 'medic', name: 'AMBULANCES' }, foes: [[0, { radar: 1, sam: 1, tank: 2, inf: 1 }], [13, { apc: 2, ammo: 1, aa: 1 }], [27, { tech: 2, heli: 1 }]], say: 'br_2', clear: 'br_2c', obj: 'STOP THE COLUMN ON THE AVENUE', done: 'THE ROAD IS CLEAR' },
-    { k: 'ace', n: 2, ace: 'WRAITH', say: 'ace_in', clear: 'ace_out', obj: 'SHOOT DOWN WRAITH AND THE WINGMEN', done: 'WRAITH IS DOWN' }] },
+    { k: 'air', n: 4, say: 'bandits', clear: 'air_end', obj: 'SHOOT DOWN THE LAST FIGHTERS', done: 'SKY CLEAR' }] },
   { id: 'port', name: 'DEAD WATER', place: 'The docks', brief: 'Fuel and ammunition for the whole invasion is coming ashore at the docks. Burn it before it leaves, and keep the harbour post alive.', suggest: ['rkt', 'cbu', 'gbu'], arc: [
     { k: 'ground', at: 'port', friends: ANCHOR, guard: { kind: 'camp', name: 'HARBOUR POST' }, foes: [[0, { fuel: 2, ammo: 1, apc: 1, aa: 1, inf: 1 }], [14, { aa: 1, tech: 2 }], [27, { apc: 2, fuel: 1 }], [39, { tank: 2, tech: 1 }]], say: 'po_1', clear: 'po_1c', obj: 'BURN THE FUEL AT THE DOCKS', done: 'FIRST DEPOT DESTROYED' },
     { k: 'ground', at: 'bridge', friends: { ...HAMMER, apc: 1 }, foes: [[0, { boat: 2, tech: 1 }], [11, { boat: 1, heli: 1, tech: 1 }], [22, { boat: 2, heli: 1 }]], say: 'po_2', clear: 'po_2c', obj: 'SINK THE GUNBOATS IN THE STRAIT', done: 'THE STRAIT IS CLEAR' },
@@ -28,7 +28,7 @@ export const SORTIES = [
     { k: 'ground', at: 'rail', friends: HAMMER, guard: { kind: 'camp', name: 'FORWARD POST' }, foes: [[0, { ammo: 2, fuel: 1, tank: 1, aa: 1, inf: 1 }], [14, { aa: 1, tech: 2 }]], say: 'ra_1', clear: 'ra_1c', obj: 'DESTROY THE AMMUNITION TRUCKS', done: 'EAST SIDE IS BURNING' },
     { k: 'ground', at: 'rail2', friends: HAMMER, guard: { kind: 'camp', name: 'FORWARD POST' }, foes: [[0, { radar: 1, sam: 1, ammo: 1, fuel: 2 }], [12, { tank: 2, inf: 1 }]], say: 'ra_2', clear: 'ra_2c', obj: 'DESTROY THE WEST SIDE OF THE YARD', done: 'THE YARD IS FINISHED' },
     { k: 'ground', at: 'avenue', friends: { ...HAMMER, tank: 1 }, guard: { kind: 'medic', name: 'AMBULANCES' }, foes: [[0, { ammo: 1, tank: 2, aa: 1, inf: 1 }], [13, { heli: 1, apc: 2, fuel: 1 }]], say: 'ra_3', clear: 'ra_3c', obj: 'CATCH THE TRUCKS THAT GOT AWAY', done: 'NOBODY GOT AWAY' },
-    { k: 'ace', n: 3, ace: 'WRAITH', say: 'ace_in', clear: 'ace_out', obj: 'SHOOT DOWN WRAITH AND THE WINGMEN', done: 'WRAITH IS DOWN' }] },
+    { k: 'air', n: 4, say: 'bandits', clear: 'air_end', obj: 'SHOOT DOWN THE LAST FIGHTERS', done: 'SKY CLEAR' }] },
   { id: 'airport', name: 'LAST FLIGHT OUT', place: 'Meridian Airport', brief: 'The last evacuation flight is loading and the airfield is surrounded. Hold both sides until it is in the air.', suggest: ['bomb', 'agm', 'swm'], arc: [
     { k: 'ground', at: 'airport', friends: RAPTOR, guard: { kind: 'camp', name: 'EVACUATION POINT' }, foes: [[0, { tank: 2, aa: 1, inf: 1, tech: 1 }], [14, { apc: 2, aa: 1, fuel: 1 }], [27, { tank: 2, tech: 2 }]], say: 'ai_1', clear: 'ai_1c', obj: 'HOLD THE SOUTH SIDE OF THE AIRFIELD', done: 'THE SOUTH SIDE HOLDS' },
     { k: 'air', n: 3, say: 'bandits', clear: 'air_clear', obj: 'SHOOT DOWN THE FIGHTERS', done: 'SKY CLEAR' },
