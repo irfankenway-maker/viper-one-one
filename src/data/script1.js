@@ -348,4 +348,32 @@ S: Viper One-One, Skywatch. One base less. Return home, Viper, and well flown.
 # win_nightraid
 K: Dagger is home bound, lights still off. You make a very loud escort, Viper. | V: Nobody told me it was a secret.
 S: Viper One-One, Skywatch. They will not turn those lights on again. Return home. | V: Viper, heading home.
+# boss_in_bomber
+S: Viper, radar shows something huge above the city. Six engines. Codename Colossus. | V: That is not a bomber. That is a building with wings.
+S: All stations, Colossus is overhead! Viper, take it apart before it empties its bay. | V: One piece at a time.
+S: Viper, heavy bomber on your scope, bigger than anything we have on file. Watch the turrets. | V: I see it. Hard not to.
+# boss_in_ship
+S: Viper, a battleship has entered the bay. Codename Leviathan. Those guns can reach every street we have. | V: Then I will start with the guns.
+S: Big ship in the bay, Viper! Launchers, flak, three main turrets. Do not fly straight at it. | V: I was not planning to knock.
+S: Leviathan is here. If it stays, the harbor is gone. Viper, sink it. | V: Rolling in.
+# boss_half_bomber
+S: It is losing height, Viper! Keep cutting! | V: Half of it is already on the ground.
+V: Pieces coming off! It is still flying. How is it still flying? | S: Not for long. Stay on it.
+# boss_half_ship
+S: Leviathan is burning! Half its deck is out of the fight. | V: The other half is still shooting at me.
+V: Fires all over the deck. | S: It is starting to lean, Viper. Again!
+# boss_core_bomber
+S: The bomb bay is open, Viper! Everything it carries is in there! | V: Then that is where I aim.
+V: Its belly is glowing. | S: That is the bomb bay. Hit it and get clear!
+# boss_core_ship
+S: Its armor is open around the funnel. The engine room is right below. Finish it! | V: Last pass.
+V: I can see straight into its engine room. | S: Then send something down there, Viper!
+# boss_down_bomber
+S: Colossus is breaking up! Viper, get out from under it! | V: Clear. Look at that thing fall.
+V: It snapped in half! | S: The whole city saw that, Viper. The sky is ours again.
+S: Colossus is down. I repeat, Colossus is down! | V: Somebody is going to need a very big broom.
+# boss_down_ship
+S: Its back is broken! Leviathan is going down! | V: Watching it go. The bay can have it.
+V: Two halves, both sinking. | S: Good kill, Viper. The biggest one this war has seen.
+S: Leviathan is under the waves. The harbor is cheering, Viper. | V: Tell them to keep their boats out of there for a while.
 `;
