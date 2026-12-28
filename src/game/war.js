@@ -1,19 +1,19 @@
 // The long game: the war (missions in a row until you are shot down), the cards won on the way, and the hangar, where the jet itself keeps getting better.
 // Everything a card or a hangar level does ends up in one plain list of numbers, `power`, which combat.js and flight.js read as c.up and fl.up.
 import { ARMS, LOADOUT, LEVELS } from './arms.js'; import { SORTIES } from './sorties.js';
-const int = (v, d = 0, a = 0, b = 1e9) => Number.isFinite(v) ? Math.max(a, Math.min(b, Math.floor(v))) : d, pct = (k) => '+' + Math.round((k - 1) * 100) + '%';
+const int = (v, d = 0, a = 0, b = 1e9) => Number.isFinite(v) ? Math.max(a, Math.min(b, Math.floor(v))) : d, pct = (k) => '+' + Math.round((k - 1) * 100) + '%', pct1 = (k) => '+' + ((k - 1) * 100).toFixed(1) + '%';
 
 // ---- the hangar: six parts, each without a last level. `now` says what a level gives, in words the pilot can feel
 export const PARTS = [
-  { id: 'eng', n: 'Engine', cost: 700, say: 'Faster, quicker to speed up, and tighter in a turn.', k: (l) => 1 + .22 * (1 - Math.pow(.93, l)), now: (l) => `${pct(PART.eng.k(l))} speed and turning` },
+  { id: 'eng', n: 'Engine', cost: 700, say: 'Faster, quicker to speed up, and tighter in a turn.', g: 1.11, k: (l) => 1 + .045 * Math.log(1 + l), now: (l) => `${pct1(PART.eng.k(l))} turning, ${pct1(1 + (PART.eng.k(l) - 1) * .7)} speed` },
   { id: 'gun', n: 'Cannon', cost: 600, say: 'Every shell hits harder.', k: (l) => 1 + .05 * l, now: (l) => `${pct(PART.gun.k(l))} damage` },
   { id: 'msl', n: 'Missiles', cost: 700, say: 'Bigger warheads for the standard missiles, and the next pair is ready sooner.', k: (l) => 1 + .04 * l, now: (l) => `${pct(PART.msl.k(l))} damage` },
   { id: 'arm', n: 'Armour', cost: 700, say: 'The jet takes more before it falls, and repairs itself faster.', k: (l) => 1 + .04 * l, now: (l) => `${pct(PART.arm.k(l))} toughness` },
-  { id: 'spc', n: 'Special weapons', cost: 800, say: 'Bigger blasts, and the racks fill up again sooner.', k: (l) => 1 + .04 * l, now: (l) => `${pct(PART.spc.k(l))} damage and reload` },
-  { id: 'flr', n: 'Flares and radar', cost: 500, say: 'Flares are ready again sooner, and every weapon locks on faster.', k: (l) => 1 + .40 * (1 - Math.pow(.92, l)), now: (l) => `${pct(PART.flr.k(l))} faster` },
+  { id: 'spc', n: 'Special weapons', cost: 800, say: 'More damage from everything special, and the racks fill up again sooner.', k: (l) => 1 + .04 * l, now: (l) => `${pct(PART.spc.k(l))} damage and reload` },
+  { id: 'flr', n: 'Flares and radar', cost: 500, say: 'Flares are ready again sooner, and every weapon locks on faster.', g: 1.11, k: (l) => 1 + .085 * Math.log(1 + l), now: (l) => `${pct1(PART.flr.k(l))} faster` },
 ];
 export const PART = Object.fromEntries(PARTS.map((p) => [p.id, p]));
-export const price = (id, l) => Math.round(PART[id].cost * Math.pow(1.17, l) / 50) * 50;
+export const price = (id, l) => Math.round(PART[id].cost * Math.pow(PART[id].g || 1.17, l) / 50) * 50;
 
 // ---- the cards of a war. r: 0 standard, 1 advanced, 2 prototype. max: how many times it can be taken (no max: as often as you like)
 export const CARDS = [
