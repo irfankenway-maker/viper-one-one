@@ -1,0 +1,27 @@
+// The aircraft you can fly. Each has a hangar, a war, weapons, paint and a proficiency of its own: what you earn in one jet stays with that jet.
+// To add another one: a line in JETS, a model with the same names for its moving parts (models/jet.js), and two paints in models/paint.js.
+import { readHangar, readWar } from './war.js'; import { ARMS } from './arms.js';
+const int = (v) => Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
+// mod: how it differs from the first jet, on the same list of numbers the hangar uses (war.js, PLAIN). Whatever is better in one place is worse in another
+export const JETS = [
+  { id: 'f16', n: 'F-16C Viper', short: 'F-16C', one: 'One engine, light and quick', say: 'The fast one. It speeds up hard, holds a tight turn at high speed, and its missiles are ready again quickly.', plus: ['Fastest', 'Tightest turns at speed', 'Quick missiles'], minus: ['Fewer bombs', 'Lighter skin'], mod() {},
+    perks: { 5: ['Light on the stick', 'Turns 3% tighter', (u) => { u.turn *= 1.03; }], 10: ['Quick rails', 'Missiles are ready 6% sooner', (u) => { u.rail *= .94; }], 20: ['Gunfighter', 'Cannon damage +8%', (u) => { u.gun *= 1.08; }] }, paints: { 8: 'dusk', 25: 'tiger' } },
+  { id: 'f18', n: 'F/A-18E Super Hornet', short: 'F/A-18E', soon: true, one: 'Two engines, built for heavy loads', say: 'The strong one. It carries one more of every special weapon, takes a little more damage, and still turns when it is slow. It is not as fast.', plus: ['One more of each special', 'Turns best when slow', 'Tougher'], minus: ['8% slower', 'Wider turns at speed', 'Slower missiles'],
+    mod(u) { u.speed *= .92; u.turn *= .95; u.slow = .20; u.more += 1; u.tough *= 1.06; u.rail *= 1.10; },
+    perks: { 5: ['Deck crew', 'Special weapons fill up again 6% sooner', (u) => { u.fill *= .94; }], 10: ['Carrier steel', 'Takes 4% more damage', (u) => { u.tough *= 1.04; }], 20: ['Nose on target', 'Locks on 10% faster', (u) => { u.lock *= 1.10; }] }, paints: { 8: 'deep', 25: 'dawn' } },
+  { id: 'f35', n: 'F-35A Lightning II', short: 'F-35A', soon: true, one: 'One engine, hard to see', say: 'The quiet one. Enemy missiles have trouble holding on to it, and it finds its own targets sooner and further out. It hides its weapons inside, so it carries fewer of them.', plus: ['Enemy missiles turn worse', 'Locks on faster and further'], minus: ['One less of each special', '5% slower', 'Weaker cannon'],
+    mod(u) { u.cold *= .88; u.lock *= 1.15; u.reach *= 1.12; u.speed *= .95; u.turn *= .97; u.more -= 1; u.gun *= .88; u.fill *= 1.06; },
+    perks: { 5: ['Data link', 'Locks on 6% faster', (u) => { u.lock *= 1.06; }], 10: ['Cool skin', 'Enemy missiles turn 3% worse', (u) => { u.cold *= .97; }], 20: ['Clean release', 'Special weapon damage +6%', (u) => { u.spc *= 1.06; }] }, paints: { 8: 'ghost', 25: 'volt' } },
+];
+export const JET = Object.fromEntries(JETS.map((j) => [j.id, j])), ready = () => JETS.filter((j) => !j.soon);
+// ---- proficiency. No last level; each one takes nine percent more than the one before
+export const need = (l) => Math.round(800 * Math.pow(1.09, l - 1) / 50) * 50;
+export function rate(xp) { let l = 1, x = int(xp); while (x >= need(l) && l < 9999) { x -= need(l); l++; } return { l, x, of: need(l), k: x / need(l), name: title(l) }; }
+const NAMES = [[50, 'Legend'], [30, 'Master'], [20, 'Expert'], [10, 'Skilled'], [5, 'Qualified'], [1, 'Rookie']], title = (l) => NAMES.find((q) => l >= q[0])[1];
+// what a level brings: funds always, sometimes more. paint: id, perk: [name, what it does]
+export function gift(id, l) { const j = JET[id], p = j.perks[l]; return { funds: l % 10 === 0 ? 300 * l : 150 + 50 * l, perk: p ? { n: p[0], t: p[1] } : l === 30 ? { n: 'Head start', t: 'Every war begins with an upgrade of your choice' } : null, paint: j.paints[l] }; }
+// the next few levels that bring more than funds
+export function ahead(id, l, n = 3) { const out = []; for (let i = l + 1; i < l + 60 && out.length < n; i++) { const g = gift(id, i); if (g.perk || g.paint || (l >= 30 && i % 10 === 0)) out.push([i, g]); } return out; }
+export function tune(u, id, l) { const j = JET[id]; if (!j) return u; j.mod(u); for (const k in j.perks) if (l >= +k) j.perks[k][2](u); return u; }
+// ---- on disk: one drawer for every jet. total: points flown before there was a hangar; they belong to the F-16
+export function readFleet(o, total, paints) { o = o && typeof o === 'object' && !Array.isArray(o) ? o : {}; const f = { v: 1, cur: ready().some((j) => j.id === o.cur) ? o.cur : 'f16', at: {} }, W = ARMS.filter((a) => a.cost).map((a) => a.id); for (const j of JETS) { const q = o.at?.[j.id], first = j.id === 'f16' && !q; f.at[j.id] = { hangar: readHangar(q?.hangar ?? (first ? null : {}), first ? total : 0, W, paints), war: readWar(q?.war), top: int(q?.top), xp: int(q?.xp ?? (first ? Math.min(30000, total / 10) : 0)), kills: int(q?.kills), wins: int(q?.wins) }; } return f; }

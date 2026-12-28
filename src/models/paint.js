@@ -10,6 +10,13 @@ export const PAINTS = [
   { id: 'aggr', n: 'Blue aggressor', t: 'The colours of the pilots who play the enemy in training.', mode: 2, a: '#5f87a8', b: '#26405e', c: '#93aebf', d: '#9fb4c0', sw: 'linear-gradient(135deg,#5f87a8 34%,#26405e 34% 67%,#93aebf 67%)' },
   { id: 'night', n: 'Midnight', t: 'Almost black, with a breath of blue.', mode: 3, a: '#20252b', b: '#20252b', c: '#2f4a66', d: '#2a2f35', sw: 'linear-gradient(135deg,#20252b 70%,#2f4a66 70%)' },
   { id: 'red', n: 'Red tail', t: 'Dark grey with a red fin and red wingtips. Everybody will know who it was.', mode: 3, a: '#4b5156', b: '#4b5156', c: '#a81d17', d: '#83898c', sw: 'linear-gradient(135deg,#4b5156 60%,#a81d17 60%)' },
+  // the paints of one jet: they come with its proficiency
+  { id: 'dusk', jet: 'f16', n: 'Dusk raider', t: 'Slate and plum, for the last light of the day.', mode: 1, a: '#4a4f60', b: '#2f3140', c: '#6b5a68', d: '#7d838c', sw: 'linear-gradient(135deg,#4a4f60 34%,#2f3140 34% 67%,#6b5a68 67%)' },
+  { id: 'tiger', jet: 'f16', n: 'Tiger', t: 'Burnt orange and black in hard edges. Nobody hides in this.', mode: 2, a: '#b5631c', b: '#1b1a19', c: '#d99a3e', d: '#8c8780', sw: 'linear-gradient(135deg,#b5631c 34%,#1b1a19 34% 67%,#d99a3e 67%)' },
+  { id: 'deep', jet: 'f18', n: 'Deep water', t: 'Three blues of the open sea.', mode: 1, a: '#37566f', b: '#1f3448', c: '#5f8299', d: '#93a5ae', sw: 'linear-gradient(135deg,#37566f 34%,#1f3448 34% 67%,#5f8299 67%)' },
+  { id: 'dawn', jet: 'f18', n: 'First light', t: 'White with fins in the red of sunrise.', mode: 3, a: '#c9cdcf', b: '#c9cdcf', c: '#c2401f', d: '#dadddd', sw: 'linear-gradient(135deg,#c9cdcf 60%,#c2401f 60%)' },
+  { id: 'ghost', jet: 'f35', n: 'Ghost', t: 'Cold pale greys that melt into cloud.', mode: 1, a: '#8b949a', b: '#6d777e', c: '#a5adb2', d: '#99a1a6', sw: 'linear-gradient(135deg,#8b949a 34%,#6d777e 34% 67%,#a5adb2 67%)' },
+  { id: 'volt', jet: 'f35', n: 'Storm front', t: 'Near black with fins in electric blue.', mode: 3, a: '#23272c', b: '#23272c', c: '#1f6fb5', d: '#2c3137', sw: 'linear-gradient(135deg,#23272c 60%,#1f6fb5 60%)' },
   { id: 'gold', n: 'Legend', t: 'Black and gold. There is only one way to get it.', mode: 3, a: '#17181a', b: '#17181a', c: '#c08a24', d: '#1f2022', gold: 1, sw: 'linear-gradient(135deg,#17181a 55%,#c08a24 55%)' },
 ];
 export const paintU = () => ({ pnM: { value: 0 }, pnA: { value: C('#fff') }, pnB: { value: C('#fff') }, pnC: { value: C('#fff') }, pnD: { value: C('#fff') }, pnG: { value: 0 } });
