@@ -1,17 +1,25 @@
 // Raises the buildings of the plan: walls, set-backs, roofs with plant on them, all in a few big meshes. The windows and the rooms behind them are worked out in the shader.
 import * as THREE from 'three'; import { lit, U, SKY_GLSL } from '../gfx/common.js'; import { BUILD, QUAY, rand } from './layout.js'; import { Kit } from './kit.js'; import { makeHouses } from './houses.js'; import { WAR } from './war.js';
+// Parts that are much thinner than a point on the screen are left out: a piece of the city far away is drawn from the front of its list of triangles, which is sorted by how thin the parts are (metres).
+const THIN = [0, .2, .35, .5, .7, 1, 1.4, 2, 2.8, 4], FINE = .5, at_ = new THREE.Vector3();
+function thinOut(m, lod) {
+  const g = m.geometry; m.userData.lod = lod;
+  m.onBeforeRender = (r, s, cam) => { let k = 0; if (cam.isPerspectiveCamera) { const d = g.boundingBox.distanceToPoint(at_.setFromMatrixPosition(cam.matrixWorld)), h = r.getRenderTarget()?.height || 800, w = d * 2 / (cam.projectionMatrix.elements[5] * h) * (r.getRenderTarget()?.samples ? FINE / 2 : FINE); while (k < THIN.length - 1 && THIN[k + 1] <= w) k++; } g.drawRange.count = lod[k]; };
+}
 export class Bag {                                                                                          // grows typed arrays, becomes one mesh
-  constructor(n = 4096) { this.n = 0; this.k = 0; this.cap = n; this.p = new Float32Array(n * 3); this.u = new Float32Array(n * 2); this.m = new Int8Array(n * 4); this.b = new Uint8Array(n * 4); this.c = new Uint8Array(n * 4); this.i = []; }
+  constructor(n = 4096) { this.n = 0; this.k = 0; this.cap = n; this.p = new Float32Array(n * 3); this.u = new Float32Array(n * 2); this.m = new Int8Array(n * 4); this.b = new Uint8Array(n * 4); this.c = new Uint8Array(n * 4); this.i = []; this.z = []; this.part = 0; }
   grow() { const n = this.cap * 2, g = (a, s) => { const b = new a.constructor(n * s); b.set(a); return b; }; this.p = g(this.p, 3); this.u = g(this.u, 2); this.m = g(this.m, 4); this.b = g(this.b, 4); this.c = g(this.c, 4); this.cap = n; }
   v(x, y, z, u, v, nx, ny, nz, b, c, kind) { if (this.n >= this.cap) this.grow(); const n = this.n++, i = n * 3, j = n * 2, k = n * 4; this.p[i] = x; this.p[i + 1] = y; this.p[i + 2] = z; this.u[j] = u; this.u[j + 1] = v; this.m[k] = nx * 127; this.m[k + 1] = ny * 127; this.m[k + 2] = nz * 127; for (let q = 0; q < 4; q++) this.b[k + q] = b[q]; this.c[k] = c[0]; this.c[k + 1] = c[1]; this.c[k + 2] = c[2]; this.c[k + 3] = kind; return n; }
   // four corners, counter-clockwise from outside
-  q(a, b, c, d, n, ua, ub, uc, ud, s, col, kind) { const V = (p, t) => this.v(p[0], p[1], p[2], t[0], t[1], n[0], n[1], n[2], s, col, kind), i = V(a, ua), j = V(b, ub), k = V(c, uc), l = V(d, ud); this.i.push(i, j, k, i, k, l); }
+  q(a, b, c, d, n, ua, ub, uc, ud, s, col, kind) { const V = (p, t) => this.v(p[0], p[1], p[2], t[0], t[1], n[0], n[1], n[2], s, col, kind), i = V(a, ua), j = V(b, ub), k = V(c, uc), l = V(d, ud); this.i.push(i, j, k, i, k, l); const L = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), w = this.part || Math.min(Math.max(L(a, b), L(d, c)), Math.max(L(a, d), L(b, c))); this.z.push(w, w); }
   box(x0, y0, z0, x1, y1, z1, s, col, kind = 2, bottom = false) {
     const w = x1 - x0, h = y1 - y0, d = z1 - z0; this.q([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], [0, 0], [w, 0], [w, h], [0, h], s, col, kind); this.q([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1], [0, 0], [w, 0], [w, h], [0, h], s, col, kind);
     this.q([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1, 0, 0], [0, 0], [d, 0], [d, h], [0, h], s, col, kind); this.q([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0], [0, 0], [d, 0], [d, h], [0, h], s, col, kind);
     this.q([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0, 1, 0], [x0, z1], [x1, z1], [x1, z0], [x0, z0], s, col, kind === 0 ? 1 : kind); if (bottom) this.q([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0], [0, 0], [w, 0], [w, d], [0, d], s, col, kind === 0 ? 1 : kind);
   }
-  mesh(mat) { if (!this.n) return null; const g = new THREE.BufferGeometry(), n = this.n; g.setAttribute('position', new THREE.BufferAttribute(this.p.slice(0, n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(this.m.slice(0, n * 4), 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(this.u.slice(0, n * 2), 2)); g.setAttribute('aB', new THREE.BufferAttribute(this.b.slice(0, n * 4), 4, true)); g.setAttribute('aC', new THREE.BufferAttribute(this.c.slice(0, n * 4), 4, true)); g.setIndex(n > 65535 ? new THREE.BufferAttribute(new Uint32Array(this.i), 1) : new THREE.BufferAttribute(new Uint16Array(this.i), 1)); g.computeBoundingSphere(); g.computeBoundingBox(); const m = new THREE.Mesh(g, mat); m.matrixAutoUpdate = false; return m; }
+  mesh(mat, thin = false) { if (!this.n) return null; const lod = thin && this.z.length * 3 === this.i.length ? this.sort() : null, g = new THREE.BufferGeometry(), n = this.n; g.setAttribute('position', new THREE.BufferAttribute(this.p.slice(0, n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(this.m.slice(0, n * 4), 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(this.u.slice(0, n * 2), 2)); g.setAttribute('aB', new THREE.BufferAttribute(this.b.slice(0, n * 4), 4, true)); g.setAttribute('aC', new THREE.BufferAttribute(this.c.slice(0, n * 4), 4, true)); g.setIndex(n > 65535 ? new THREE.BufferAttribute(new Uint32Array(this.i), 1) : new THREE.BufferAttribute(new Uint16Array(this.i), 1)); g.computeBoundingSphere(); g.computeBoundingBox(); const m = new THREE.Mesh(g, mat); m.matrixAutoUpdate = false; if (lod) thinOut(m, lod); return m; }
+  // the triangles of the biggest parts first. Gives how many there are from each of THIN upwards
+  sort() { const n = this.z.length, B = THIN.map(() => []), I = []; for (let t = 0; t < n; t++) { let k = 0; while (k < THIN.length - 1 && this.z[t] >= THIN[k + 1]) k++; B[k].push(t); } const lod = []; for (let k = THIN.length; k--;) { for (const t of B[k]) I.push(this.i[t * 3], this.i[t * 3 + 1], this.i[t * 3 + 2]); lod[k] = I.length; } this.i = I; return lod; }
 }
 //             bay, floor, half window w, h (share)       recess, mirror, lit rooms, wall texture
 export const STYLES = [[1.6, 3.9, .47, .40, .05, .34, .30, 1], [1.5, 3.8, .46, .44, .04, .42, .22, 1], [3.2, 3.6, .5, .29, .22, .16, .34, 2], [3.4, 3.1, .27, .30, .24, .10, .30, 3], [5.2, 3.0, .43, .40, 1.15, .10, .36, 3], [3.0, 3.3, .26, .31, .20, .10, .30, 4], [2.4, 3.8, .33, .47, .42, .28, .26, 2], [6.0, 5.0, .0, .0, .0, .05, .0, 1],
@@ -24,15 +32,29 @@ const vec4 SA[${STYLES.length}] = vec4[${STYLES.length}](${STYLES.map((s) => `ve
 float h1(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); } float h2(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 vec3 roomCol(vec2 cell, float sd, out float on, float lp) { float a = h2(vec3(cell, sd * 91.)), b = h2(vec3(cell.yx, sd * 37. + 4.)); on = step(a, lp); return mix(vec3(1.0, .62, .30), vec3(.86, .92, 1.0), step(.62, b)) * (.5 + b); }`,
   surf: /* glsl */`
-  float kind = floor(vC.a * 255. + .5); int st = int(vB.x * 255. + .5); float seed = vB.y; vec3 tint = vC.rgb * vC.rgb; vec2 fw = fwidth(vU); float dist = length(vViewPosition); float up = wp.y - ${QUAY.toFixed(1)}; float glassy = 0.;
+  float kind = floor(vC.a * 255. + .5); int st = int(vB.x * 255. + .5); float seed = vB.y; vec3 tint = vC.rgb * vC.rgb; vec2 dU = dFdx(vU), dV = dFdy(vU), fw = abs(dU) + abs(dV); float dist = length(vViewPosition); float up = wp.y - ${QUAY.toFixed(1)}; float glassy = 0.;
   if (kind < .5) {
-    vec4 A = SA[st], B = SB[st]; vec2 q = vU / A.xy, cell = floor(q), f = fract(q) - .5; vec2 aa = fw / A.xy; float blur = max(aa.x, aa.y), det = 1. - smoothstep(.40, 1., blur); vec2 det2 = 1. - smoothstep(vec2(.6), vec2(1.5), aa); bool ground = vU.y < A.y * 1.15 && vB.z > .5;
+    vec4 A = SA[st], B = SB[st]; vec2 q = vU / A.xy, cell = floor(q), f = fract(q) - .5; vec2 aa = fw / A.xy; float blur = max(aa.x, aa.y), det = 1. - smoothstep(.40, 1., blur); vec2 det2 = 1. - smoothstep(vec2(.6), vec2(1.5), aa); bool ground = vU.y < A.y * 1.15 && vB.z > .5, far = blur >= 1.;
     vec2 hw = A.zw; if (ground) { hw = vec2(.44, .40); } 
     vec3 T = normalize(cross(vec3(0., 1., 0.), vN)); vec3 rd = vec3(dot(wv, T), wv.y, max(-dot(wv, vN), .06)); vec2 sl = rd.xy / rd.z; 
     vec2 e = abs(f) - hw; vec2 cov = 1. - smoothstep(-aa * .5, aa * .5 + 1e-4, e); cov = mix(min(vec2(1.), 2. * hw), cov, det2); float win = cov.x * cov.y; /* rows of floors stay when the single windows are gone */
-    vec4 tw = texture(tilesC, vec3(vU / 4.2, B.w)); vec4 tn = texture(tilesN, vec3(vU / 4.2, B.w)); vec3 wall = tint * (.55 + .9 * dot(tw.rgb, vec3(.4)));
+    vec4 tw = texture(tilesC, vec3(vU / 4.2, B.w)); vec3 wall = tint * (.55 + .9 * dot(tw.rgb, vec3(.4)));
     // rain and soot run down from every sill, more at the bottom
     float st1 = texture(tilesC, vec3(vU.x / 7.3, vU.y / 61., 2.)).r; wall *= .80 + .34 * st1; 
+    if (far) { // every window is smaller than a point: the same sums, without what is too small to be seen (frames, rooms, crooked panes, relief)
+      float glass = win, sd2 = B.x > .1 ? .55 : 1.; diffuseColor.rgb = wall; roughnessFactor = .62 + .3 * textureLod(tilesN, vec3(vU / 4.2, B.w), 9.).b; metalnessFactor = 0.;
+      if (st < 2) { diffuseColor.rgb = tint * .5; glass *= 1. - .62 * mix(.22, smoothstep(.36 - aa.y * .5, .42 + aa.y * .5, abs(f.y)), det2.y); }
+      float ff = step(1.5, cell.y), ph = (cell.y + f.y + .5) / 13. + seed * 7., pa = aa.y / 13., plant = (1. - smoothstep(.055 - pa, .055 + pa + .004, abs(fract(ph) - .5))) * (1. - smoothstep(.15, .5, pa)), bx = (cell.x + f.x + .5) / 5., ba = aa.x / 5., pier = (1. - smoothstep(.06 - ba * .5, .06 + ba * .5 + .004, abs(fract(bx) - .5))) * (1. - smoothstep(.2, .7, ba)); glass *= 1. - ff * max(plant * .7, pier * .5); diffuseColor.rgb *= 1. - ff * plant * .35;
+      if (glass > .01) {
+        vec3 room; if (night > .95) { // after dark single windows must still glitter from miles away: they join into groups, each lit or not
+          vec2 gs = exp2(max(floor(log2(max(aa * 1.7, 1e-3))) + 1., 0.)), g0 = floor(q / gs), g1 = floor(q / gs / 2.); float mx_ = fract(max(log2(max(aa.x, aa.y) * 1.7), 0.)), lp_ = B.z * 1.15 * (.45 + 1.1 * h1(vec2(seed * 77., floor(q.y / 9.)))); float o0, o1; vec3 k0 = roomCol(g0, seed, o0, lp_), k1 = roomCol(g1, seed, o1, lp_); room = mix(k0 * o0, k1 * o1, mx_) * .80 + .02 * air[5]; }
+        else room = vec3(.9, .66, .42) * B.z * night * .5;
+        room *= ground ? 1.785 : 1.05; vec3 gt = st == 1 ? vec3(1.0, .80, .58) : st == 0 ? vec3(.80, .93, 1.0) : vec3(.9, .96, 1.), r = reflect(wv, vN); float c0 = max(-dot(wv, vN), 0.), F = B.y + (1. - B.y) * pow(1. - c0, 5.); r.y += .004;
+        float sk = .06 + .10 * (1. - smoothstep(60., 260., up)), cityR = 1. - smoothstep(sk - .012, sk + .172, r.y); vec3 hz = hazeCol(r), rs = mix(r.y > 0. ? skyAt(r, 4.5) : hz * .5, hz * vec3(.34, .33, .36) + night * vec3(.04, .028, .016), cityR * .92);
+        float sg = pow(max(dot(r, sunDir), 0.), 2400.) * 420. * sd2 * (1. - cityR); totalEmissiveRadiance += (room * (1. - F) * mix(vec3(1.), gt, .6) + rs * F * gt) * glass; glassy = sg * glass * F * 6.; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.012), glass); roughnessFactor = mix(roughnessFactor, .5, glass); occS *= 1. - glass; }
+      if (B.x > .1) sunVis *= mix(1., .55, win);
+    } else {
+    vec4 tn = textureGrad(tilesN, vec3(vU / 4.2, B.w), dU / 4.2, dV / 4.2);
     float rec = B.x; vec2 p2 = f * A.xy + sl * rec; vec2 lim = hw * A.xy; vec2 o = abs(p2) - lim; float inside = det * step(max(o.x, o.y), 0.); float glass = win * mix(1., inside, step(.02, rec) * det); float reveal = win - glass; 
     float sd2 = 1.; if (rec > .1) { vec3 sL = vec3(dot(sunDir, T), sunDir.y, dot(sunDir, vN)); if (sL.z > .02) { vec2 s2 = p2 + sL.xy / sL.z * rec; vec2 os = abs(s2) - lim; sd2 = 1. - step(0., max(os.x, os.y)); } else sd2 = 0.; sd2 = mix(.55, sd2, det); }
     diffuseColor.rgb = mix(wall, wall * .62, reveal); roughnessFactor = mix(.62 + .3 * tn.b, .5, reveal); occ *= 1. - .35 * reveal; metalnessFactor = 0.;
@@ -65,7 +87,7 @@ vec3 roomCol(vec2 cell, float sd, out float on, float lp) { float a = h2(vec3(ce
     if (rec > .1) sunVis *= mix(1., sd2, win);
     if (st == 4) { float rail = win * step(f.y * A.y, -A.y * .5 + 1.05 + .3) * det; vec2 fr = abs(fract(vU * vec2(8., 1.)) - .5); float bars = smoothstep(.30, .34, fr.x); diffuseColor.rgb = mix(diffuseColor.rgb, tint * .75, rail * .35 * bars); totalEmissiveRadiance *= 1. - rail * .35 * bars; float slab = smoothstep(.41, .44, abs(f.y)) * det; diffuseColor.rgb = mix(diffuseColor.rgb, wall * 1.12, slab); }
     // relief of the wall itself, near by only
-    vec3 bn = tn.xyz * 2. - 1.; vec3 nn = normalize(vN + (T * bn.x + vec3(0., 1., 0.) * bn.y) * .55 * (1. - glass) * det); normal = normalize((viewMatrix * vec4(nn, 0.)).xyz);
+    vec3 bn = tn.xyz * 2. - 1.; vec3 nn = normalize(vN + (T * bn.x + vec3(0., 1., 0.) * bn.y) * .55 * (1. - glass) * det); normal = normalize((viewMatrix * vec4(nn, 0.)).xyz); }
   } else if (kind < 1.5) { vec4 a = texture(tilesC, vec3(wp.xz / 7., 5.)), b = texture(tilesC, vec3(wp.zx / 41., 2.)); diffuseColor.rgb = tint * (.4 + a.rgb) * (.55 + .7 * b.r); roughnessFactor = .9; vec3 bn = texture(tilesN, vec3(wp.xz / 7., 5.)).xyz * 2. - 1.; normal = normalize((viewMatrix * vec4(normalize(vec3(bn.x * .5, 1., bn.y * .5)), 0.)).xyz); }
   else if (kind < 2.5) { vec4 a = texture(tilesC, vec3(vU / 3.1 + seed, 6.)); diffuseColor.rgb = tint * (.62 + .9 * a.r); roughnessFactor = .55; if (seed > .5) { float sl = smoothstep(.25, .35, abs(fract(vU.y * 3.) - .5)); diffuseColor.rgb *= mix(1., mix(.45, 1., sl), 1. - smoothstep(.2, .5, fw.y * 3.)); } }
   else if (kind < 3.5) { diffuseColor.rgb = vec3(.02); totalEmissiveRadiance += tint * 6.; }
@@ -88,7 +110,7 @@ export const facade = (uniforms) => lit(new THREE.MeshStandardMaterial({ roughne
 export function buildCity(scene, mat) {
   const S = 512, tiles = new Map(), clut = new Map(), get = (m, x, z) => { const k = Math.floor(x / S) * 1000 + Math.floor(z / S); let b = m.get(k); if (!b) m.set(k, b = new Kit(new Bag())); return b; }, beacons = [], H = makeHouses(rand(4242), STYLES, beacons);
   for (const b of BUILD) { const x = (b.x0 + b.x1) / 2, z = (b.z0 + b.z1) / 2; (H[b.kind] || H.lot)(b, get(tiles, x, z), get(clut, x, z)); }
-  const G = new THREE.Group(), near = new THREE.Group(), all = (m, to) => { for (const k of m.values()) { const o = k.g.mesh(mat); if (o) to.add(o); } }; all(tiles, G); all(clut, near); G.name = 'city'; near.name = 'clutter'; scene.add(G, near);
+  const G = new THREE.Group(), near = new THREE.Group(), all = (m, to) => { for (const k of m.values()) { const o = k.g.mesh(mat, true); if (o) to.add(o); } }; all(tiles, G); all(clut, near); G.name = 'city'; near.name = 'clutter'; scene.add(G, near);
   return { walls: G, clutter: near, mat, beacons };
 }
 // The surface textures of the city in two stacks, so that one material can use them all.

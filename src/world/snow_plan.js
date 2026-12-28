@@ -7,8 +7,8 @@ const put = (x, z, hx, hz, h, o = {}) => { solids.add({ x0: x - hx, x1: x + hx, 
 const shed = (x, z, w, d, h, o = {}) => { SHEDS.push({ x, z, w, d, h, s: r(), ...o }); put(x, z, w / 2, d / 2, h, o.arch ? { big: 1 } : {}); };
 // ---------- the village: chalets along two streets, a church on the square
 {
-  const hit = (x, z, w, d) => HOUSES.some((h) => Math.abs(h.x - x) < (h.w + w) / 2 + 7 && Math.abs(h.z - z) < (h.d + d) / 2 + 7) || Math.abs(x - CHURCH.x) < w / 2 + 28 && Math.abs(z - CHURCH.z) < d / 2 + 22;
-  for (let i = 0; i < 2600 && HOUSES.length < 92; i++) { const w = rr(10, 15), d = rr(9, 13), x = rr(VILLAGE.x0 + 12, VILLAGE.x1 - 12), z = rr(VILLAGE.z0 + 12, VILLAGE.z1 - 12); if (roadGap(x, z) < Math.max(w, d) / 2 + 3.5 || hit(x, z, w, d) || kept(x, z, 10)) continue; const h = rr(5.4, 8.6); HOUSES.push({ x, z, w, d, h, s: r(), n: HOUSES.length }); put(x, z, w / 2, d / 2, h + 2.4); }
+  const hit = (x, z, w, d) => HOUSES.some((h) => Math.abs(h.x - x) < (h.w + w) / 2 + 4.5 && Math.abs(h.z - z) < (h.d + d) / 2 + 4.5) || Math.abs(x - CHURCH.x) < w / 2 + 28 && Math.abs(z - CHURCH.z) < d / 2 + 22;
+  for (let i = 0; i < 2600 && HOUSES.length < 92; i++) { const w = rr(10, 15), d = rr(9, 13), a = r() * 6.2832, q = HOUSES.length < 78 ? 26 + 170 * Math.pow(r(), .7) : rr(150, 300) /* close round the church, a few farms further out */, x = CHURCH.x + Math.cos(a) * q * 1.15, z = CHURCH.z + Math.sin(a) * q; if (x < VILLAGE.x0 + 12 || x > VILLAGE.x1 - 12 || z < VILLAGE.z0 + 12 || z > VILLAGE.z1 - 12 || roadGap(x, z) < Math.max(w, d) / 2 + 3.5 || hit(x, z, w, d) || kept(x, z, 10)) continue; const h = rr(5.4, 8.6); HOUSES.push({ x, z, w, d, h, s: r(), n: HOUSES.length }); put(x, z, w / 2, d / 2, h + 2.4); }
   put(CHURCH.x + 9, CHURCH.z, 14, 8, 15); put(CHURCH.x - 9, CHURCH.z, 4.5, 4.5, CHURCH.h);
 }
 // ---------- the airfield: sheds with round roofs, a small tower, banks of cleared snow beside the runway

@@ -5,7 +5,7 @@ export const SUN = new THREE.Vector3(), aimSun = (el, az) => { el *= Math.PI / 1
 export const U = {
   sky: { value: null }, noise3: { value: null }, sunDir: { value: SUN }, sunCol: { value: new THREE.Color(1, .60, .30).multiplyScalar(7.2) },
   sunMap: { value: null }, sunMat: { value: new THREE.Matrix4() }, sunTexel: { value: 1 }, time: { value: 0 }, haze: { value: new THREE.Vector4(1 / 11500, 1 / 850, 1, Math.atan2(SUN.z, SUN.x)) }, air: { value: Array.from({ length: 16 }, () => new THREE.Vector3(.4, .4, .4)) },   // haze: density at sea level, 1 / scale height, strength, where the middle of the sky picture lies
-  jetMap: { value: null }, jetMat: { value: new THREE.Matrix4() }, flash: { value: new THREE.Vector4(0, 0, 0, 0) }, flashCol: { value: new THREE.Color(0, 0, 0) }, clip: { value: -1e4 },
+  jetMap: { value: null }, jetMat: { value: new THREE.Matrix4() }, flash: { value: new THREE.Vector4(0, 0, 0, 0) }, flashCol: { value: new THREE.Color(0, 0, 0) },
   pad: { value: new THREE.Vector4(0, 0, -1, -1) },   // the levelled field of an enemy base: middle, half sizes. No trees there
   wet: { value: 0 },   // how wet the streets are after rain, 0 to 1
   motor: { value: [new THREE.Vector4(), new THREE.Vector4()] },   // the two missile motors that light our jet most: where, how strong
@@ -48,17 +48,22 @@ export const WET_GLSL = /* glsl */`uniform float wet;
 void rain_(vec2 q, float hard, vec3 flat_, inout vec3 c, inout float ro, inout vec3 n, inout vec3 em) { float k = wet * hard, a = texture(noise3, vec3(q / 47., .15)).r * .52 + texture(noise3, vec3(q / 11.3, .55)).r * .33 + texture(noise3, vec3(q / 2.9, .8)).r * .15, pud = smoothstep(.49, .61, a) * k; c *= 1. - .48 * k - .12 * pud; ro = mix(ro, mix(.36, .05, pud), k); n = normalize(mix(n, flat_, max(pud * .97, k * .4))); em *= 1. + 1.1 * k * (.45 + pud); }
 `;
 export const quality = { soft: true };
+// A mirror must not show what is below its surface. Its camera's near plane is laid onto the surface, so the graphics chip cuts it off by itself. (This used to be a discard in every material, which kept the chip from skipping hidden points early in every picture.)
+export function cutBelow(cam, y) {   // cam: the mirrored camera, below y, matrices set. Only the depth row of the projection changes
+  const M = cam.matrixWorld.elements, P = cam.projectionMatrix.elements, a = M[1], b = M[5], c = M[9], d = M[13] - y; if (d > -.01) return;
+  const k = 2 / (a * (Math.sign(a) + P[8]) / P[0] + b * (Math.sign(b) + P[9]) / P[5] - c + d * (1 + P[10]) / P[14]); P[2] = a * k; P[6] = b * k; P[10] = c * k + 1; P[14] = d * k;
+}
 /* o.vpars, o.vert (after begin_vertex: change `transformed`), o.wvert (after project_vertex), o.pars, o.surf (after the normal map: diffuseColor, roughnessFactor, metalnessFactor, normal, totalEmissiveRadiance, occ), o.uniforms, o.jet, o.noshadow, o.unlit */
 export function lit(mat, o = {}) {
   mat.fog = false; mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { sky: U.sky, sunDir: U.sunDir, sunCol: U.sunCol, sunMap: U.sunMap, sunMat: U.sunMat, sunTexel: U.sunTexel, time: U.time, haze: U.haze, air: U.air, jetMap: U.jetMap, jetMat: U.jetMat, flash: U.flash, flashCol: U.flashCol, noise3: U.noise3, clipY: U.clip, ...(o.jet ? { motor: U.motor } : {}) }, o.uniforms || {});
+    Object.assign(sh.uniforms, { sky: U.sky, sunDir: U.sunDir, sunCol: U.sunCol, sunMap: U.sunMap, sunMat: U.sunMat, sunTexel: U.sunTexel, time: U.time, haze: U.haze, air: U.air, jetMap: U.jetMap, jetMat: U.jetMat, flash: U.flash, flashCol: U.flashCol, noise3: U.noise3, ...(o.jet ? { motor: U.motor } : {}) }, o.uniforms || {});
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float time;\n' + (o.vpars || ''));
     if (o.nvert) sh.vertexShader = sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + o.nvert);
     if (o.vert) sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + o.vert);
     if (o.wvert) sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n' + o.wvert);
     let f = sh.fragmentShader;
-    f = f.replace('#include <common>', `#include <common>\n#define USE_LIT\n${quality.soft ? '#define SOFT' : ''}\nuniform float time, clipY; uniform vec4 flash; uniform vec3 flashCol; uniform highp sampler3D noise3;\n${SKY_GLSL}${SHADOW}${o.jet ? JETSH + 'uniform vec4 motor[2];' : ''}\n${o.pars || ''}`);
-    f = f.replace('#include <map_fragment>', `vec3 wp = cameraPosition - (vec4(vViewPosition, 0.) * viewMatrix).xyz; if (wp.y < clipY) discard; vec3 wv = normalize(wp - cameraPosition); float occ = 1., occS = 1., sunVis = 1.;\n${o.pre || ''}\n#include <map_fragment>`);
+    f = f.replace('#include <common>', `#include <common>\n#define USE_LIT\n${quality.soft ? '#define SOFT' : ''}\nuniform float time; uniform vec4 flash; uniform vec3 flashCol; uniform highp sampler3D noise3;\n${SKY_GLSL}${SHADOW}${o.jet ? JETSH + 'uniform vec4 motor[2];' : ''}\n${o.pars || ''}`);
+    f = f.replace('#include <map_fragment>', `vec3 wp = cameraPosition - (vec4(vViewPosition, 0.) * viewMatrix).xyz; vec3 wv = normalize(wp - cameraPosition); float occ = 1., occS = 1., sunVis = 1.;\n${o.pre || ''}\n#include <map_fragment>`);
     f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n vec3 wn = normalize((vec4(nonPerturbedNormal, 0.) * viewMatrix).xyz);\n${o.surf || ''}\n${o.noshadow ? '' : 'sunVis *= sunShadow(wp, wn);'}\n${o.jet ? 'sunVis *= jetShadow(wp, wn);' : ''}`);
     // an explosion lights up what is around it
     f = f.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n if (flash.w > 0.) { vec3 fl = flash.xyz - wp; float fd = dot(fl, fl); vec3 fn = normalize((vec4(normal, 0.) * viewMatrix).xyz); reflectedLight.directDiffuse += diffuseColor.rgb * flashCol * (.25 + .75 * max(dot(fn, normalize(fl)), 0.)) * flash.w / (1. + fd / 900.); }${o.jet ? MOTOR : ''}\n vec3 rn = normalize((vec4(normal, 0.) * viewMatrix).xyz);${o.jet ? '' : ' reflectedLight.indirectDiffuse += diffuseColor.rgb * air[11] * exp(-max(wp.y - 6., 0.) * .045) * (1. - .8 * abs(rn.y)) * step(abs(wp.x), 3300.) * step(abs(wp.z), 3100.);'}\n reflectedLight.indirectDiffuse *= occ; reflectedLight.indirectSpecular *= occS * occ;`);
