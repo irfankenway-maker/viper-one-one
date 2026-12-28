@@ -406,4 +406,30 @@ V: There are doors under it, and they are moving. | S: That is the launch hall. 
 # boss_down_carrier
 S: Broodwing is breaking up, and the drones are falling with it! Get clear, Viper! | V: Clear. It is raining airplanes.
 V: No more eggs from that one. | S: The whole sky just went quiet. Fine work, Viper.
+# boss_in_crawler
+S: Viper, the goods yard is shaking. That is no train. Codename Goliath, a battleship on tracks! | V: Somebody forgot the sea.
+S: Its big gun needs time to charge. When the barrel glows, turn away, and watch the shell come! | V: Glow means go. Understood.
+S: Goliath is rolling toward the station. Break its tracks and it stays where it is! | V: Then I start at its feet.
+# boss_half_crawler
+S: It is dragging one side, Viper. Half of its guns are quiet! | V: And the other half are cross with me.
+V: Armour plates all over the yard. | S: We can hear them land from here. Keep hitting it!
+# boss_core_crawler
+S: The lids on its back are open. That is the reactor, Viper, straight down! | V: Lining up from above.
+V: Something is glowing behind the tower. | S: That is its heart. Put everything you have in there!
+# boss_down_crawler
+S: The reactor is running away! Climb, Viper, climb! | V: Climbing! Do not wait for me!
+V: Goliath has stopped. For good, I think. | S: The yard will need a very big tow truck. Well done, Viper.
+# boss_in_cannon
+S: Viper, there is a fort in the bay, and it is pointing at you. Codename Skybreaker! | V: That is not a lighthouse, then.
+S: The dome stops everything we have. Three generators feed it. Take them out first! | V: Generators first. Then we talk to the gun.
+S: See the red line? That is where Skybreaker aims. When it stops moving, be somewhere else! | V: I like being somewhere else.
+# boss_half_cannon
+S: Half the fort is burning. Watch the vents, they open after every shot! | V: So I let it shoot at me. Great plan.
+V: It fires, it opens up, I go in. | S: That is the rhythm, Viper. Keep to it!
+# boss_core_cannon
+S: It cannot cool down any more. The breech is open, right behind the barrel! | V: Coming in from the back.
+V: The whole tower is glowing. | S: Then it is nearly over. Hit the breech!
+# boss_down_cannon
+S: The charge has nowhere to go! Get away from that tower! | V: Already leaving!
+V: Skybreaker is down. The bay is quiet. | S: Quiet looks good on it. Nice work, Viper.
 `;

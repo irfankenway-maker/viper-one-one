@@ -57,6 +57,14 @@ export const SORTIES = [
     { k: 'ground', at: 'rail', friends: HAMMER, foes: [[0, { aa: 1, apc: 1, tech: 1 }], [16, { tank: 1, tech: 1, inf: 1 }]], jets: [[12, 1]], say: 'ground_in', clear: 'ground_clear', obj: 'CLEAR THE GOODS YARD', done: 'GOODS YARD CLEAR' },
     both('avenue', 2, [[0, { tech: 2 }], [18, { aa: 1, tech: 1 }]], { jets: [[0, 2], [22, 1]] }),
     { k: 'boss', boss: 'carrier', n: 1, jets: [[75, 1]], obj: 'BRING DOWN THE BROODWING', done: 'THE BROODWING IS DOWN' }] },
+  { id: 'goliath', boss: 'crawler', name: 'GOLIATH', place: 'The goods yard', brief: 'A battleship on tracks is rolling through the goods yard. Its great gun needs four seconds to charge and its shell is slow, so watch for the glow and turn. Break three tracks to stop it and silence the great gun, then strip its guns until the reactor opens.', suggest: ['agm', 'bomb', 'rkt'], arc: [
+    { k: 'ground', at: 'avenue', friends: { ...HAMMER, tank: 1 }, foes: [[0, { tank: 2, apc: 1, aa: 1 }], [13, { sam: 1, tech: 2 }], [26, { tank: 2, ammo: 1 }]], jets: [[12, 1], [30, 1]], say: 'br_2', clear: 'br_2c', obj: 'STOP THE COLUMN ON THE AVENUE', done: 'THE AVENUE IS CLEAR' },
+    both('south', 2, [[0, { fuel: 2, tech: 1, aa: 1 }], [15, { apc: 2, ammo: 1 }]], { obj: 'BURN ITS FUEL AND DOWN ITS FIGHTERS', done: 'THE GIANT IS ON ITS OWN' }),
+    { k: 'boss', boss: 'crawler', n: 1, jets: [[70, 1]], obj: 'STOP GOLIATH IN THE GOODS YARD', done: 'GOLIATH HAS STOPPED FOR GOOD' }] },
+  { id: 'skybreaker', boss: 'cannon', name: 'SKYBREAKER', place: 'Merrin Bay', brief: 'A rail gun on a tower in the bay, under a dome no weapon gets through. Break the three shield generators around it first. A red line shows where it aims: when the line stops moving, turn away. After every shot its cooling vents open for a few seconds.', suggest: ['agm', 'rkt', 'bomb'], arc: [
+    { k: 'ground', at: 'stadium', friends: ANCHOR, foes: [[0, { aa: 2, tech: 1 }], [14, { sam: 1, tech: 2 }], [26, { apc: 2, ammo: 1 }]], jets: [[12, 1]], say: 'ground_in', clear: 'ground_clear', obj: 'OPEN THE WAY TO THE BAY', done: 'THE WAY TO THE BAY IS OPEN' },
+    both('stadium', 2, [[0, { radar: 1, tech: 1, aa: 1 }], [16, { apc: 1, ammo: 1 }]], { friends: ANCHOR, obj: 'BLIND ITS RADAR AND DOWN ITS FIGHTERS', done: 'SKYBREAKER HAS LOST ITS SPOTTERS' }),
+    { k: 'boss', boss: 'cannon', n: 1, jets: [[70, 1]], obj: 'SILENCE SKYBREAKER', done: 'SKYBREAKER IS SILENT' }] },
   // bases that are made up anew every time
   ...RAIDS,
 ];
