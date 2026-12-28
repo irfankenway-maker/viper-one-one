@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 export const PARTS = 24;
 // what a face is made of
-export const M = { paint: 0, metal: 1, glass: 2, lamp: 3, deck: 4, bottom: 5, hot: 6, dark: 7, gut: 8, mark: 9 };
+export const M = { paint: 0, metal: 1, glass: 2, lamp: 3, deck: 4, bottom: 5, hot: 6, dark: 7, gut: 8, mark: 9, belt: 10, coil: 11 };
 export const { sin, cos, PI, abs, min, max, sign, pow, hypot } = Math; export const sg = (v) => v < 0 ? -1 : 1, clamp = (v, a, b) => max(a, min(b, v)), sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = (a) => { const l = hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 // a smooth line through a table of [t, value, value...]
 export const line = (T) => (t) => { let i = 0; while (i < T.length - 2 && t > T[i + 1][0]) i++; const a = T[max(0, i - 1)], b = T[i], c = T[i + 1], d = T[min(T.length - 1, i + 2)], h = c[0] - b[0], u = clamp((t - b[0]) / h, 0, 1), o = []; for (let k = 1; k < b.length; k++) { const s = (c[k] - b[k]) / h, s0 = b === a ? s : (b[k] - a[k]) / (b[0] - a[0]), s1 = c === d ? s : (d[k] - c[k]) / (d[0] - c[0]), m0 = s0 * s <= 0 ? 0 : 2 * s0 * s / (s0 + s), m1 = s1 * s <= 0 ? 0 : 2 * s1 * s / (s1 + s); /* never swings past its points */ o.push(b[k] * (1 + 2 * u) * (1 - u) ** 2 + m0 * h * u * (1 - u) ** 2 + c[k] * u * u * (3 - 2 * u) + m1 * h * u * u * (u - 1)); } return o; };
