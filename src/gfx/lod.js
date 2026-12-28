@@ -24,11 +24,11 @@ export class Ease {
   constructor() { this.reset(); }
   reset() { this.want = 1; this.gaps = []; this.span = 0; this.good = 0; this.vain = 0; this.rest = 0; this.low = 1; DETAIL.v = 1; }
   // real: seconds since the last picture; full: seconds a picture may take; chip, work: ms the graphics chip and the processor need, chip 0 when nobody tells
-  step(real, dt, { full, chip, work, tick = 16.7, on }) {
+  step(real, dt, { full, chip, work, tick = 16.7, known = false, on }) {
     if (!on) { if (this.want < 1 || DETAIL.v < 1) this.reset(); return DETAIL.v; }
     this.gaps.push(real); this.span += real; if (this.span >= .25 && this.gaps.length > 5) {
       const g = this.gaps, late = g.filter((x) => x > full + tick * .0007).length / g.length, ms = full * 1000, need = Math.max(chip, work), told = chip > 0 || work > ms * .85, mean = this.span / g.length; this.gaps = []; this.span = 0; this.rest = Math.max(0, this.rest - .25);
-      if (late > .08 && (told ? need > ms * .5 : mean > full * 1.08 && !this.rest)) { this.want = Math.max(.7, this.want - (late > .25 || need > ms * 1.1 ? .2 : .1)); this.good = 0; if (!told && this.want <= .7 && ++this.vain > 10) { this.vain = 0; this.rest = 40; } }   // half a picture did not help: something else holds them back, so the detail comes back
+      if (late > .08 && (told ? need > ms * (known ? .62 : .5) : mean > full * 1.08 && !this.rest)) { this.want = Math.max(.7, this.want - (late > .25 || need > ms * 1.1 ? .2 : .1)); this.good = 0; if (!told && this.want <= .7 && ++this.vain > 10) { this.vain = 0; this.rest = 40; } }   // half a picture did not help: something else holds them back, so the detail comes back
       else if (late < .03 && need < ms * .8) { if (++this.good > 10) this.want = Math.min(1, this.want + .02); if (this.want > .75) this.vain = 0; } else this.good = this.rest ? this.good + 1 : 0;
       if (this.rest) this.want = Math.min(1, this.want + .02);
     }
