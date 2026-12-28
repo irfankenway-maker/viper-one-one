@@ -27,7 +27,7 @@ const keep = () => { me.war = war; write('fleet', fleet); write('records', rec.d
 const raws = {}, rawJet = (id) => (raws[id] ||= loadJet(id, coarse).catch((e) => { delete raws[id]; throw e; }));
 const fetchJet = (id) => bay[id] ? Promise.resolve(bay[id]) : (bay['_' + id] ||= rawJet(id).then((s) => (bay[id] = new Jet(s))).catch((e) => { delete bay['_' + id]; throw e; }));
 // each aircraft has its own cockpit, built when that aircraft is first chosen. Until it is ready the old one stays
-const CABS = { f35: () => import('./models/cockpit35.js').then((m) => m.Cockpit35), f18: () => import('./models/cockpit18.js').then((m) => m.Cockpit18) };
+const CABS = { su37: () => import('./models/cockpit37.js').then((m) => m.Cockpit37), f35: () => import('./models/cockpit35.js').then((m) => m.Cockpit35), f18: () => import('./models/cockpit18.js').then((m) => m.Cockpit18) };
 async function sit(j, id) { if (!j.cab) { const C = await (j.cabJob ||= CABS[id]().then(async (K) => { const q = new K(scene.environment, r, coarse ? 768 : 1024); await q.ready; return q; })); j.cab = C; } await (j.cab.hot ||= pipe.warm(j.cab).catch(() => {})); if (jet === j && pit !== j.cab) { pit = j.cab; day.seat(pit); } }
 async function mount(id) { let n; try { n = await fetchJet(id); } catch { ui.toast('This aircraft could not be loaded. Check the connection and try again'); if (fleet.cur === id && hud.jet !== id && state !== 'fly') { board(hud.jet); if (/hangar|jets|title/.test(ui.page || '')) ui.open(ui.page); } return false; } if (fleet.cur !== id) return false; swap(n, id); await sit(n, id).catch((e) => { delete n.cabJob; console.warn('cockpit', e); }); return true; }
 // puts another model in the place of this one, in the hangar or in the sky
