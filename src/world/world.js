@@ -15,7 +15,7 @@ export async function buildWorld(renderer, { tile = 512, shadow = 4096 } = {}) {
     const war = w.war = buildWar(land, w.props.life, w), pu = w.props.update; w.rubble = land.getObjectByName('rubble'); w.update = war.update;     // fires and falling debris: called on every step while flying, o = { cam, fl, c, fx, audio }
     w.damage = war.damage;                     // an explosion at p: power 1 is a missile, 3 a bomb. Marks the nearest house, for the whole sortie
     w.repair = war.repair;                     // a new sortie: the city as it was
-    w.props.update = (cam, t, scale) => { w.props.life.now = t; war.flush(); pu(cam, t, scale); }; const k = w.lights?.dark || 0; w.lights = buildLights(land, w); w.lights.on(k); scene.add(land); if (w.base) { w.aimShadow(); w.bakeShadow(); } return true;
+    w.props.update = (cam, t, scale) => { w.props.life.now = t; war.flush(); pu(cam, t, scale); }; const k = w.lights?.dark || 0; w.lights = buildLights(land, w); w.lights.on(k); scene.add(land); if (w.base) w.aimShadow(); /* the light, day.js, draws the shadow */ return true;
   };
   w.go('city'); w.aimShadow(); w.base = buildBase(scene, w);
   return w;
