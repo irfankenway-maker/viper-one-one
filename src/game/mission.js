@@ -39,7 +39,7 @@ export class Mission {
       if (this.t > 16 && !this.talked && this.t < 50 && n) { this.talked = true; r.say('foe_ground'); }
       if (s.k === 'last') { if (g && g.state === 'wait' && this.t > s.hold) { g.state = 'go'; this.say('plane_go'); } if (g?.state === 'go' && g.t > 13) { g.state = 'away'; c.emit('friendsaved', g); this.clear(); } else if (!s.foes[this.w] && !n && g?.state === 'wait' && this.t < s.hold - 2) this.t = Math.max(this.t, s.hold - 2); return; }
       // nobody waits for the last truck: tired crews give up after a minute, and our own people finish what is left
-      if (!nx && this.t > 58 + (s.wait || 0) && !this.tired) { this.tired = true; for (const q of c.alive) q.hp = Math.min(q.hp, q.max * .5); } if (!nx && this.t > 70 + (s.wait || 0) && n && s.k !== 'last') { this.t -= 3; c.kill(c.alive[0], 'friend'); }
+      if (!nx && this.t > 58 + (s.wait || 0) && !this.tired) { this.tired = true; for (const q of c.alive) if (q.bi === undefined) q.hp = Math.min(q.hp, q.max * .5); } if (!nx && this.t > 70 + (s.wait || 0) && n && s.k !== 'last') { const q = c.alive.find((q) => q.bi === undefined); /* the buildings of an enemy base are the player's own job */ if (q) { this.t -= 3; c.kill(q, 'friend'); } }
       if (!nx && n === 1) this.final_(); if (!n && !nx) this.clear(); return; }
     this.talk -= dt; if (this.talk < 0 && n) { this.talk = 20 + Math.random() * 10; const A = c.targets.some((t) => t.ace); r.say(A ? 'ace_talk' : 'enemy_talk'); } if (n === 1 && s.n > 1 && !this.lastSaid) { this.lastSaid = true; r.say(c.alive[0].ace ? 'ace_alone' : 'last_one'); } if (n === 1) this.final_(); if (!n) this.clear(); }
   // the last one of the whole sortie: worth a camera of its own
