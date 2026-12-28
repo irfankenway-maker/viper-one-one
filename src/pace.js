@@ -57,7 +57,7 @@ export class Pace {
     this.mean += (real - this.mean) * 0.04; this.owed += real - this.mean; const k = Math.max(-this.mean * 0.15, Math.min(this.mean * 0.15, this.owed * 0.06)); this.owed -= k; return this.mean + k;
   }
   // After a pause: nothing about the screen has changed, so the first picture already has the right beat.
-  go() { if (this.tick && this.panel && !this.hear && !this.try) { this.gaps = []; this.full = []; this.prev = this.came = this.next = 0; } else this.ask(); }
+  go() { if (this.tick && !this.hear && !this.try) { this.gaps = []; this.full = []; this.prev = this.came = this.next = 0; } else this.ask(); }
   get looking() { return !this.tick || this.hear > 0 || this.try > 0; }
   // For Sharp: the browser's beat when it is not the screen's.
   get loose() { return this.tick && Math.abs((this.real * this.tick) / 1000 - 1) > 0.03 ? this.tick / 1000 : 0; }
