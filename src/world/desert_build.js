@@ -5,7 +5,7 @@ import { TANKS, SPHERES, COLS, FRAMES, FURN, RACKS, CLUTTER, POSTS, BUSHES, COOL
 const Y = QUAY, WHITE = [214, 208, 194], PALE = [190, 182, 166], STEEL = [128, 130, 130], DARK = [70, 70, 70], RUST = [128, 84, 60], YEL = [196, 150, 44], CONC = [170, 156, 136], RED = [168, 58, 40], BUFF = [190, 162, 124];
 const AMBER = [1, .62, .30], COLD = [.80, .92, 1], WARM = [1, .74, .44], ALERT = [1, .05, .02];
 // a round pipe between two points, smooth to the light
-function tube(k, a, b, r, n, col, caps = true) {
+export function tube(k, a, b, r, n, col, caps = true) {
   const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(...d) || 1; d.forEach((v, i) => { d[i] = v / L; }); const u = Math.abs(d[1]) > .9 ? [1, 0, 0] : [0, 1, 0], x = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]]; let s = x(d, u); const l = Math.hypot(...s); s = s.map((v) => v / l); const t = x(s, d), R = [[], []], N = [];
   for (let i = 0; i <= n; i++) { const w = i / n * 6.28318, c = Math.cos(w), e = Math.sin(w), m = s.map((v, j) => v * c + t[j] * e), D = k.d(m); N.push(m); for (let h = 0; h < 2; h++) { const o = h ? b : a, p = k.p(o.map((v, j) => v + m[j] * r)); R[h].push(k.g.v(...p, i / n * 6.28 * r, h * L, ...D, [7, 40, 0, 0], col, 2)); } }
   for (let i = 0; i < n; i++) k.g.i.push(R[0][i], R[0][i + 1], R[1][i + 1], R[0][i], R[1][i + 1], R[1][i]);

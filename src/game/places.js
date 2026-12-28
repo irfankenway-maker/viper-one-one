@@ -33,6 +33,18 @@ Object.assign(FIELDS, {
   d_strip: { name: 'the airstrip', o: [1300, 1640], dir: E, front: 176, w: 17, sam: [[-70, 230], [96, 250], [-60, 370]], radar: [-70, 316], truck: [[-44, 170], [50, 190], [60, 290]], guard: [40, -60], side: 1 },
   d_strip2: { name: 'the airstrip', o: [2760, 1640], dir: W, front: 176, w: 17, sam: [[70, 230], [-96, 250], [60, 370]], radar: [70, 316], truck: [[44, 170], [-50, 190], [-60, 290]], guard: [-40, -60], side: 1 },
 });
+// the Karsk Range
+Object.assign(FIELDS, {
+  s_road: { name: 'the valley road', o: [-690, 0], dir: W, front: 190, w: 8, sam: [[62, 230], [-60, 180], [66, 380]], radar: [56, 320], truck: [[6, 216], [-6, 240], [8, 290]], guard: [30, -60], side: 1 },
+  s_rail: { name: 'the viaduct', o: [930, 0], dir: E, front: 190, w: 8, sam: [[-60, 220], [58, 190], [-62, 360]], radar: [56, 330], truck: [[6, 216], [-6, 240], [8, 290]], guard: [-28, -50], side: 1 },
+  s_village: { name: 'Velm', o: [400, 330], dir: W, front: 186, w: 14, sam: [[60, 230], [-62, 240], [0, 400]], radar: [30, 350], truck: [[-34, 170], [36, 190], [20, 300]], guard: [34, -10], side: 1 },
+  s_radar: { name: 'the radar shelf', o: [90, -1240], dir: W, front: 180, w: 12, sam: [[-60, 220], [60, 240], [-50, 390]], radar: [48, 340], truck: [[-36, 160], [38, 176], [-30, 300]], guard: [30, -30], side: 1 },
+  s_depot: { name: 'the depot', o: [2040, -480], dir: N, front: 180, w: 14, sam: [[-64, 260], [64, 250], [0, 400]], radar: [44, 340], truck: [[-36, 236], [38, 246], [30, 310]], guard: [-34, -40], side: 1 },
+  s_strip: { name: 'the airfield', o: [-2300, 1640], dir: E, front: 176, w: 16, sam: [[70, 230], [-66, 250], [60, 390]], radar: [64, 316], truck: [[44, 170], [-44, 190], [40, 290]], guard: [-40, -60], side: 1 },
+  s_strip2: { name: 'the airfield', o: [-1000, 1640], dir: W, front: 176, w: 16, sam: [[-70, 230], [66, 250], [-60, 390]], radar: [-64, 316], truck: [[-44, 170], [44, 190], [-40, 290]], guard: [40, -60], side: 1 },
+  s_lake: { name: 'the frozen lake', o: [-1500, -560], dir: W, front: 180, w: 15, sam: [[-80, 230], [80, 240], [0, 390]], radar: [-50, 330], truck: [[-40, 160], [42, 170], [30, 300]], guard: [40, -20], side: 1 },
+  s_saw: { name: 'the sawmill', o: [2280, 130], dir: S, front: 180, w: 11, sam: [[-66, 220], [66, 240], [40, 380]], radar: [-50, 320], truck: [[-34, 160], [36, 176], [-30, 290]], guard: [-30, -30], side: 1 },
+});
 export const land = (f, u, v) => { const [dx, dz] = f.dir; return [f.o[0] - dz * u + dx * v, f.o[1] + dx * u + dz * v]; };
 export const free = (x, z, r) => { if (Math.abs(x) < BR.wide - 2 && Math.abs(z) < BR.half + 8 + BR.ramp) return true; if (coast(x, z) < r + 3) return false; if (Math.abs(x) < BR.wide + 5 && Math.abs(z) < BR.half + 8 + BR.ramp - 20) return false; return !solids.at(x, z, r) && !solids.at(x + r, z, 1) && !solids.at(x - r, z, 1); };
 const taken = []; export const clearSpots = () => { taken.length = 0; };

@@ -432,4 +432,121 @@ V: The whole tower is glowing. | S: Then it is nearly over. Hit the breech!
 # boss_down_cannon
 S: The charge has nowhere to go! Get away from that tower! | V: Already leaving!
 V: Skybreaker is down. The bay is quiet. | S: Quiet looks good on it. Nice work, Viper.
+# hi_coldvault
+S: Viper One-One, Skywatch. Welcome to the Karsk Range. There is a depot cut into the mountain up here, and it is wide awake. | V: Then I will put it back to bed. | S: Mind the peaks on the way in.
+S: Viper, Skywatch. Every launcher on this front is loaded behind three steel doors in the east of the valley. | V: Doors can stay shut. | S: That is the plan.
+V: Skywatch, Viper One-One, entering the valley. Snow on both sides. | S: Copy, Viper. The depot is at the far end. They know you are coming.
+# cv_1
+H: Viper, Hammer. We are under the viaduct and they have the road covered! | V: Hammer, I see the arches. Stay under them. | H: Not planning to move!
+S: Viper, armor on the valley road, just past the railway bridge. | H: They are between us and the depot. | V: Not for long.
+# cv_1c
+H: Road is open past the bridge! Hammer is rolling. | V: Slowly. That is ice down there.
+S: Nothing moving at the viaduct. Good work, Viper.
+# cv_2
+S: Fighters over the sawmill, Viper, and vehicles between the log piles. | V: Two for one. Going in.
+V: I have movement at the sawmill. | S: Confirmed hostile. They have fighters on top of them.
+# cv_2c
+S: The sawmill is quiet, and so is the sky. | V: Lumber is safe. Next.
+V: Sawmill is clear. | S: Copy. Hammer can use that road now.
+# cv_3
+J: Viper, Sentry. The radar on the shelf sees everything in this valley. | V: Then it is about to see me up close. | J: Mind the cliff behind it!
+S: That station on the ridge feeds every launcher here, Viper. | V: Blind it first. Copy.
+# cv_3c
+J: The radar has stopped turning! | V: Good. I like my valleys private.
+S: Their picture is gone, Viper. The depot is on its own.
+# cv_4
+S: They are pulling out over the frozen lake, with fighters above. | V: Heavy trucks on thin ice. Brave.
+V: Skywatch, I have vehicles on the lake. | S: They are trying to run, Viper. Do not let them.
+# cv_4c
+S: Nothing left on the ice. | V: The fish can have the rest.
+V: Lake is clear. | S: Good. Only the depot is left.
+# cv_5
+H: Hammer is at the gate! Those doors are opening, Viper! | V: Then hit whatever comes out of them. I am right above you.
+S: This is the last of it, Viper. Everything they had in the mountain is coming out. | V: Saves me the trouble of going in.
+# cv_5c
+H: The yard is burning from end to end. Nobody is opening those doors again! | V: Leave a note for the next tenant.
+S: The depot is finished, Viper. The whole front will feel that.
+# win_coldvault
+S: Three doors, one very quiet mountain. Come home, Viper. | V: Climbing out. It is pretty up here, you know.
+H: Hammer is making coffee on something that is still burning. Thank you, Viper! | V: Save me a cup.
+# loss_coldvault
+S: Hammer has pulled back. The depot is still open. Break off, Viper. | V: Copy. I know the way now.
+# hi_whiteroad
+S: Viper One-One, Skywatch. The village of Velm is cut off. One road in, one road out, and they hold both ends. | V: Then I will start with one of them.
+M: Viper, this is Mercy, in Velm. We have the wounded in the church, and the snow is not letting anyone leave. | V: Mercy, Viper. Stay warm. I am on my way.
+V: Skywatch, Viper One-One. I can see a church tower. | S: That is Velm. Mercy is in there, with everybody who could not walk.
+# wr_1
+M: Viper, they are coming across the meadow, straight at the houses! | V: Mercy, get away from the windows. I have them.
+S: Vehicles west of Velm, Viper, in the open snow. | M: There are people in every one of these cellars. | V: Nobody reaches the first house.
+# wr_1c
+M: They have stopped! The children are asking who you are. | V: Tell them I was in the neighborhood.
+S: The meadow is clear. Velm is still standing.
+# wr_2
+S: Fighters over the valley road, Viper, and trucks below them. | V: Busy little road. In hot.
+V: Traffic on the valley road, and none of it is ours. | S: Clear all of it, Viper.
+# wr_2c
+S: West road is open. | V: One end down.
+V: Road is clear. | M: We can hear it from here. I mean, we can hear nothing. It is wonderful!
+# wr_3
+N: Viper, Anchor. We are at the airfield and we are not alone! | V: Anchor, heads down. I am coming along the runway.
+S: They are flying supplies into the airfield, Viper. Burn the fuel and the road runs dry. | V: Fuel first. Copy.
+# wr_3c
+N: The fuel is gone, and so are my eyebrows. | V: They grow back.
+S: Nothing lands there tonight. Good work, Viper.
+# wr_4
+S: Second column, on the ice, heading for Velm the short way. | V: Then I will meet them halfway.
+M: Viper, there are lights on the lake! | V: I see them, Mercy. Keep yours off.
+# wr_4c
+M: The lights are gone. | V: They will not be back.
+S: Lake is clear, Viper. One end of that road still belongs to them.
+# wr_5
+H: Hammer is at the viaduct with the ambulances. We need that road, Viper! | V: Hammer, wait for my call.
+S: This is the last block on the road to Velm. They are throwing everything into it. | V: Good. Then there is nothing behind it.
+# wr_5c
+H: Go, go, go! Ambulances are through! | V: Drive carefully, Hammer.
+S: The road to Velm is open from end to end.
+# win_whiteroad
+M: Everybody is on the road, Viper. Everybody. | V: That is the best thing I have heard all day.
+S: The bell in Velm is ringing. Come home, Viper. | V: I hear it. Heading back.
+# loss_whiteroad
+S: We have lost the people in Velm. Break off, Viper. | V: I was right there. I was right above them.
+# hi_thinair
+S: Viper One-One, Skywatch. Their eyes in these mountains are on a shelf above the valley. We want them closed. | V: Viper copies. How high? | S: High enough to see you now.
+S: Viper, a radar station, an airfield, and not much air. Take them in that order. | V: Keep it simple. I like it.
+V: Skywatch, Viper One-One. My warning receiver just lit up. | S: That is the station on the ridge. It has been waiting for you.
+# ta_1
+S: Launchers at the sawmill, Viper. They cover the way up to the ridge. | H: Hammer can see the smoke trails from here! | V: I will start there.
+H: Viper, Hammer. Launchers between the log piles! | V: Tally. Rolling in.
+# ta_1c
+H: Launchers are down. The sky over the mill is yours. | V: Thank you, Hammer. Going up.
+S: That opens the east side, Viper. Next step is higher.
+# ta_2
+S: Fighters coming down the valley, and guns below on the road. | V: From both sides. They are learning.
+V: Bandits over the road. | S: And friends of theirs under it, Viper. Clear both.
+# ta_2c
+S: Valley is quiet. | V: Then it is time for the ridge.
+V: That is all of them. | S: Copy. The station has nobody left to call.
+# ta_3
+J: Sentry is on the shelf! Domes in front of us, and a very long way down behind us! | V: Do not step back, Sentry.
+S: This is the station, Viper. Take the radar truck first. | J: And please aim away from the edge! | V: I always do.
+# ta_3c
+J: The shelf is ours. What a view! | V: Send me a postcard.
+S: Their radar is off the air, Viper. They are flying blind now.
+# ta_4
+S: They are trying to get helicopters off the airfield. | V: Trying is the right word.
+N: Viper, Anchor. Rotors turning at the airfield! | V: I hear you. Not one gets out.
+# ta_4c
+N: Nothing got away. | V: Nothing was going to.
+S: Sky is clear over the field, Viper.
+# ta_5
+N: Anchor is on the runway! They want it back, Viper! | V: They had their turn.
+S: Last push for the airfield, Viper. Hold it, and the mountains are ours. | V: Holding.
+# ta_5c
+N: The runway is ours! Somebody find me a shovel. | V: Clear me a parking spot.
+S: That was the last of them. The field is ours.
+# win_thinair
+S: No radar, no runway, no more surprises from the mountains. Come home, Viper. | V: Coming down for some thicker air.
+J: Sentry to Viper. You can see your trail from up here. All the way home. | V: Then wave.
+# loss_thinair
+S: The field is lost and they still see everything. Break off, Viper. | V: Copy. I will be back for that ridge.
 `;
