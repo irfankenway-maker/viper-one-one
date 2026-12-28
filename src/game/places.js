@@ -20,6 +20,19 @@ Object.assign(FIELDS, {
   rail: { name: 'the goods yard', o: [930, 2070], dir: E, front: 160, w: 15, sam: [[-56, 236], [58, 214], [56, 120]], radar: [54, 246], truck: [[30, 178], [40, 188], [-34, 172]], guard: site('rail').guard, abs: true, side: 1 },
   rail2: { name: 'the goods yard', o: [850, 2070], dir: W, front: 170, w: 15, sam: [[56, 236], [-58, 214], [-56, 120]], radar: [-54, 246], truck: [[-30, 178], [-40, 188], [34, 172]], guard: site('rail').guard, abs: true, side: 1 },
 });
+// the Hadar Basin
+Object.assign(FIELDS, {
+  d_gate: { name: 'the refinery gate', o: [1130, -20], dir: N, front: 176, w: 11, sam: [[-54, 134], [56, 150], [0, 330]], radar: [48, 300], truck: [[-40, 150], [42, 152], [30, 300]], guard: [-34, -46], side: 1 },
+  d_ref: { name: 'the refinery', o: [1500, -560], dir: W, front: 176, w: 11, sam: [[-46, 210], [48, 232], [0, 372]], radar: [-40, 318], truck: [[-34, 150], [36, 152], [6, 306]], guard: [24, -64], side: 1 },
+  d_depot: { name: 'the tank farm', o: [2460, -100], dir: N, front: 176, w: 11, sam: [[-60, 200], [62, 190], [0, 370]], radar: [40, 330], truck: [[-36, 180], [36, 190], [30, 306]], guard: [-30, -50], side: 1 },
+  d_wells: { name: 'the pump field', o: [-250, -960], dir: N, front: 176, w: 15, sam: [[-90, 220], [96, 240], [40, 372]], radar: [-60, 330], truck: [[-46, 150], [48, 166], [30, 306]], guard: [30, -60], side: 1 },
+  d_pumps: { name: 'the west pumps', o: [-1640, -1250], dir: W, front: 176, w: 15, sam: [[-90, 220], [96, 240], [40, 372]], radar: [-60, 330], truck: [[-46, 150], [48, 166], [30, 306]], guard: [30, -60], side: 1 },
+  d_hwy: { name: 'the highway', o: [-20, 0], dir: W, front: 200, w: 12, sam: [[70, 240], [-60, 180], [80, 380]], radar: [60, 330], truck: [[8, 226], [-7, 250], [8, 290]], guard: [30, -60], side: 1 },
+  d_hwy2: { name: 'the highway', o: [1260, 0], dir: E, front: 200, w: 12, sam: [[70, 240], [-60, 200], [80, 380]], radar: [60, 330], truck: [[8, 226], [-7, 250], [8, 290]], guard: [30, -60], side: 1 },
+  d_town: { name: 'Sabil', o: [-190, 500], dir: W, front: 176, w: 8, sam: [[60, 220], [-60, 240], [0, 380]], radar: [0, 350], truck: [[4, 200], [-4, 230], [4, 280]], guard: [22, -50], side: 1 },
+  d_strip: { name: 'the airstrip', o: [1300, 1640], dir: E, front: 176, w: 17, sam: [[-70, 230], [96, 250], [-60, 370]], radar: [-70, 316], truck: [[-44, 170], [50, 190], [60, 290]], guard: [40, -60], side: 1 },
+  d_strip2: { name: 'the airstrip', o: [2760, 1640], dir: W, front: 176, w: 17, sam: [[70, 230], [-96, 250], [60, 370]], radar: [70, 316], truck: [[44, 170], [-50, 190], [-60, 290]], guard: [-40, -60], side: 1 },
+});
 export const land = (f, u, v) => { const [dx, dz] = f.dir; return [f.o[0] - dz * u + dx * v, f.o[1] + dx * u + dz * v]; };
 export const free = (x, z, r) => { if (Math.abs(x) < BR.wide - 2 && Math.abs(z) < BR.half + 8 + BR.ramp) return true; if (coast(x, z) < r + 3) return false; if (Math.abs(x) < BR.wide + 5 && Math.abs(z) < BR.half + 8 + BR.ramp - 20) return false; return !solids.at(x, z, r) && !solids.at(x + r, z, 1) && !solids.at(x - r, z, 1); };
 const taken = []; export const clearSpots = () => { taken.length = 0; };
