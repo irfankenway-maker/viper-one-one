@@ -1,5 +1,5 @@
 // The sea: small waves from two moving normal fields, the sky mirrored in them, the low sun as a glitter path, the city as a soft reflection.
-import * as THREE from 'three'; import { U, SKY_GLSL } from './common.js';
+import * as THREE from 'three'; import { U, SKY_GLSL, cutBelow } from './common.js';
 export function makeWaterNormals(n = 256) {   // tiling ripples from many sine waves, made once
   const h = new Float32Array(n * n), W = []; let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   for (let i = 0; i < 46; i++) { const k = 2 + Math.floor(r() * 5 + (i / 46) * 22), a = (r() - .5) * 2.6 + .4; const fx = Math.round(Math.cos(a) * k), fy = Math.round(Math.sin(a) * k); if (fx || fy) W.push([fx, fy, r() * 6.283, 1 / Math.pow(Math.hypot(fx, fy), 1.05)]); }
@@ -47,13 +47,13 @@ export class Water {
     this.beat = (this.beat ?? 99) + 1; if (this.half) { this.second(r, scene); return; } if (this.rt && this.mirOn.value > 0 && cam.position.y <= 900 && this.beat < every) return; this.beat = 0;
     if (!this.on || cam.position.y > 900) { this.mirOn.value = 0; return; } if (this.rt && sea <= 0) return; const w = Math.max(64, size[0]), h = Math.max(64, size[1]); if (!this.rt || this.rt.width !== w || this.rt.height !== h) { this.rt?.dispose(); this.back?.dispose(); [this.rt, this.back] = [0, 1].map(() => new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: true })); this.mirror.value = this.rt.texture; this.fresh = true; }
     this.mirOn.value = 1 - THREE.MathUtils.smoothstep(cam.position.y, 500, 900); const m = this.mc; m.projectionMatrix.copy(cam.projectionMatrix); m.projectionMatrixInverse.copy(cam.projectionMatrixInverse); m.near = cam.near; m.far = cam.far;
-    const M = m.matrixWorld.copy(cam.matrixWorld), S = REF; M.premultiply(S); M.multiply(FLIPX); m.matrixAutoUpdate = false; m.matrix.copy(M); M.decompose(m.position, m.quaternion, m.scale); m.matrixWorldInverse.copy(M).invert(); 
+    const M = m.matrixWorld.copy(cam.matrixWorld), S = REF; M.premultiply(S); M.multiply(FLIPX); m.matrixAutoUpdate = false; m.matrix.copy(M); M.decompose(m.position, m.quaternion, m.scale); m.matrixWorldInverse.copy(M).invert(); cutBelow(m, .2);
     // the picture comes out swapped left to right, which is fine: it is looked up with the same matrices
     this.prep = prep; this.draw(r, scene, 0); this.half = true; if (this.fresh) { this.fresh = false; this.second(r, scene); }
   }
   second(r, scene) { this.half = false; this.draw(r, scene, 1); [this.rt, this.back] = [this.back, this.rt]; this.mirror.value = this.rt.texture; this.mirM.value.multiplyMatrices(this.mc.projectionMatrix, this.mc.matrixWorldInverse); }
   draw(r, scene, part) {
-    const m = this.mc, undo = this.prep(part); this.mesh.visible = false; U.clip.value = .2; const col = r.getClearColor(new THREE.Color()).clone(), al = r.getClearAlpha(); r.setClearColor(0, 0); r.setRenderTarget(this.back); const ac = r.autoClear; r.autoClear = false; if (!part) r.clear(); m.matrixWorldAutoUpdate = false; r.render(scene, m); r.autoClear = ac; r.setClearColor(col, al); U.clip.value = -1e4; this.mesh.visible = true; undo();
+    const m = this.mc, undo = this.prep(part); this.mesh.visible = false; const col = r.getClearColor(new THREE.Color()).clone(), al = r.getClearAlpha(); r.setClearColor(0, 0); r.setRenderTarget(this.back); const ac = r.autoClear; r.autoClear = false; if (!part) r.clear(); m.matrixWorldAutoUpdate = false; r.render(scene, m); r.autoClear = ac; r.setClearColor(col, al); this.mesh.visible = true; undo();
   }
 }
 const REF = new THREE.Matrix4().makeScale(1, -1, 1), FLIPX = new THREE.Matrix4().makeScale(-1, 1, 1);
