@@ -28,7 +28,7 @@ export function buildLights(scene, W) {
   const c = new THREE.BufferGeometry(); c.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(X.length / 4 * 3), 3)); c.setAttribute('aX', new THREE.Float32BufferAttribute(X, 4)); c.setAttribute('aD', new THREE.Float32BufferAttribute(D, 4));
   const cars = sized(new THREE.Points(c, mat(`uniform float time; attribute vec4 aX, aD; void main() { float sg = aD.x + aD.y, s = mod(aX.w + sg * aD.z * time, aX.z); vec2 ax = abs(aD.xy); vec3 p = vec3(aX.x, ${(QUAY + .8).toFixed(1)}, aX.y) + vec3(ax.x, 0., ax.y) * s; vec3 e = normalize(cameraPosition - p); float f = dot(e.xz, aD.xy); float w = smoothstep(-.12, .12, f); vec3 col = mix(vec3(1., .055, .02), mix(vec3(1., .80, .55), vec3(.86, .93, 1.), step(.55, aD.w)), w); p += vec3(aD.x, 0., aD.y) * mix(-2.2, 2.2, w); float I = mix(2.6, 7.5 * (.35 + .65 * f), w) * smoothstep(0., 40., s) * smoothstep(0., 40., aX.z - s); put(p, col, .62, I, 620.); }`, u)), u);
   const G = new THREE.Group(); G.name = 'lights'; for (const m of [still, cars]) { m.renderOrder = 55; m.userData.noShadow = true; G.add(m); } G.visible = false; scene.add(G);
-  return { group: G, count: [P.length / 3, X.length / 4], on(k) { u.power.value = k; G.visible = k > 0; } };
+  return { group: G, count: [P.length / 3, X.length / 4], dark: 0, on(k) { this.dark = k; u.power.value = k; G.visible = k > 0; } };
 }
 // the jet's own lamps: a few points that move with it, each with a halo. L: [x, y, z, colour, strength, blink]
 export function jetLights(L) {

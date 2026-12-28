@@ -6,6 +6,7 @@ export const U = {
   sky: { value: null }, noise3: { value: null }, sunDir: { value: SUN }, sunCol: { value: new THREE.Color(1, .60, .30).multiplyScalar(7.2) },
   sunMap: { value: null }, sunMat: { value: new THREE.Matrix4() }, sunTexel: { value: 1 }, time: { value: 0 }, haze: { value: new THREE.Vector4(1 / 11500, 1 / 850, 1, Math.atan2(SUN.z, SUN.x)) }, air: { value: Array.from({ length: 15 }, () => new THREE.Vector3(.4, .4, .4)) },   // haze: density at sea level, 1 / scale height, strength, where the middle of the sky picture lies
   jetMap: { value: null }, jetMat: { value: new THREE.Matrix4() }, flash: { value: new THREE.Vector4(0, 0, 0, 0) }, flashCol: { value: new THREE.Color(0, 0, 0) }, clip: { value: -1e4 },
+  pad: { value: new THREE.Vector4(0, 0, -1, -1) },   // the levelled field of an enemy base: middle, half sizes. No trees there
   motor: { value: [new THREE.Vector4(), new THREE.Vector4()] },   // the two missile motors that light our jet most: where, how strong
 };
 export const SKY_GLSL = /* glsl */`
