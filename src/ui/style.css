@@ -84,3 +84,4 @@ svg path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: r
 .shop .it > span:nth-child(2):not(.val) { flex: 1; } .shop .it > .sw { flex: none; }
 .pg.shop .val { text-shadow: 0 1px 3px #000c; } .hang .val small { opacity: .8; } .val small { font-size: .82em; opacity: .9; }
 @media (max-height: 480px) and (orientation: landscape) { .pg.shop .set.pick { grid-template-columns: 1fr; width: 48vw !important; max-height: 52vh; } .pg.shop > .sub:not(.brief), .jetsay .tiny, .jetsay ul { display: none; } .pg.shop .jetsay { width: 50vw; font-size: 14px; gap: 5px; } .pg.shop .prof { width: 46vw; } .pg.shop .brief { max-width: 48vw; } .pg.shop h2 { min-width: 0; } }
+.it.dim>span{opacity:.55}.it.dim:hover>span,.it.dim.on>span{opacity:.8}
