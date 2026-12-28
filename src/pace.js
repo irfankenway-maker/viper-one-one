@@ -73,25 +73,44 @@ export class Pace {
 // Pictures also come late when the Deck's limiter or the phone holds them back, and then fewer lines cost sharpness and win nothing.
 export class Sharp {
   constructor() { this.reset(); }
-  reset() { this.slow = this.fine = 0; this.cap = 0; this.trial = null; this.ceil = 1e9; this.until = 0; this.fails = 0; this.good = 0; }
+  // room: the share of a picture's time that the game's own drawing may take on the chip. The rest goes to the display on top, the browser and the Deck itself, which nobody tells; it is learned from pictures that came late.
+  reset() { this.slow = this.fine = 0; this.cap = 0; this.capT = 0; this.trial = null; this.ceil = 1e9; this.until = 0; this.fails = 0; this.good = 0; this.room = ROOM; this.calm = 0; this.vain = 0; this.rest = 0; this.long = 100; this.dared = 0; }
   // quick: asked twice as often, because the chip's own time is known, so a hot moment is answered within a second.
-  // gaps: seconds between the pictures of the last moment; chip: ms the graphics chip needs for one, 0 when the device doesn't tell; tick: ms between two refreshes. Gives the new number of lines.
+  // gaps: seconds between the pictures of the last moment; chip: ms the graphics chip needs for one, 0 when the device doesn't tell; work: ms the processor needs; tick: ms between two refreshes. Gives the new number of lines.
   // An even 60 seen by a browser that counts 90 reads 11, 22, 11, 22 ms, so only a gap that is most of a refresh too long is a picture that came late.
-  look({ gaps, chip, want, px, min, top, now, tick = 1000 / 60, step = 20, quick = false }) {
-    const mean = gaps.reduce((a, b) => a + b, 0) / gaps.length, to = (n) => Math.max(min, Math.min(top, Math.floor(n / step + 0.01) * step)), full = want * 1000; this.mid = mean;
-    if (this.cap && mean < this.cap * 0.88) this.cap = 0; const W = Math.max(want, this.cap), long = gaps.filter((g) => g > W + tick * 0.0007).length / gaps.length, late = mean > W * 1.06 || long > (chip ? 0.02 : 0.05);
-    if (this.trial) { const T = this.trial; if (T.skip) { T.skip--; return px; } this.trial = null; if (want > T.want * 1.05 || (mean > T.mean * 0.94 && late)) { this.cap = mean; this.slow = this.fine = 0; return T.px; } } // fewer lines did not help: they come back, and this is as fast as it gets here
-    if (late && (!chip || chip > full * 0.95)) { this.slow++; this.fine = 0; } else if (!late || chip < full * 0.6) { this.slow = 0; if (++this.fine > 3) this.good = Math.max(this.good, px); } else this.slow = 0;
-    if (this.slow > 1 && px > min) {
-      // As many lines as fit, in one go: every change can be seen. Without the chip's own word it tries the fewest, sees whether that helps, and climbs back.
-      this.slow = 0; if (this.good >= px) this.good = 0; const n = Math.min(to(px - step), to(chip ? px * Math.sqrt((full * 0.85) / chip) : this.good || (mean > W * 1.3 ? min : px * 0.86)));
-      this.ceil = px; this.fails++; this.until = now + Math.min(6e5, 45e3 * 2 ** this.fails); if (mean > W * 1.3 || !chip) this.trial = { px, mean, want, skip: 1 }; return n;
+  look(o) { return o.chip ? this.told(o) : this.guess(o); }
+  told({ gaps, chip, work = 0, want, px, min, top, now, tick = 1000 / 60, step = 20 }) {
+    const n = gaps.length, mean = gaps.reduce((a, b) => a + b, 0) / n, full = want * 1000, to = (v) => Math.max(min, Math.min(top, Math.floor(v / step + 0.01) * step)), long = gaps.filter((g) => g > want + tick * 0.0007).length / n, late = mean > want * 1.06 || long > 0.04; this.mid = mean;
+    if (this.trial && !this.trial.skip--) { // did fewer lines help? Twice for nothing means that something else is slow: then the lines come back for a while
+      const T = this.trial; this.trial = null; if (chip < T.chip * 0.93 && mean > want * 1.06 && mean > T.mean * 0.97) { if (++this.vain > 1) { this.vain = 0; this.rest = now + 3e4; this.room = ROOM; this.slow = this.fine = 0; return T.from; } } else this.vain = 0; }
+    if (late && chip > full * 0.5 && !(work > full * 0.95 && chip < full * 0.85) && (now > this.rest || chip > full * 0.9)) {
+      if (this.dared && this.calm < 50) this.long = Math.min(1600, this.long * 2); this.dared = this.fine = this.calm = 0; if (px <= min || ++this.slow < (long > 0.15 ? 1 : 2) || this.trial) return px; this.slow = 0;
+      this.room = Math.max(0.4, Math.min(this.room, (chip / full) * 0.92)); const v = to(px * Math.sqrt(Math.min(full * this.room * 0.94, chip * (long > 0.4 ? 0.72 : 0.84)) / chip)); if (v < px) this.trial = { from: this.vain ? this.from : (this.from = px), chip, mean, skip: 1 }; return v;
     }
-    // Sharper again: at once when the chip's time says that it fits, else in steps, and not soon again to where it failed.
-    if (this.fine > (quick ? 15 : 7) && px < top) { this.fine = 0; const fits = chip ? to(Math.min(px * 1.4, px * Math.sqrt((full * 0.8) / chip))) : 0; if (fits > px && (now > this.until || fits < this.ceil)) return fits; const roof = Math.min(top, now > this.until ? top : this.ceil), n = roof - px > px * 0.17 ? to((px + roof) / 2) : roof === top && now > this.until ? top : px; if (now > this.until || (!chip && n < this.ceil)) return n; }
+    if (late) { this.slow = this.fine = 0; return px; } this.slow = 0; 
+    // Forty quiet seconds: a little more may be tried, whatever the chip says. It may only be running slowly because nothing asks more of it. Where that goes wrong it waits twice as long the next time.
+    if (++this.calm > this.long) { this.calm = 0; this.room = Math.min(ROOM, this.room + 0.03); if (px < top) { this.dared = 1; this.fine = 0; return to(px + 40); } }
+    // Sharper again only with plenty of room, so that the picture doesn't go up and down all the time.
+    if (px < top && chip < full * this.room * 0.8) { if (++this.fine > 12) { this.fine = 0; return Math.max(px, to(Math.min(px * 1.3, px * Math.sqrt((full * this.room * 0.9) / chip)))); } } else this.fine = 0;
+    return px;
+  }
+  // The device says nothing about its chip.
+  guess({ gaps, want, px, min, top, now, tick = 1000 / 60, step = 20 }) {
+    const mean = gaps.reduce((a, b) => a + b, 0) / gaps.length, to = (n) => Math.max(min, Math.min(top, Math.floor(n / step + 0.01) * step)); this.mid = mean;
+    if (this.cap && (mean < this.cap * 0.88 || now > this.capT)) this.cap = 0; const W = Math.max(want, this.cap), late = mean > W * 1.06 || gaps.filter((g) => g > W + tick * 0.0007).length / gaps.length > 0.05;
+    if (this.trial) { const T = this.trial; if (T.skip) { T.skip--; return px; } this.trial = null; if (want > T.want * 1.05 || (mean > T.mean * 0.94 && late)) { this.cap = mean; this.capT = now + 3e4; this.slow = this.fine = 0; return T.px; } } // fewer lines did not help: they come back, and for half a minute this is as fast as it gets here
+    if (late) { this.slow++; this.fine = 0; } else { this.slow = 0; if (++this.fine > 3) this.good = Math.max(this.good, px); }
+    if (this.slow > 1 && px > min) {
+      // As many lines as fit, in one go: every change can be seen. It tries the fewest, sees whether that helps, and climbs back.
+      this.slow = 0; if (this.good >= px) this.good = 0; const n = Math.min(to(px - step), to(this.good || (mean > W * 1.3 ? min : px * 0.86)));
+      this.ceil = px; this.fails++; this.until = now + Math.min(6e5, 45e3 * 2 ** this.fails); this.trial = { px, mean, want, skip: 1 }; return n;
+    }
+    // Sharper again in steps, and not soon again to where it failed.
+    if (this.fine > 7 && px < top) { this.fine = 0; const roof = Math.min(top, now > this.until ? top : this.ceil), n = roof - px > px * 0.17 ? to((px + roof) / 2) : roof === top && now > this.until ? top : px; if (now > this.until || n < this.ceil) return n; }
     return px;
   }
 }
+const ROOM = 0.84;
 
 // The game has one of each.
 export const pace = new Pace(), sharp = new Sharp(); pace.limit = 120;
