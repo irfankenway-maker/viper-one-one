@@ -6,9 +6,9 @@ for o in g: o.hide_render=True
 for m in bpy.data.materials: m.use_nodes=True
 s.render.bake.target='VERTEX_COLORS'
 for o in ob:
-    if o.data.shape_keys: continue
+    if o.data.shape_keys or 'Col' not in o.data.color_attributes: continue
     a=o.data.color_attributes.new('AO','FLOAT_COLOR','CORNER'); o.data.color_attributes.active_color=a
-bpy.ops.object.select_all(action='DESELECT'); L=[o for o in ob if not o.data.shape_keys]
+bpy.ops.object.select_all(action='DESELECT'); L=[o for o in ob if not o.data.shape_keys and 'Col' in o.data.color_attributes]
 for o in L: o.select_set(True)
 bpy.context.view_layer.objects.active=L[0]; bpy.ops.object.bake(type='AO')
 for o in L:
