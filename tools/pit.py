@@ -9,7 +9,7 @@ WU=((L['WHITE'][0]+32)/SH, 1-(L['WHITE'][1]+32)/SH)
 def at(k,u,v,d=0): f=F[k]; return f['o']+f['u']*u+f['v']*v+f['n']*d
 def suv(k,u,v): p=P[k]; x,y,s=p['px']; return ((x+(u-p['u'][0])*s)/SH, 1-(y+(p['v'][1]-v)*s)/SH)
 # finishes: colour, roughness, metal, kind (0 paint, .33 cloth, .66 leather, 1 bare print)
-BLK=((.060,.062,.066),.62,0,0); DKG=((.105,.110,.116),.55,.1,0); GRY=((.20,.215,.225),.55,.1,0); KNB=((.075,.076,.080),.42,0,0); TIP=((.78,.78,.74),.45,0,0); MET=((.55,.55,.53),.32,.9,0); STL=((.30,.30,.30),.38,.85,0); PAD=((.058,.059,.062),.95,0,.33); RED=((.55,.030,.022),.45,0,0); YEL=((.80,.52,.02),.5,0,0); PRT=((1,1,1),.55,0,1); GLS=((1,1,1),.16,0,1); SUIT=((.155,.170,.115),.92,0,.33); GSU=((.120,.135,.095),.88,0,.33); GLV=((.150,.165,.115),.85,0,.33); LTH=((.230,.225,.200),.62,0,.66); WEB=((.27,.285,.25),.85,0,.33); RUB=((.03,.03,.032),.75,0,0); HOS=((.12,.16,.12),.7,0,0)
+BLK=((.060,.062,.066),.62,0,0); DKG=((.150,.156,.163),.55,.1,0); GRY=((.265,.278,.288),.55,.1,0); KNB=((.075,.076,.080),.42,0,0); TIP=((.78,.78,.74),.45,0,0); MET=((.55,.55,.53),.32,.9,0); STL=((.30,.30,.30),.38,.85,0); PAD=((.058,.059,.062),.95,0,.33); RED=((.55,.030,.022),.45,0,0); YEL=((.80,.52,.02),.5,0,0); PRT=((1,1,1),.55,0,1); GLS=((1,1,1),.16,0,1); SUIT=((.155,.170,.115),.92,0,.33); GSU=((.120,.135,.095),.88,0,.33); GLV=((.150,.165,.115),.85,0,.33); LTH=((.230,.225,.200),.62,0,.66); WEB=((.27,.285,.25),.85,0,.33); RUB=((.03,.03,.032),.75,0,0); HOS=((.12,.16,.12),.7,0,0)
 class Mesh:
     def __init__(s): s.V=[]; s.F=[]; s.n=0; s.uv=[]; s.fin=[]; s.part=[]
     def add(s,V,F,fin,part=0,uv=None):
@@ -76,6 +76,9 @@ def guard(k,u,v):
     for s in (-1,1): box(o+U*s*.0062,(U,V_,N),.0012,.024,.0135,RED,.0004)
     box(o+N*.0125+V_*.002,(U,V_,N),.0136,.020,.0016,RED,.0005); lathe(o+V_*.012-U*.007+N*.004,(V_,N,U),[(.0014,0),(.0014,.014),(.00001,.014)],STL,8)
 def button(k,u,v,w,h,style,d=.0045):
+    if style=='c':                                                   # a round one, in a ring
+        fu,fv,fn=fr(k); o=at(k,u,v); r=w/2; lathe(o,(fu,fv,fn),[(r+.0016,0),(r+.0016,.0012),(r,.0014),(r,d-.0010),(r-.0010,d)],KNB,28,cap=False); q=[(cos(a)*(r-.0010),sin(a)*(r-.0010)) for a in np.arange(28)*2*pi/28]
+        W.add([o+fu*a+fv*b+fn*d for a,b in q],[list(range(28))],PRT,0,[[suv(k,u+a,v+b) for a,b in q]]); return
     U,V_,N=fr(k); o=at(k,u,v); p=[(-1,-1),(1,-1),(1,1),(-1,1)]; x,y=w/2,h/2; c=.0012; c=min(c,x*.45,y*.45); R=[(-x+c,-y),(x-c,-y),(x,-y+c),(x,y-c),(x-c,y),(-x+c,y),(-x,y-c),(-x,-y+c)]
     side=((.60,.60,.56),.5,0,0) if style in 'wo' else KNB; box(o,fr(k),w+.003,h+.003,.0010,DKG,.0006); box(o,fr(k),w,h,d,side,.0012,top=(PRT,[suv(k,u+a*(1-c/x),v+b*(1-c/y)) for a,b in R]),z0=.0004)
 def lampbox(k,u,v,w,h): box(at(k,u,v),fr(k),w+.002,h+.002,.0016,DKG,.0004)
@@ -106,7 +109,7 @@ def panel(k,thick=.006):
     for q in me.polygons:
         n=t3(q.normal); ids=list(q.vertices); c=np.mean(V[ids],0); dep=np.dot(c-f['o'],n3)
         front=np.dot(n,n3)>.9; uv=[suv(k,np.dot(V[i]-f['o'],f['u']),np.dot(V[i]-f['o'],f['v'])) for i in ids] if front else None
-        W.F.append([b+i for i in ids]); W.uv.append(uv); W.part.append(0); W.fin.append((GLS if dep<-.004 else PRT) if front else BLK)
+        W.F.append([b+i for i in ids]); W.uv.append(uv); W.part.append(0); W.fin.append((GLS if dep<-.004 else PRT) if front else DKG)
     for o in cu+[ob]: bpy.data.objects.remove(o)
 b3=lambda p:(p[0],-p[2],p[1]); t3=lambda c:np.array([c[0],c[2],-c[1]])
 # ---------- read the list
@@ -177,22 +180,27 @@ for j,t in enumerate(np.linspace(0,1,12)):
     row=[]
     for x in xs: a=abs(x); w=1-.30*t**1.5; fy=-.205-.10*max(0,(a-.262)/.17)*(1-t); y=lipy(x)*(1-t)+(fy-.02*t)*t; row.append((x*w,y+.006*sin(pi*min(1,t*1.2)),lipz(x)*(1-t)+(-1.08+.10*(a/.43)**2)*t))
     G.append(row)
-sheet(G,PAD,flip=True); tube([(x,lipy(x)-.005,lipz(x)+.001) for x in xs],.0062,PAD,10); G2=[[(x,lipy(x)-.010,lipz(x)+.002) for x in xs],[(x*.985,lipy(x)-.016,lipz(x)-.035) for x in xs],[(x*.97,lipy(x)-.05,-.735) for x in xs]]; sheet(G2,BLK)
-for s in (-1,1): tube([(s*.428,-.336,-.585),(s*.440,-.372,-.575),(s*.452,-.42,-.545),(s*.470,-.47,-.50)],.010,PAD,10)
+sheet(G,PAD,flip=True); tube([(x,lipy(x)-.005,lipz(x)+.001) for x in xs],.0062,GRY,10); G2=[[(x,lipy(x)-.010,lipz(x)+.002) for x in xs],[(x*.985,lipy(x)-.016,lipz(x)-.035) for x in xs],[(x*.97,lipy(x)-.05,-.735) for x in xs]]; sheet(G2,BLK)
+for s in (-1,1): tube([(s*.428,-.336,-.585),(s*.440,-.372,-.575),(s*.452,-.42,-.545),(s*.470,-.47,-.50)],.010,GRY,10)
 for x in np.linspace(-.24,.24,9): lathe(np.array([x,lipy(x)-.0045,lipz(x)+.0065]),(X,Y,Z),[(.0028,0),(.0022,.0014),(.00001,.0016)],STL,8)
 # the eyebrow strips that hold the warning lights
 for s in (-1,1):
     a,b=np.array(L['BROWP'][str(s)][0]),np.array(L['BROWP'][str(s)][1]); v=nrm(b-a)*1; n=nrm(-(a+b)/2); u=nrm(np.cross(v,n)); n=np.cross(u,v)*1; n=n if np.dot(n,-(a+b))>0 else -n
     box((a+b)/2-n*.006,(np.cross(v,n),v,n),.040,np.linalg.norm(b-a)*1.06,.0065,DKG,.0015)
 # ---------- head-up display: housing, glass and its hoop, and the two indexers
-box(np.array([0,-.190,-.745]),(X,Z*-1,Y),.200,.215,.030,BLK,.006); box(np.array([0,-.160,-.775]),(X,Z*-1,Y),.140,.100,.0025,((.010,.022,.020),.06,.2,0),.001); box(np.array([0,-.186,-.640]),(X,Y,Z),.226,.030,.030,DKG,.003); lathe(np.array([0,-.186,-.610]),(X,Y,Z),[(.0085,0),(.0085,.006),(.0065,.008),(.0055,.005),(.00001,.0045)],((.10,.22,.34),.12,.3,0),20)
-HG=L['HUDG']; B0,B1,TT=np.array(HG['bl']),np.array(HG['br']),np.array(HG['tr']); T0=np.array(HG['tl']); r=.030; up=nrm(T0-B0); rt=X
-hoop=[B0-up*.03]+[B0+up*q for q in np.linspace(0,np.linalg.norm(T0-B0)-r,8)]+[T0+rt*(r-r*cos(a))-up*(r-r*sin(a)) for a in np.linspace(0,pi/2,9)[1:]]
-hoop+= [np.array([-p[0],p[1],p[2]]) for p in hoop[::-1]]; nG=nrm(np.cross(rt,up)); V=[]
-for i,p in enumerate(hoop): t=nrm(hoop[min(len(hoop)-1,i+1)]-hoop[max(0,i-1)]); s=np.cross(t,nG); V+=[p+s*.0034+nG*.0055,p-s*.0026+nG*.0055,p-s*.0026-nG*.0055,p+s*.0034-nG*.0055]
-n=len(hoop); W.add(V,[[i*4+j,(i+1)*4+j,(i+1)*4+(j+1)%4,i*4+(j+1)%4][::1] for i in range(n-1) for j in range(4)],((.10,.105,.11),.38,.5,0))
-for s in (-1,1):
-    V=[(s*.113,-.186,-.612),(s*.113,-.180,-.800),(s*.113,-.066,-.640),(s*.113,-.060,-.608)]; V2=[(x+s*.004,y,z) for x,y,z in V]; W.add(V+V2,[[0,1,2,3],[7,6,5,4],[0,3,7,4],[3,2,6,7],[2,1,5,6]] if s<0 else [[3,2,1,0],[4,5,6,7],[4,7,3,0],[7,6,2,3],[6,5,1,2]],DKG)
+box(np.array([0,-.190,-.745]),(X,Z*-1,Y),.200,.215,.030,BLK,.006); box(np.array([0,-.160,-.775]),(X,Z*-1,Y),.140,.100,.0025,((.010,.022,.020),.06,.2,0),.001); box(np.array([0,-.1765,-.662]),(X,Y,Z),.200,.019,.030,GRY,.004); lathe(np.array([0,-.1765,-.632]),(X,Y,Z),[(.0085,0),(.0085,.006),(.0065,.008),(.0055,.005),(.00001,.0045)],((.10,.22,.34),.12,.3,0),20)
+HG=L['HUDG']; B0,B1,TT=np.array(HG['bl']),np.array(HG['br']),np.array(HG['tr']); T0=np.array(HG['tl']); m0,m1=(B0+B1)/2,(T0+TT)/2; up=nrm(m1-m0); nG=nrm(np.cross(X,up)); tx=TT[0]
+rim=[np.array([x*tx,*(m1+up*L['ARCH']*(1-x*x))[1:]]) for x in np.linspace(-1,1,21)]; V=[]                 # a thin rim over the arched top
+for i,p in enumerate(rim): t=nrm(rim[min(20,i+1)]-rim[max(0,i-1)]); q=np.cross(nG,t); q=q if q[1]>0 else -q; V+=[p+q*.0032+nG*.004,p-q*.0008+nG*.004,p-q*.0008-nG*.004,p+q*.0032-nG*.004]
+W.add(V,[[i*4+j,(i+1)*4+j,(i+1)*4+(j+1)%4,i*4+(j+1)%4] for i in range(20) for j in range(4)],DKG)
+for s in (-1,1):                                                     # the two heavy arms that hold the glass: deep at the foot, slim at the top
+    lo,hi=(B0,T0) if s<0 else (B1,TT)
+    for w0,w1,f0,f1,b0,b1,k0,k1,fin in ((.0005,.0105,.004,.004,.092,.020,-.03,1.012,GRY),(.0100,.0150,-.010,-.004,.070,.014,-.03,.93,DKG)):
+        V=[]
+        for k,bk in ((k0,b0),((k0+k1)/2,(b0*.8+b1*1.2)/2),(k1,b1)):
+            c=lo+(hi-lo)*k; V+=[c+X*s*w0+nG*f0,c+X*s*w1+nG*f0,c+X*s*w1-nG*bk,c+X*s*w0-nG*bk]
+        Fc=[[i*4+j,i*4+(j+1)%4,(i+1)*4+(j+1)%4,(i+1)*4+j] for i in range(2) for j in range(4)]+[[3,2,1,0],[8,9,10,11]]; W.add(V,Fc if s<0 else [f[::-1] for f in Fc],fin)
+    for k in (.10,.36,.62,.86): c=lo+(hi-lo)*k+X*s*.0055+nG*.0042; screwd=nG; lathe(c,(X,up,nG),[(.0026,0),(.0021,.0011),(.00001,.0013)],STL,8)
     o=np.array([s*.140,-.128,-.640]); tube([(s*.140,-.182,-.644),(s*.140,-.150,-.644)],.006,BLK,10); box(o-Z*.012,(X,Y,Z),.021,.062,.024,BLK,.003); box(o+Y*.029+Z*.010,(X,Z*-1,Y),.023,.018,.0016,BLK,.0006)
 # ---------- sills, frame and hoop of the canopy
 def sill(s): return curve([(s*.10,-.262,-1.27),(s*.235,-.262,-1.14),(s*.365,-.272,-.92),(s*.455,-.284,-.66),(s*.502,-.294,-.36),(s*.515,-.300,0),(s*.510,-.302,.34),(s*.49,-.304,.62)],46)
