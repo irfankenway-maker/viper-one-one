@@ -1,5 +1,5 @@
 // The Hadar Basin as one sees it. The land is one mesh; roads, yards and tracks are worked out per pixel from a small picture of distances.
-import * as THREE from 'three'; import { lit } from '../gfx/common.js'; import { HALF, QUAY } from './layout.js'; import { ROADS, HWY, STRIP, REF, TOWN, DEPOT, DESERT, wadi, ground } from './desert_layout.js';
+import * as THREE from 'three'; import { lit } from '../gfx/common.js'; import { HALF, QUAY } from './layout.js'; import { ROADS, HWY, STRIP, REF, TOWN, DEPOT, DESERT, wadi, ground } from './desert_layout.js'; import { FLARES, COOL } from './desert_plan.js'; import { buildWorks, chart } from './desert_build.js';
 const N = 1024, F = (v) => v.toFixed(1);
 // metres to the edge of the nearest asphalt road, dirt track, yard, and to the dry river; kept within 60 m so that it stays exact
 function wayMap() {
@@ -24,12 +24,12 @@ export function buildLand(scene, tiles, night) {
     // sand: two sizes of the same picture so that it does not repeat, pale where the wind has blown it clean, darker gravel between
     vec3 s1 = texture(tilesC, vec3(p / 7.3, 10.)).rgb, s2 = texture(tilesC, vec3(p.yx / 61., 10.)).rgb; float l1 = dot(s1, vec3(.333)), l2 = dot(s2, vec3(.333));
     float gravel = smoothstep(.46, .62, big * .55 + mid_ * .45 + .10 * (sm - .5)) * smoothstep(.10, .03, steep) * smoothstep(38., 22., wp.y); vec3 c = mix(vec3(.60, .405, .235), vec3(.70, .52, .335), smoothstep(.3, .7, mid_)) * (.45 + .75 * l1 / .36 * .5 + .35 * l2 / .36);
-    vec3 gr = texture(tilesC, vec3(p / 5.2, 11.)).rgb * vec3(1.05, .86, .66) * 1.1 + vec3(.10, .062, .03); c = mix(c, mix(gr, c * vec3(.80, .74, .68), .45), gravel * .75);
+    vec3 gr = mix(texture(tilesC, vec3(p / 5.2, 11.)).rgb, texture(tilesC, vec3(mat2(.8, .6, -.6, .8) * p / 13.7, 11.)).rgb, .35 + .4 * smoothstep(.4, .6, sm)) * vec3(1.05, .86, .66) * 1.1 + vec3(.10, .062, .03); c = mix(c, mix(gr, c * vec3(.80, .74, .68), .45), gravel * .75);
     // ripples that run across the wind, seen only from near by; the big ones carry further
     { vec2 w_ = vec2(.86, .51); float a = dot(p, w_) + 2.2 * sm + .7 * fine, r1 = 1. - smoothstep(.10, .45, f1), r2 = 1. - smoothstep(1.2, 5., f1), k = (1. - gravel) * smoothstep(.35, .1, steep); bn.xy += w_ * (cos(a * 14.) * .22 * r1 * smoothstep(.35, .6, sm) + cos(a * .92 + 5. * mid_) * .10 * r2) * k; c *= 1. + k * (.07 * sin(a * 14.) * r1 + .05 * sin(a * .92 + 5. * mid_) * r2); }
     bn.xy += (texture(tilesN, vec3(p / 7.3, 10.)).xy * 2. - 1.) * .55 * close_;
     // dry bushes: dark dots with a pale skirt
-    { float sc = 0.; vec2 q = p / 6.4, i = floor(q); float h = gh(i), r = .12 + .20 * gh(i + 9.); vec2 o = fract(q) - .5 - (vec2(gh(i + 3.), gh(i + 5.)) - .5) * .5; sc = step(.80 - .22 * gravel, h) * smoothstep(r, r * .55, length(o) + .10 * (fine - .5)) * smoothstep(.16, .05, steep) * smoothstep(34., 18., wp.y); c = mix(c, mix(vec3(.115, .105, .050), vec3(.20, .165, .085), gh(i + 13.)) * (.6 + .8 * fine), sc * mix(.85, .25, close_)); }
+    { float sc = 0.; vec2 q = p / 6.4, i = floor(q); float h = gh(i), r = .10 + .15 * gh(i + 9.); vec2 o = fract(q) - .5 - (vec2(gh(i + 3.), gh(i + 5.)) - .5) * .5; sc = step(.80 - .22 * gravel, h) * smoothstep(r, r * .55, length(o * vec2(1., .72 + .6 * gh(i + 21.))) + .22 * (fine - .5)) * smoothstep(.16, .05, steep) * smoothstep(34., 18., wp.y); c = mix(c, mix(vec3(.115, .105, .050), vec3(.20, .165, .085), gh(i + 13.)) * (.6 + .8 * fine), sc * mix(.16, .72, smoothstep(260., 620., length(vViewPosition)))); }
     // the dry river: pale cracked mud with darker threads
     { float d = wy.a + 22. * (sm - .5) + 10. * (fine - .5), k = smoothstep(46., 30., d) * step(wp.y, 13.); vec2 q = p / 1.9, i0 = floor(q); float a = 9., b = 9.; for (int i = 0; i < 9; i++) { vec2 g = i0 + vec2(float(i % 3) - 1., float(i / 3) - 1.), o = g + vec2(gh(g), gh(g + 41.)) - q; float e = dot(o, o); if (e < a) { b = a; a = e; } else if (e < b) b = e; } float cr = smoothstep(.10, .02, sqrt(b) - sqrt(a)) * (1. - smoothstep(.12, .5, f1)); vec3 m = mix(vec3(.62, .51, .385), vec3(.46, .345, .235), smoothstep(.35, .65, mid_ * .5 + sm * .5)) * (.8 + .4 * l2 / .36 * .7); m *= 1. - .55 * cr; c = mix(c, m, k); gravel *= 1. - k; }
     // rock: layers that lie level, broken by cracks from top to bottom, rubble at the foot
@@ -38,7 +38,7 @@ export function buildLand(scene, tiles, night) {
       // tracks: two worn ruts and a paler verge
       { float d = wy.g, k = smoothstep(1.2, -1., d + 1.6 * (sm - .5)); if (k > 0.) { vec3 t = c * vec3(1.16, 1.12, 1.06) + .02; t *= 1. - .16 * smoothstep(.45, .7, sm); c = mix(c, t, k * .85); bn.xy *= 1. - .6 * k; } }
       // yards: oil-stained packed gravel
-      { float k = smoothstep(1.5, -1.5, wy.b + 3. * (sm - .5)); if (k > 0.) { vec3 t = (.30 + 1.1 * texture(tilesC, vec3(p / 9., 1.)).rgb) * vec3(.62, .515, .40); t *= 1. - .55 * smoothstep(.60, .74, sm * .6 + mid_ * .4); vec2 j = abs(fract(p / 12.) - .5); t *= 1. - .22 * smoothstep(.494, .4985, max(j.x, j.y)) * (1. - smoothstep(.2, 1., f1)); c = mix(c, t, k * .9); ro = mix(ro, .82, k); bn.xy *= 1. - .8 * k; } }
+      { float k = smoothstep(9., -9., wy.b + 34. * (sm - .42) + 26. * (mid_ - .5) + 9. * (fine - .5)); if (k > 0.) { vec3 t = (.30 + 1.1 * texture(tilesC, vec3(p / 9., 1.)).rgb) * vec3(.62, .515, .40); t *= 1. - .55 * smoothstep(.60, .74, sm * .6 + mid_ * .4); vec2 j = abs(fract(p / 12.) - .5); t *= 1. - .22 * smoothstep(.494, .4985, max(j.x, j.y)) * (1. - smoothstep(.2, 1., f1)); c = mix(c, t, k * .9); ro = mix(ro, .82, k); bn.xy *= 1. - .8 * k; } }
       // asphalt: the side roads, then the highway, then the runway. Sand lies on the edges
       float sd = 2.2 * (sm - .45) + 1.1 * (fine - .5), as_ = smoothstep(.5, -.7, wy.r + sd), paint = 0., conc = 0.; paint = ln(wy.r + .55, .08, f1) * .6 * step(wy.r, 0.);
       float hd = abs(p.y - ${F(HWY.z)}), hy = smoothstep(.6, -.6, hd - ${F(HWY.half - 1.5)} + sd); if (hy > 0.) { as_ = max(as_, hy); float la = abs(hd - 6.6); paint = max(ln(hd - 1.6, .10, f1), ln(hd - ${F(HWY.half - 2.4)}, .10, f1)); paint = max(paint, ln(hd - 6.1, .08, f1) * smoothstep(.32, .30, abs(fract(p.x / 12.) - .5))); float md = smoothstep(1.35, 1.15, hd); as_ *= 1. - md; }
@@ -54,5 +54,5 @@ export function buildLand(scene, tiles, night) {
 export function buildDesert(scene, w, uni, night) {
   const G = (name) => { const g = new THREE.Group(); g.name = name; scene.add(g); return g; };
   w.city = { walls: G('city'), clutter: G('clutter'), mat: w.mat, beacons: [] }; w.structures = G('structures'); w.landmarks = { group: G('landmarks'), beacons: [] }; w.ground = buildLand(scene, w.tiles, night);
-  const nothing = () => {}; w.props = { group: G('props'), lamps: [], lanes: [], cranes: [], ship: null, life: { now: 0, scare: nothing, calm: nothing, flee: () => 0 }, update: nothing, shadowMode: nothing }; w.glow = nothing;
+  const nothing = () => {}; w.props = { group: G('props'), lamps: [], lanes: [], cranes: [], ship: null, life: { now: 0, scare: nothing, calm: nothing, flee: () => 0 }, update: nothing, shadowMode: nothing }; const works = buildWorks(w.structures, w, night); w.props.update = works.update; let pic = null; w.chart = () => pic ||= chart(); w.flares = FLARES; w.steam = COOL;
 }
