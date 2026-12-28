@@ -160,6 +160,10 @@ export const SORTIES = [
     { k: 'ground', at: 'stadium', friends: ANCHOR, foes: [[0, { aa: 2, tech: 1 }], [14, { sam: 1, tech: 2 }], [26, { apc: 2, ammo: 1 }]], jets: [[12, 1]], say: 'ground_in', clear: 'ground_clear', obj: 'OPEN THE WAY TO THE BAY', done: 'THE WAY TO THE BAY IS OPEN' },
     both('stadium', 2, [[0, { radar: 1, tech: 1, aa: 1 }], [16, { apc: 1, ammo: 1 }]], { friends: ANCHOR, obj: 'BLIND ITS RADAR AND DOWN ITS FIGHTERS', done: 'SKYBREAKER HAS LOST ITS SPOTTERS' }),
     { k: 'boss', boss: 'cannon', n: 1, jets: [[70, 1]], obj: 'SILENCE SKYBREAKER', done: 'SKYBREAKER IS SILENT' }] },
+  { id: 'cinder', boss: 'squadron', name: 'CINDER SQUADRON', place: 'Above the city', brief: 'Five aces hunt together, and each has one trick. Regent brakes and flips round when you sit close behind. Lancet fires three missiles at once. Talon lives for the gun. Hush is hard to lock from far away. Mantle carries flares for three. Two press while the others wait, so finish one before you chase the next.', suggest: ['hnt', 'far', 'agm'], arc: [
+    { k: 'ground', at: 'avenue', friends: HAMMER, foes: [[0, { aa: 1, tank: 1, tech: 1 }], [16, { apc: 1, tech: 1, inf: 1 }]], jets: [[12, 1]], say: 'ground_in', clear: 'ground_clear', obj: 'CLEAR THE AVENUE', done: 'AVENUE CLEAR' },
+    both('south', 2, [[0, { tech: 2 }], [18, { aa: 1, tech: 1 }]], { jets: [[0, 2], [22, 1]] }),
+    { k: 'squad', n: 5, obj: 'BRING DOWN CINDER SQUADRON', done: 'CINDER SQUADRON IS FINISHED', clear: 'sq_out' }] },
   // bases that are made up anew every time
   ...RAIDS,
 ];

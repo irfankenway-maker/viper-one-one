@@ -434,6 +434,81 @@ V: The whole tower is glowing. | S: Then it is nearly over. Hit the breech!
 # boss_down_cannon
 S: The charge has nowhere to go! Get away from that tower! | V: Already leaving!
 V: Skybreaker is down. The bay is quiet. | S: Quiet looks good on it. Nice work, Viper.
+# boss_in_squad
+S: Viper, five fighters in formation, coming straight at you. Ember bands on the wings. That is Cinder Squadron! | R: Viper One-One. This is Regent. You have five minutes of fame left. | V: One minute each. Generous.
+R: Cinder flight, Regent. There is our legend, alone and low on friends. Lancet, Talon, go. | L: With pleasure. | S: Viper, those are aces, all five of them. Take them one at a time!
+S: Nobody has ever sent five aces after one jet, Viper. | V: I am flattered. | R: You should be. Cinder, break and hunt.
+# sq_go_regent
+R: I will take this one myself.
+R: Regent is in. Do not follow me too closely, Viper.
+S: Their leader is on you, Viper! Watch the brakes!
+# sq_go_lancet
+L: Lancet is in. Three for you!
+S: Lancet is turning in, Viper. Expect three missiles!
+L: One will miss. Two will miss. Count them!
+# sq_go_talon
+G: Talon here. No missiles. I like to see faces.
+S: Talon is closing for guns, Viper! Do not fly straight!
+G: Hold still. This only takes a second.
+# sq_go_hush
+U: You did not hear me. Nobody does.
+S: Viper, I keep losing one of them. Hush is close, very close!
+U: Quiet now. I am behind you.
+# sq_go_mantle
+E: Mantle coming through. Shoot all you like!
+S: That is Mantle, Viper. Plenty of flares on that jet. Get close first!
+E: I carry flares for five. Try me.
+# sq_flip
+S: Regent stood it on its tail! It is looking right at you!
+V: It just stopped in the air! Breaking!
+R: Too close, Viper.
+S: It flipped around, Viper! Break, break!
+# sq_wall
+R: Cinder, on me. Line abreast. We finish this together. | S: They are pulling back, Viper. All of them. Turn and face it!
+S: They are breaking off. No, they are forming a line! | R: Three abreast, straight through. Do not leave anything. | V: Then I am going straight through too.
+# sq_talk
+R: Keep the pressure on. Even legends get tired.
+L: I had a good shot there. Next time I take it.
+G: Is that all the turn you have?
+U: Two of us in front of you. Where is the third?
+E: You are wasting missiles, Viper. I like it.
+R: Watch how it turns. Left, always left.
+L: Regent, let me have this one. Please!
+V: You five talk more than my whole squadron.
+S: Two are pressing, the rest are waiting. Pick one and stay on it, Viper.
+G: Come lower. I dare you.
+# sq_alone
+R: So. All of them. Then we do this properly, Viper. | V: One on one, Regent. No more tricks. | R: One more trick.
+S: Only Regent is left, Viper. | R: Four good pilots. You will answer for every one. | V: Come and ask.
+# sq_last
+S: One left, Viper. Finish it! | V: The last ember. Going in.
+V: Four down. One to go. | S: We are counting with you, Viper!
+# sq_dead_regent
+R: Well flown, Viper. Somebody had to end us. | V: It took everything I had, Regent.
+S: Regent is down! Their leader is down! | V: That was the one that worried me.
+# sq_dead_lancet
+L: I am hit! I am getting out! | V: Three for you, one for me.
+S: Lancet is down! No more triple shots! | V: My ears are ringing anyway.
+# sq_dead_talon
+G: You got close. Nobody gets that close! | V: Your rules, Talon.
+S: Talon is burning! That gun is silent!
+# sq_dead_hush
+S: I have a clear picture again. Hush is down! | V: Heard that one just fine.
+U: How did you see me? | V: You blinked first.
+# sq_dead_mantle
+E: Out of flares. Out of luck. | V: It was a good show, Mantle.
+S: Mantle is falling! That is the last of those flares!
+# sq_out
+S: The sky is empty. Cinder Squadron is gone, all five of them! | V: Somebody tell the tower I need new everything.
+S: Viper, every front is listening to this channel right now. Five aces. One jet. | V: Tell them the jet did most of it.
+# hi_cinder
+S: Viper One-One, Skywatch. Work on the avenue first. And Viper, five of their jets have left the north together. We do not know where they are heading. | V: I have a feeling I do.
+S: Viper, Skywatch. Their best squadron has been moved to this front. Black jets, ember bands. | V: Friends of Wraith? | S: Worse. They work as a team.
+# win_cinder
+S: Viper One-One, Skywatch. Nobody will believe this one until they see your gun camera. Come home. | V: Save me the big chair.
+S: Cinder Squadron is off the board, Viper. The whole front can fly again. Return to base. | V: Viper, heading home.
+# loss_cinder
+S: Cinder Squadron owns that sky tonight. Break off, Viper, and live. | V: Next time I bring more flares.
 # hi_coldvault
 S: Viper One-One, Skywatch. Welcome to the Karsk Range. There is a depot cut into the mountain up here, and it is wide awake. | V: Then I will put it back to bed. | S: Mind the peaks on the way in.
 S: Viper, Skywatch. Every launcher on this front is loaded behind three steel doors in the east of the valley. | V: Doors can stay shut. | S: That is the plan.

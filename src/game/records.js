@@ -23,7 +23,7 @@ export class Records {
   begin() { this.near.length = 0; this.hits = 0; }
   on(ev, a, how, c) {
     const s = this.s; if (ev === 'kill') { if (a.boss) { /* a piece of a giant is neither an aircraft nor a vehicle */ } else if (a.type === 'air') { s.air++; if (how === 'gun') s.gunair++; if (a.ace) s.aces++; } else s.ground++; if (a.kind === 'sam' || a.kind === 'radar') s.sam++; if (how === 'gun') s.gun++; else if (how === 'msl') s.msl++; else s.spc++; this.up('streak', c.combo); const t = c.t; this.near = this.near.filter((q) => t - q < 1); this.near.push(t); this.up('multi', this.near.length); }
-    else if (ev === 'hurt') this.hits += a; else if (ev === 'evaded') s.evaded++; else if (ev === 'lowpass' && a) s.low++; else if (ev === 'friendsaved') s.saved++; else if (ev === 'bossdown') s.boss++; }
+    else if (ev === 'hurt') this.hits += a; else if (ev === 'evaded') s.evaded++; else if (ev === 'lowpass' && a) s.low++; else if (ev === 'friendsaved') s.saved++; else if (ev === 'bossdown' || ev === 'squaddown') s.boss++; }
   // a mission is over
   end(o) { const s = this.s; s.flown += N(o.time); this.up('top', o.score); if (!o.won) return; s.wins++; if (o.grade === 'S') s.sgrade++; if (o.raid) s.raids++; if (o.night) s.nights++; if (this.hits < 10) s.clean++; if (o.hard) s.hard++; }
 }

@@ -2,7 +2,7 @@
 // LINES[event] = versions, each a list of [who, text], with an optional .if = what has to be true.
 import a from './script1.js'; import b from './script2.js';
 // who: [name on the screen, class of the subtitle]. Classes: ally, ground, self, foe, and new: med (doctors), ace (the named enemy, always together with foe)
-export const WHO = { S: ['SKYWATCH', 'ally'], V: ['VIPER 1-1', 'self'], H: ['HAMMER 2-6', 'ground'], J: ['SENTRY', 'ground'], N: ['ANCHOR', 'ground'], M: ['MERCY', 'med'], T: ['ATLAS 9', 'ally'], A: ['ENEMY PILOT', 'foe'], B: ['ENEMY PILOT', 'foe'], C: ['ENEMY PILOT', 'foe'], D: ['ENEMY COLUMN', 'foe'], K: ['DAGGER', 'ground'], W: ['WRAITH', 'foe ace'] };
+export const WHO = { S: ['SKYWATCH', 'ally'], V: ['VIPER 1-1', 'self'], H: ['HAMMER 2-6', 'ground'], J: ['SENTRY', 'ground'], N: ['ANCHOR', 'ground'], M: ['MERCY', 'med'], T: ['ATLAS 9', 'ally'], A: ['ENEMY PILOT', 'foe'], B: ['ENEMY PILOT', 'foe'], C: ['ENEMY PILOT', 'foe'], D: ['ENEMY COLUMN', 'foe'], K: ['DAGGER', 'ground'], W: ['WRAITH', 'foe ace'], R: ['REGENT', 'foe ace'], L: ['LANCET', 'foe ace'], G: ['TALON', 'foe ace'], U: ['HUSH', 'foe ace'], E: ['MANTLE', 'foe ace'] };
 // these people can only speak where they are
 const THERE = { H: 'hammer', J: 'sentry', N: 'anchor', M: 'mercy' }, STORY = /^(hi|win|loss|ace)_|^(br|po|pw|st|ra|ai|rd|boss)_|^plane_go/;
 export const LINES = {}; let k = '';
