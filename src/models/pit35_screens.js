@@ -1,6 +1,6 @@
 // The F-35's one wide display: a strip of the most important numbers on top and four areas below (all around, weapons, camera, map), and the small standby display under it.
 // Kept calm on purpose: few words, large, and only what helps in a fight.
-import * as THREE from 'three'; import { coast, ground, inCity, NS, EW, QUAY } from '../world/layout.js';
+import * as THREE from 'three'; import { coast, ground, inCity, NS, EW, QUAY, LAND } from '../world/layout.js';
 const F = '"Saira Condensed"', INK = '#e8f0f0', DIM = '#6f8f98', CY = '#46c4f0', AM = '#ffc454', RD = '#ff5a44', GN = '#5cf59a', BACK = '#03080b', W = 300, H = 412;
 export const SMALL = [1200, 300], BAR = [0, 0, 1200, 45], STB = [0, 44 + 4, 252, 252];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), D = Math.PI / 180;
@@ -8,15 +8,17 @@ const make = (w, h) => { const c = document.createElement('canvas'); c.width = w
 // the aircraft from above, nose up, about 100 high
 export const JET35 = new Path2D('M0-50 3-42 5-30 11-22 12-8 34 11 34 18 12 22 10 30 23 41 23 47 9 50 7 44 5 46-5 46-7 44-9 50-23 47-23 41-10 30-12 22-34 18-34 11-12-8-11-22-5-30-3-42Z');
 const HALF = 6200, MAP = 640;
-// the land from above in greys, drawn once: water, hills, town blocks and streets
+// the land from above in greys, drawn once for each map: water, hills, town blocks and streets
 function chart() {
   const m = make(MAP, MAP), g = m.g, I = g.createImageData(MAP, MAP), k = HALF * 2 / MAP, n = 162, hi = new Float32Array(n * n), q = HALF * 2 / (n - 2); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) hi[j * n + i] = ground(-HALF + i * q, -HALF + j * q);
   for (let y = 0; y < MAP; y++) for (let x = 0; x < MAP; x++) { const X = -HALF + x * k, Z = -HALF + y * k, o = (y * MAP + x) * 4, c = coast(X, Z); let v = 26; if (c > 0) { const u = (X + HALF) / q, w = (Z + HALF) / q, i = u | 0, j = w | 0, f = u - i, e = w - j, a = hi[j * n + i], b = hi[j * n + i + 1], d = hi[j * n + n + i], h = a + (b - a) * f + (d - a) * e, sh = clamp((a - b + a - d) / q * 1.4, -1, 1); v = 74 + clamp((h - QUAY) / 9, 0, 46) + sh * 46; if (inCity(X, Z)) v = 98; if (c < k * 1.2) v = 168; } I.data[o] = v * .94; I.data[o + 1] = v; I.data[o + 2] = v * 1.02; I.data[o + 3] = 255; }
-  g.putImageData(I, 0, 0); g.globalCompositeOperation = 'source-over'; const P = (v) => (v + HALF) / k; for (const [L, up] of [[NS, 1], [EW, 0]]) for (const l of L) { g.fillStyle = l.k ? 'rgba(205,215,215,.8)' : 'rgba(150,162,162,.55)'; const w = l.k ? 1.6 : .9; let from = null; for (let s = -3000; s <= 3300; s += 30) { const on = s < 3300 && (up ? inCity(l.c, s) : inCity(s, l.c)); if (on && from === null) from = s; if (!on && from !== null) { if (up) g.fillRect(P(l.c) - w / 2, P(from), w, (s - from) / k); else g.fillRect(P(from), P(l.c) - w / 2, (s - from) / k, w); from = null; } } }
+  g.putImageData(I, 0, 0); g.globalCompositeOperation = 'source-over'; const P = (v) => (v + HALF) / k; if (!LAND) for (const [L, up] of [[NS, 1], [EW, 0]]) for (const l of L) { g.fillStyle = l.k ? 'rgba(205,215,215,.8)' : 'rgba(150,162,162,.55)'; const w = l.k ? 1.6 : .9; let from = null; for (let s = -3000; s <= 3300; s += 30) { const on = s < 3300 && (up ? inCity(l.c, s) : inCity(s, l.c)); if (on && from === null) from = s; if (!on && from !== null) { if (up) g.fillRect(P(l.c) - w / 2, P(from), w, (s - from) / k); else g.fillRect(P(from), P(l.c) - w / 2, (s - from) / k, w); from = null; } } }
   return m.c;
 }
 export class Screens35 {
-  constructor() { this.area = [0, 1, 2, 3].map(() => make(W, H)); this.small = make(...SMALL); this.map = chart(); this.eng = .7; this.fuel = .8; this.open = 0; this.sum = null; }
+  constructor() { this.area = [0, 1, 2, 3].map(() => make(W, H)); this.small = make(...SMALL); this.atlas(); this.eng = .7; this.fuel = .8; this.open = 0; this.sum = null; }
+  // another map was loaded
+  atlas() { this.all ||= new Map(); if (!this.all.has(LAND)) this.all.set(LAND, chart()); this.map = this.all.get(LAND); }
   page(x, name, note, col = DIM) { x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = BACK; x.fillRect(0, 0, W, H); this.name = [name, note, col]; }
   head(x) { const [a, b, col] = this.name; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = 'rgba(3,8,11,.72)'; x.fillRect(0, 0, W, 32); x.textBaseline = 'middle'; x.font = `600 22px ${F}`; x.textAlign = 'left'; x.fillStyle = DIM; x.fillText(a, 10, 18); x.textAlign = 'right'; x.fillStyle = col; x.fillText(b, W - 10, 18); }
   // marks shared by the two pictures from above
