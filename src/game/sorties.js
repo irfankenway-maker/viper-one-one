@@ -53,6 +53,10 @@ export const SORTIES = [
     { k: 'ground', at: 'stadium', friends: ANCHOR, foes: [[0, { aa: 1, tank: 1, tech: 1 }], [16, { apc: 1, tech: 1, inf: 1 }]], jets: [[12, 1]], say: 'ground_in', clear: 'ground_clear', obj: 'CLEAR THE SHORE ROAD', done: 'SHORE ROAD CLEAR' },
     both('stadium', 2, [[0, { tech: 2 }], [18, { aa: 1, tech: 1 }]], { friends: ANCHOR, jets: [[0, 2], [22, 2]] }),
     { k: 'boss', boss: 'ship', n: 1, jets: [[24, 1], [60, 2]], obj: 'SINK THE LEVIATHAN', done: 'THE LEVIATHAN IS SUNK' }] },
+  { id: 'broodwing', boss: 'carrier', name: 'BROODWING', place: 'Above the city', brief: 'A flying wing twice as wide as the Colossus is crossing the city, and it breeds drones. Break its launch cells to thin the swarm, then engines and turrets. The launch hall in its belly opens only while drones leave it.', suggest: ['far', 'hnt', 'agm'], arc: [
+    { k: 'ground', at: 'rail', friends: HAMMER, foes: [[0, { aa: 1, apc: 1, tech: 1 }], [16, { tank: 1, tech: 1, inf: 1 }]], jets: [[12, 1]], say: 'ground_in', clear: 'ground_clear', obj: 'CLEAR THE GOODS YARD', done: 'GOODS YARD CLEAR' },
+    both('avenue', 2, [[0, { tech: 2 }], [18, { aa: 1, tech: 1 }]], { jets: [[0, 2], [22, 1]] }),
+    { k: 'boss', boss: 'carrier', n: 1, jets: [[75, 1]], obj: 'BRING DOWN THE BROODWING', done: 'THE BROODWING IS DOWN' }] },
   // bases that are made up anew every time
   ...RAIDS,
 ];
