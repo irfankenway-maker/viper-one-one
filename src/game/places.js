@@ -57,6 +57,19 @@ Object.assign(FIELDS, {
   j_plant: { name: 'the plantation', o: [560, 700], dir: W, front: 180, w: 12, sam: [[-70, 230], [70, 250], [-60, 390]], radar: [66, 330], truck: [[-36, 170], [40, 190], [-34, 290]], guard: [30, -30], side: 1 },
   j_fuel: { name: 'the fuel point', o: [1530, 1240], dir: E, front: 180, w: 12, sam: [[-66, 230], [64, 250], [-56, 390]], radar: [60, 320], truck: [[-34, 170], [36, 190], [-30, 290]], guard: [30, -20], side: 1 },
 });
+// Caldrin Canyon
+Object.assign(FIELDS, {
+  c_power: { name: 'the foot of the dam', o: [180, 90], dir: E, front: 180, w: 13, sam: [[-62, 230], [60, 250], [-56, 390]], radar: [58, 330], truck: [[-34, 170], [36, 190], [30, 290]], guard: [34, -50], side: 1 },
+  c_ford: { name: 'the canyon floor', o: [-180, 90], dir: W, front: 180, w: 13, sam: [[-60, 230], [60, 250], [-56, 400]], radar: [56, 330], truck: [[-34, 170], [36, 190], [30, 290]], guard: [-34, -50], side: 1 },
+  c_bend: { name: 'the river bend', o: [-2070, 500], dir: W, front: 180, w: 13, sam: [[-66, 230], [66, 250], [-60, 390]], radar: [60, 330], truck: [[-34, 170], [36, 190], [30, 290]], guard: [34, -40], side: 1 },
+  c_strip: { name: 'Redshelf Strip', o: [-2190, -1340], dir: E, front: 186, w: 14, sam: [[-76, 240], [96, 260], [-70, 400]], radar: [100, 330], truck: [[44, 180], [54, 200], [96, 300]], guard: [44, -50], side: 1 },
+  c_strip2: { name: 'Redshelf Strip', o: [-830, -1340], dir: W, front: 186, w: 14, sam: [[76, 240], [-96, 260], [70, 400]], radar: [-100, 330], truck: [[-44, 180], [-54, 200], [-96, 300]], guard: [-44, -50], side: 1 },
+  c_mine: { name: 'the copper mine', o: [-160, 1800], dir: W, front: 180, w: 13, sam: [[-70, 230], [70, 250], [-64, 390]], radar: [66, 320], truck: [[-36, 170], [40, 190], [-34, 290]], guard: [34, -30], side: 1 },
+  c_hwy: { name: 'the rim highway', o: [-250, 1350], dir: W, front: 190, w: 7, sam: [[-46, 230], [48, 250], [-50, 390]], radar: [50, 330], truck: [[6, 216], [-6, 240], [6, 290]], guard: [-30, -50], side: 1 },
+  c_hwy2: { name: 'the rim highway', o: [300, 1350], dir: E, front: 190, w: 7, sam: [[46, 230], [-48, 250], [50, 390]], radar: [-50, 330], truck: [[6, 216], [-6, 240], [6, 290]], guard: [30, -50], side: 1 },
+  c_town: { name: 'Merrow', o: [1850, 785], dir: W, front: 180, w: 9, sam: [[-50, 230], [50, 250], [0, 400]], radar: [46, 330], truck: [[-14, 170], [14, 190], [10, 300]], guard: [16, -10], side: 1 },
+  c_radar: { name: 'Signal Mesa', o: [1850, -990], dir: W, front: 176, w: 12, sam: [[-66, 210], [66, 260], [-64, 400]], radar: [60, 340], truck: [[-30, 170], [34, 200], [-40, 300]], guard: [30, -20], side: 1 },
+});
 export const land = (f, u, v) => { const [dx, dz] = f.dir; return [f.o[0] - dz * u + dx * v, f.o[1] + dx * u + dz * v]; };
 export const free = (x, z, r) => { if (Math.abs(x) < BR.wide - 2 && Math.abs(z) < BR.half + 8 + BR.ramp) return true; if (coast(x, z) < r + 3) return false; if (Math.abs(x) < BR.wide + 5 && Math.abs(z) < BR.half + 8 + BR.ramp - 20) return false; return !solids.at(x, z, r) && !solids.at(x + r, z, 1) && !solids.at(x - r, z, 1); };
 const taken = []; export const clearSpots = () => { taken.length = 0; };

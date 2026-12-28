@@ -813,4 +813,124 @@ S: Karan is locked. Fine flying, Viper. | V: Thank you, Skywatch. Sand in everyt
 # loss_airstrip
 S: The transport is landing, Viper. We are too late. Break off. | V: Copy. It will have to take off again some day.
 S: Anchor is pulling out of Karan. Come home, Viper. | V: Tell them I am sorry. Coming home.
+# hi_floodgate
+S: Viper One-One, Skywatch. That is Caldrin Dam ahead of you. They hold it, and they say they will open every gate at once. | V: And the towns down the river? | S: That is why you are here.
+S: Viper, Skywatch. One dam, one canyon, one way in. Hammer comes along the rim, and you go first. | V: Copy. Show me the river.
+V: Skywatch, Viper One-One, over the red country. That is a lot of concrete. | S: You cannot hurt it, Viper. We checked. Aim at everything else.
+# fg_1
+H: Viper, Hammer, on the rim highway! There is armor across both lanes and nothing up here to hide behind! | V: Hammer, get behind your vehicles. I have the road.
+S: Tanks on the highway south of the canyon, Viper. Hammer has to get past them. | V: Then I will clear the lane.
+# fg_1c
+H: The road is clear! Hammer is rolling east, and what a view! | V: Eyes on the road, Hammer.
+S: The highway is open. Next, the town on the lake.
+# fg_2
+M: Viper, Mercy. We are in Merrow, by the water. They are coming down the main street! | V: Mercy, everybody down to the boats. I will take the street.
+S: Vehicles in Merrow, Viper. People still live there. | V: Understood. Short bursts, straight down the road.
+# fg_2c
+M: They have stopped! The whole marina is clapping! | V: Tell the marina thank you.
+S: Merrow is safe. Now down into the canyon, Viper.
+# fg_3
+S: A column on the river road, Viper, deep in the canyon, and fighters above the rim. | V: Going in low. Tell me if I run out of canyon.
+V: Dust at the river bend, Skywatch. | S: That is them. They think the walls will hide them.
+# fg_3c
+S: The river road is empty. Nicely flown between those walls. | V: There is more room than it looks. Not much more.
+V: Column is finished. | S: Copy. Two more bends and you will see the dam.
+# fg_4
+H: Hammer is on the canyon floor! Helicopters coming down the river, right at us! | V: Keep your heads down, Hammer. I am above them.
+S: Gunships in the canyon, Viper, and fighters diving in after them. | V: Good. Nobody has room to turn but me.
+# fg_4c
+H: They are down! One of them went into the river! | V: Mind the splash. On to the dam.
+S: The canyon is ours up to the power house.
+# fg_5
+H: There it is, Viper! The foot of the dam! They are dug in all along the wall! | V: I see them, Hammer. One last push.
+S: Last one, Viper. If they reach the gate controls, the whole valley floods. | V: They will not reach anything.
+# fg_5c
+H: We are inside the power house! All gates are closed, and somebody left the kettle on! | V: Have a cup for me, Hammer.
+S: Caldrin Dam is ours. The river stays where it belongs.
+# win_floodgate
+S: Every gate is shut and every town down the river is dry. Come home, Viper. | V: Climbing out. That is one fine wall.
+H: Hammer is on top of the dam. You can see the whole world from here! | V: Look up. I will wave.
+# loss_floodgate
+S: They have the gates, Viper. We are moving the towns out. Break off. | V: Copy. Get them all out, Skywatch.
+S: Hammer is falling back along the rim. Come home, Viper. | V: Understood. The dam will still be there tomorrow.
+# hi_copperking
+S: Viper One-One, Skywatch. See the big hole in the ground, south of the canyon? Every wire in their army starts there. | V: Then let us cut the wire.
+S: Viper, Skywatch. The Caldrin mine feeds half of their factories. It goes out by road and by air. | V: Which one first? | S: By air.
+V: Skywatch, Viper One-One, over the plateau. You could lose a city in that pit. | S: Do not fly into it, Viper.
+# ck_1
+S: Helicopters lifting off from Redshelf Strip, Viper, and fighters covering them. | V: Not a pound of copper gets out. I have them.
+V: Movement on the mesa strip, Skywatch. | S: They have seen you. They want to be gone before you arrive.
+# ck_1c
+S: Nothing left in the air over Redshelf. | V: Good. Now what is parked there.
+V: Sky is clear. | S: Copy, Viper. Anchor is coming in from the north.
+# ck_2
+N: Viper, Anchor. We are at the end of the runway. Fuel and crates everywhere, and a lot of angry people! | V: Anchor, stay low. This will be loud.
+S: Fuel and ammunition on the strip, Viper. Burn all of it. | V: With pleasure.
+# ck_2c
+N: That is the biggest bonfire I have ever seen! | V: Do not stand too close, Anchor.
+S: The strip is finished. Hammer needs you down by the river.
+# ck_3
+H: Viper, Hammer, at the river bend! Tanks coming up the canyon, and we have our backs to the water! | V: Hold on, Hammer. I am coming over the rim.
+S: Armor on the canyon floor, Viper. If they take the bend, they are behind us. | V: They will not take it.
+# ck_3c
+H: They are burning! The bend is ours! My boots are full of river! | V: Dry them on a tank, Hammer.
+S: The bend is held. They are trying the road now.
+# ck_4
+S: A convoy on the rim highway, Viper, loaded to the roof, with fighters over it. | V: Heavy trucks are slow trucks.
+V: Trucks on the highway, running east. | S: That is the copper. Stop it there.
+# ck_4c
+S: The convoy is scrap. | V: Somebody can melt it down again.
+V: Road is empty. | S: Copy, Viper. Only the mine is left.
+# ck_5
+H: Hammer is at the gate of the mine! There are guns between those silos, a lot of them! | V: Point me at the first one, Hammer.
+S: Last one, Viper. Everything they have left is dug in at the mine. | V: They picked the right place for digging.
+# ck_5c
+H: The mine is ours! These lorries are as big as my house! | V: You may not keep one, Hammer.
+S: The mine is closed. They will be short of everything by the end of the month.
+# win_copperking
+S: No copper, no strip, no road. A good morning's work, Viper. Come home. | V: On my way. Left the hole where it was.
+H: Hammer found the canteen. It is taco day, Viper! | V: Save me two.
+# loss_copperking
+S: The trucks are moving again, Viper. Break off. | V: Copy. We will be back before that pit gets much deeper.
+S: Hammer is pulling out of the mine. Come home, Viper. | V: Bring them back safe. Coming home.
+# hi_redwall
+S: Viper One-One, Skywatch. Launchers all along the rim, and one radar on a mesa that runs them all. | V: And between the walls? | S: Between the walls it cannot see you.
+S: Viper, Skywatch. Stay low and stay in the canyon. Every time you climb over the rim, somebody will shoot at you. | V: Then I had better enjoy the river.
+V: Skywatch, Viper One-One, dropping into the canyon. | S: We are losing you behind the rock, Viper. That means it works.
+# rw_1
+S: Two launchers on the canyon floor, Viper, one radar between them. | V: They brought launchers to the one place I can hide. Rude.
+J: Viper, Sentry. We see the launchers, right by the river. They are turning towards you! | V: Thank you, Sentry. Keep talking.
+# rw_1c
+S: The canyon floor is clear. You have a road now, Viper. | V: A red one. I like it.
+J: Both launchers burning, Viper. The river is open.
+# rw_2
+S: Fighters over the south rim, Viper, and guns on the highway underneath. | V: Coming up for air. Both of them.
+H: Hammer is on the highway! There are guns in front and jets on top! | V: One of each, Hammer. Leave me both.
+# rw_2c
+H: The rim is quiet! You can hear the wind up here! | V: That was me.
+S: South rim is clear. The next launchers stand at the mine.
+# rw_3
+H: Viper, Hammer. There is a launcher behind the crusher and another one near the silos! | V: I see the silos. Get your people behind something thick.
+S: Launchers in the copper mine, Viper. They cover the whole south side. | V: Not for much longer.
+# rw_3c
+H: Launchers are gone! It is raining bolts! | V: Helmets on, Hammer.
+S: The south rim is blind. They are running for the strip.
+# rw_4
+S: They are lifting off from Redshelf, Viper, and calling every fighter they have. | V: Then I will not have to look for them.
+V: Rotors on the north rim. | S: That is their crew for the next radar. Do not let them build it.
+# rw_4c
+S: Nothing got away. One mesa left. | V: I can see it from here.
+V: Strip is quiet, sky is quiet. | S: Copy. Now switch off the light, Viper.
+# rw_5
+H: Hammer is up on the mesa! It is flat as a table and they are at the other end of it! | V: Keep left, Hammer. I will clear the table.
+S: Last one, Viper. The radar on Signal Mesa. It sees you now, so be quick. | V: Let it look.
+# rw_5c
+H: The dish has stopped turning! The mesa is ours! | V: Good climb, Hammer.
+S: Their screens just went black, from here to the coast.
+# win_redwall
+S: The whole rim is dark. You can fly home at any height you like, Viper. | V: Then I am taking the high road.
+J: Sentry here. We watched all of it from the ledge. Best seats in the house. | V: Next time I will sell tickets.
+# loss_redwall
+S: Too many launchers on that rim, Viper. Drop into the canyon and get out. | V: Copy. Going out the way I came.
+S: Hammer is climbing down from the mesa. Come home, Viper. | V: Tell them to mind the last step. Coming home.
 `;

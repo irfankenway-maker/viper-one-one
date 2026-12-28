@@ -1,8 +1,10 @@
 // What the show keeps in front of the player at every moment: firefights between two squads (street, roof to roof, bank to bank), anti-air streams, patrol boats, and every few seconds something big.
 // Places are taken from the view: when one falls out of it, the next one opens ahead. All for the eye; see show.js.
-import * as THREE from 'three'; import { land, standAt, FIELDS } from './places.js'; import { floorAt } from './flight.js'; import { coast, solids } from '../world/layout.js';
+import * as THREE from 'three'; import { land, standAt, FIELDS } from './places.js'; import { floorAt } from './flight.js'; import { coast, solids, ground, LAND } from '../world/layout.js';
 const V = THREE.Vector3, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), P1 = new V(), P2 = new V(), D1 = new V(), GREEN = [.84, .90, .80], GREY = [1.25, 1.3, 1.36], PLAIN = [1, 1, 1];
 const top = (x, z) => Math.max(0, standAt(x, z), solids.at(x, z));
+// not too high to stand on: a roof or a hill in the lowlands; on a high plain only what is level and not far above the ground
+const fits = (x, y, z, h) => y < h || !!LAND?.slope && y - ground(x, z) < h - 60 && LAND.slope(x, z, 10) < .3;
 export const SPEED = 330, DROP = 42;      // tracers of the show: slower than real ones, so that a stream hangs in the air and bends
 // what a place sees most of. 0 shell streaks across the view, 1 a creeping line of artillery, 2 ammunition goes up, 3 a gunship, 4 a bomber, 5 a helicopter comes down
 const MIX = { bridge: [3, 0, 1, 5, 3, 2], avenue: [2, 0, 3, 2, 1, 5], south: [1, 2, 0, 1, 4, 5], port: [4, 3, 5, 0, 4, 1], stadium: [5, 3, 2, 5, 0, 1], power: [1, 2, 0, 2, 4, 1], airport: [4, 1, 4, 0, 5, 2], rail: [0, 1, 2, 0, 3, 4] };
@@ -18,11 +20,11 @@ export const stage = {
   stageOpen(f) { for (const k in MIX) if (FIELDS[k] === f) this.order = MIX[k]; // boats lie where there is water near the field
     for (const b of this.boats) { b.on = false; b.burnt = 0; this.cold(b); for (let k = 0; k < 40 && !b.on; k++) { const w = rnd(0, 6.283), d = rnd(110, 620), x = this.hx + Math.sin(w) * d, z = this.hz + Math.cos(w) * d; if (coast(x, z) > -38 || solids.at(x, z, 8)) continue; let best = 0, m = -1; for (let h = 0; h < 8; h++) { const X = Math.sin(h * .7854), Z = Math.cos(h * .7854); let n = 0; while (n < 5 && [1, -1].every((e) => coast(x + X * e * n * 20, z + Z * e * n * 20) < -28 && solids.at(x + X * e * n * 20, z + Z * e * n * 20, 8) <= 0)) n++; if (n > m) { m = n; best = h * .7854; } } if (m < 5) continue; /* it sails 70 m either way */ b.on = true; b.x = x; b.z = z; b.dx = Math.sin(best); b.dz = Math.cos(best); b.u = rnd(0, 6); b.t = rnd(0, 1.5); } } void f; },
   // a place on the ground ahead: d metres away, a = to the side. Never on top of a real target or of what is guarded
-  ahead(out, d, a, keep = 150, sea = false) { const w = Math.atan2(this.fw.x, this.fw.z) + a, x = this.eye.x + Math.sin(w) * d, z = this.eye.z + Math.cos(w) * d; if (!this.apart(x, z, keep)) return false; const k = coast(x, z); if (k < 5) { if (!sea || k > -24 || solids.at(x, z, 6) > 0) return false; out.set(x, .6, z); return true; } out.set(x, top(x, z), z); return out.y < 85; },
+  ahead(out, d, a, keep = 150, sea = false) { const w = Math.atan2(this.fw.x, this.fw.z) + a, x = this.eye.x + Math.sin(w) * d, z = this.eye.z + Math.cos(w) * d; if (!this.apart(x, z, keep)) return false; const k = coast(x, z); if (k < 5) { if (!sea || k > -24 || solids.at(x, z, 6) > 0) return false; out.set(x, .6, z); return true; } out.set(x, top(x, z), z); return fits(x, out.y, z, 85); },
   apart(x, z, r) { for (const t of this.c.targets) if (!t.u && Math.abs(t.p.x - x) < r && Math.abs(t.p.z - z) < r) return false; const g = this.c.guard; return !(g?.p && Math.hypot(g.p.x - x, g.p.z - z) < r * .8); },
   nearHome(p) { return Math.hypot(p.x - this.hx, p.z - this.hz) < 620; },
   // a squad needs land or a roof, a patrol boat needs open water
-  stand(out, x, z) { const k = coast(x, z); if (k < -24 && solids.at(x, z, 6) <= 0) { out.set(x, .6, z); return true; } if (k < 4) return false; out.set(x, top(x, z), z); return out.y < 75; },
+  stand(out, x, z) { const k = coast(x, z); if (k < -24 && solids.at(x, z, 6) <= 0) { out.set(x, .6, z); return true; } if (k < 4) return false; out.set(x, top(x, z), z); return fits(x, out.y, z, 75); },
   // would the round clear the roofs between them?
   sight(a, b) { const L = Math.hypot(b.x - a.x, b.z - a.z), T = L / SPEED; for (let k = 1; k < 9; k++) { const u = k / 9, y = a.y + (b.y - a.y) * u + .5 * DROP * T * T * u * (1 - u), x = a.x + (b.x - a.x) * u, z = a.z + (b.z - a.z) * u; if (solids.at(x, z) + .5 > y) return false; } return true; },
   inView(x, z) { const dx = x - this.eye.x, dz = z - this.eye.z, d = Math.hypot(dx, dz) || 1, m = Math.hypot(this.fw.x, this.fw.z) || 1; return d > 130 && (dx * this.fw.x + dz * this.fw.z) / (d * m) > .74; },
