@@ -1,7 +1,9 @@
 // The start, the turns and the end of every sortie. One version per line; | is the next speaker. ?word: only while that is true (mission.js true_)
 export default `
 # hi_bridge
-S: Viper One-One, Skywatch. Radar contact. You are cleared into the box. | V: Skywatch, Viper One-One. One F-16, on station. | S: Hammer Two-Six is stuck at the Strait Bridge with wounded behind them. Go and open that road.
+?f16 S: Viper One-One, Skywatch. Radar contact. You are cleared into the box. | V: Skywatch, Viper One-One. One F-16, on station. | S: Hammer Two-Six is stuck at the Strait Bridge with wounded behind them. Go and open that road.
+?f18 S: Viper One-One, Skywatch. Radar contact. You are cleared into the box. | V: Skywatch, Viper One-One. One Super Hornet, on station. | S: Hammer Two-Six is stuck at the Strait Bridge with wounded behind them. Go and open that road.
+?f35 S: Viper One-One, Skywatch. Radar contact. You are cleared into the box. | V: Skywatch, Viper One-One. One F-35, on station. | S: Hammer Two-Six is stuck at the Strait Bridge with wounded behind them. Go and open that road.
 V: Skywatch, Viper One-One, checking in as fragged. | S: Viper, Skywatch. Read you five by five. A convoy of ambulances is waiting at the bridge, and it cannot move. | V: Copy. Let us get them moving.
 S: Viper One-One, Skywatch. You are the only fast mover we have tonight. The bridge is yours. | V: Then I had better make it count.
 # hi_port
@@ -24,6 +26,21 @@ S: Viper, Skywatch. Be careful tonight. We have one unknown fighter on the edge 
 S: Viper One-One, Skywatch. One transport is still on the ground at Meridian Airport. Ninety people on board, more on the ramp. | V: And everybody wants to stop it. | S: Everybody but you.
 V: Skywatch, Viper One-One, turning for the airport. | S: The airfield is cut off on both sides. Sentry is holding the fence with one tank. | V: One tank and one Viper. Fine.
 T: Any aircraft, this is Atlas Nine on the ground at Meridian. We are loading as fast as we can. | V: Atlas, Viper One-One. Take your time. Not too much of it.
+# war_new
+S: Viper One-One, this one will not end today. You fly until they stop you, or until you stop them. | V: Then let us get started.
+S: All stations, Viper One-One is starting a long day. Give this pilot everything you have. | V: Copy that, Skywatch. Keep the coffee warm.
+S: Viper, every hour you stay up, they send something worse. | V: Let them.
+# war_on
+S: Rearmed, refuelled, and straight back out. How are you holding up, Viper? | V: Jet is good. I am good. Next.
+S: They are pulling crews from the north to stop you, Viper. | V: That is a compliment.
+S: The ground crew says bring it back in one piece this time. | V: No promises.
+S: New sector, same pilot. They are getting nervous over there, Viper. | V: They should be.
+S: Turnaround was nine minutes. Somebody down there likes you. | V: I will buy the round.
+# war_deep
+S: Viper, nobody has stayed up this long. Nobody. | V: Then we are writing it down today.
+S: They have a price on your tail number now. | V: I hope it is a good one.
+S: Every gun they have left is looking for one jet, Viper. | V: Makes it easy. I know where they are looking.
+S: I stopped counting your missions, One-One. | V: So did I. Point me at the next one.
 # round
 S: Intelligence says they brought in better crews. Expect a harder fight, Viper.
 S: They have learned from last time, Viper. More guns, and quicker hands. | V: So have I.

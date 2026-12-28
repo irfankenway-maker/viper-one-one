@@ -301,6 +301,41 @@ V: Swarm is out.
 V: Eight away. Pick one each.
 V: Swarm! Everyone gets one.
 V: Letting the hornets out.
+# shot_hnt
+V: Hunter away. Run if you like.
+V: Fox two! Turn all you want.
+V: Off the rail. It does not let go.
+V: Hunter is out.
+# shot_pod
+V: Pod is hot!
+V: Heavy gun, heavy gun!
+V: Thirty mike-mike, going in.
+V: Hold still, tank.
+# shot_crz
+V: Cruise missile away. Long trip.
+V: Bruiser! It knows the way.
+V: Big bird released. Clear the block.
+V: One away, and it brings the whole street down.
+# shot_fae
+V: Fuel-air away. Everybody down!
+V: Heavy one falling. Look away!
+V: This one is loud. Take cover!
+V: Released. Close your eyes.
+# strike
+K: Viper, Dagger. We have two of them from up here. Bombs away.
+K: Save some for us, One-One. Dagger is in hot.
+K: Dagger on station. Two marks, two bombs.
+S: Friendly strike inbound, Viper. They heard you needed a hand.
+# spared
+V: That one went right through! Still flying. Somehow.
+S: Viper, your signal dropped! | V: Not today, Skywatch. Not today.
+V: Lights are out, wings are on. I will take it.
+# area
+S: That street is clear, Viper. The rest are further down.
+S: Good, that corner is quiet. Next one is on your radar.
+V: Nothing left here. Moving on.
+S: One less street to worry about. Keep moving, One-One.
+H: Our street is clear! Go help the others!
 # lost_men
 H: Man down! We have people down here!
 J: I lost a squad. Viper, we need help!
