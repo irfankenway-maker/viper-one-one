@@ -126,6 +126,10 @@ export class Pipeline {
   smear(cam) {
     const f = this.look, V = cam.matrixWorldInverse, P = this.tmp.multiplyMatrices(cam.projectionMatrix, V), d = cam.position.distanceTo(this.mbC), F = this.mbV.set(0, 0, -1).applyQuaternion(cam.quaternion), cut = d > 45 || F.dot(this.mbF) < .93; f.mb.value = this.blur > 0 && !cut ? this.blur * Math.min(2, Math.max(.2, 1 / 60 / Math.max(this.dt, 1e-3))) : 0;
     f.mbL.value = .018 + .0035 * this.blur; f.mbM.value.copy(cam.matrixWorld).multiply(cam.projectionMatrixInverse).premultiply(this.mbP); this.mbP.copy(P); this.mbC.copy(cam.position); this.mbF.copy(F); const t = Math.tan(cam.fov * Math.PI / 360); f.mbT.value.set(t * cam.aspect, t); if (this.jetAt) f.mbJ.value.copy(this.jetAt).applyMatrix4(V); else f.mbJ.value.set(0, 0, 1e6); }
+  // Links every shader that a flight can need, also for things that are hidden now and for the plainer clouds and the goggles. One that is linked in the middle of a fight stops the picture. steps: the numbers of cloud steps that may come up
+  prime(scene, cam, steps = []) { const r = this.r, was = r.getRenderTarget(), go = (sc, c, t) => { r.setRenderTarget(t); r.compile(sc, c); }; go(scene, cam, this.main); if (this.fx) go(this.fx.scene, cam, this.ft);
+    if (!this.primed) { this.primed = true; const q = (m, t) => { this.quad.material = m; go(this.sc, this.cam2, t); }, C = this.mCloud, now = C.defines.STEPS; for (const n of [...steps.filter((n) => n !== now), now]) { C.defines.STEPS = n; C.needsUpdate = true; q(C, this.cl[0]); } q(this.mGog, null); q(this.mFinal, null); q(this.mAd, this.cl[0]); q(this.mCopy, this.cl[0]); }
+    r.setRenderTarget(was); for (const p of r.info.programs) { p.getUniforms(); p.getAttributes(); } }
   // links the shaders of a cockpit before it is seen, for the very picture it is drawn to
   async warm(o) { const r = this.r, was = r.getRenderTarget(); r.setRenderTarget(this.main); const p = r.compileAsync(o.scene, o.cam); r.setRenderTarget(was); await p;
     // then its pictures go to the graphics chip one at a time, and at last its shapes, in one drawing that the next frame covers up
