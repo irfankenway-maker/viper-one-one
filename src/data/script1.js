@@ -668,6 +668,120 @@ S: The islands are blind and the fleet is through. Come home, Viper. | V: Give m
 H: Hammer is above the clouds for once, Viper. | V: Do not get used to it. That is my place.
 # loss_cloudline
 S: The mist is gone and the station is still looking. Break off, Viper. | V: Copy. There is always another cloud.
+# hi_furrow
+S: Viper One-One, Skywatch. That is Corrow Vale below you. Two lines of tanks, and neither one can move. | V: Then somebody had better push. | S: That is why you are here.
+S: Viper, Skywatch. They have been trading shells across that vale since breakfast. | V: Which side is ours? | S: The west side. Please remember that.
+# lf_1
+H: Viper, Hammer! They are coming up the west swell, straight through the wheat! | V: I see the dust. Hold your line, Hammer.
+S: Armour on the west swell, Viper. If Hammer loses that slope, we lose the vale. | V: Hammer is keeping the slope.
+# lf_1c
+H: They are burning in the wheat, Viper. The swell is still ours! | V: Good. Stay dug in.
+S: West swell is holding. Fine work, Viper.
+# lf_2
+S: The tall silos west of the river, Viper. That is where their fuel comes from. | V: Not much longer.
+V: Trucks at the silos, and fighters on top. | S: They are guarding their supper, Viper. Take it away.
+# lf_2c
+S: I can see that smoke from here. Their tanks will be thirsty by noon. | V: Good.
+V: Silos are clear. Nothing left but grain. | S: Leave the grain, Viper. People live here.
+# lf_3
+M: Viper, Mercy. We have an aid station on the Hesk road, and there are engines in the fields! | V: Keep your people inside, Mercy. I am nearly there.
+S: They want the village of Hesk, Viper, and Mercy is in the way. | V: Then I will be in the way too.
+# lf_3c
+M: The road is quiet. Someone is ringing the church bell, Viper! | V: I can almost hear it.
+S: Hesk is safe. On to the bridge, Viper.
+# lf_4
+S: The old mill bridge, Viper. It carries tractors. Today they want it to carry tanks. | V: Nobody crosses.
+H: Hammer has a few people at the mill bridge. We could use some company! | V: Company is on the way.
+# lf_4c
+H: The bridge is ours, and it is still standing! | V: Try to keep it that way.
+S: No crossing for them today. Now the vale, Viper.
+# lf_5
+H: All of Hammer is ready, Viper. When their line breaks, we go! | V: Give me a minute. I will break it.
+S: This is it, Viper. Their whole line is on the east side of Corrow Vale. | V: Tell Hammer to start the engines.
+# lf_5c
+H: They are pulling back! Hammer is across the vale! | V: Mind the furrows, Hammer.
+S: Their line is gone. The vale is open, Viper.
+# win_furrow
+S: Corrow Vale is quiet for the first time today. Come home, Viper. | V: Let the farmers know.
+H: Hammer is parked in a very nice wheat field, Viper. | V: Say sorry to whoever planted it.
+# loss_furrow
+S: Hammer has lost the slope. Break off, Viper. | V: Copy. We will plough this field again.
+# hi_ninemile
+S: Viper One-One, Skywatch. Nine miles of motorway, and their reserves are on all of it. | V: Any speed limit? | S: Not for you.
+S: Viper, Skywatch. Fresh tanks are driving to the battle, nose to tail. | V: Then let us close the road.
+# nm_1
+N: Viper, Anchor. First vehicles are at the overpass. We cannot stop all of them! | V: Stop the ones I miss.
+S: The first column is on the motorway, Viper. Start at the front. | V: Traffic jam, coming up.
+# nm_1c
+N: Nothing is moving on our side, Viper. Both lanes blocked! | V: Sorry about the road.
+S: First column stopped. There are more behind it.
+# nm_2
+S: They are turning off through Ostley, Viper, and fighters are covering them. | V: They should have stayed on the road.
+V: I have trucks in the farm lanes. | S: And two fighters above. Look up as well, Viper.
+# nm_2c
+S: Ostley is quiet. The cows have not even moved. | V: Tough cows.
+V: Farm lanes are clear. Sky is clear. | S: Good. Now the river.
+# nm_3
+J: Viper, Sentry. They found the ford! They are driving straight into the water! | V: Then they will be slow. Thank you, Sentry.
+S: With the road closed they are trying the ford, Viper. | V: They really want to get to this battle.
+# nm_3c
+J: The ford is closed. Our boots are wet, but the ford is closed! | V: Dry off, Sentry. Good work.
+S: Nobody crosses the river. Nice flying, Viper.
+# nm_4
+S: Now they are trying the railway. A train has stopped at Dornby and they are unloading. | V: Does anyone over there ever take a day off?
+V: Movement next to the tracks. | S: Everything beside that train is hostile, Viper. The village is not.
+# nm_4c
+S: The unloading has stopped. So has the train. | V: Next train is cancelled.
+V: The railway is shut. What is left? | S: The big one, Viper. Back to the motorway.
+# nm_5
+N: Main column in sight! Viper, it goes back all the way to the hills! | V: Then I will not have to look for it.
+S: That is the last of their reserves, Viper. Every one of them is on that road. | V: Tell Anchor to keep off the asphalt.
+# nm_5c
+N: It is over! There is not one engine running on that road! | V: Anchor, the motorway is yours.
+S: Nine miles, Viper. All of it closed.
+# win_ninemile
+S: The battle gets no reserves today. Come home, Viper. | V: Taking the short way. The road is full.
+N: Anchor is directing traffic, Viper. There is not much of it. | V: Best kind of traffic.
+# loss_ninemile
+S: The column got through. Break off, Viper. | V: Copy. We catch them on the way back.
+# hi_groundmist
+S: Viper One-One, Skywatch. There is mist in the low fields tonight, and launchers underneath it. | V: How do I find them? | S: They will find you first. Then you know.
+S: Viper, Skywatch. We want this plain clear before the sun is up. | V: Then I had better not oversleep.
+# gm_1
+J: Viper, Sentry. We are lying in a ditch outside Dornby. The launchers are across the field! | V: Stay in your ditch, Sentry.
+S: Launchers at Dornby, Viper, near the railway. Take those first. | V: Going down into the mist.
+# gm_1c
+J: Launchers are out! We can see the whole field now. | V: Then get out of it.
+S: Dornby is dark and quiet. As it should be.
+# gm_2
+S: Engines at the ford, Viper. No lamps. They think nobody can see them. | V: I can see them.
+V: Something is crossing the river in the dark. | S: And fighters above it. None of them are ours.
+# gm_2c
+S: The river is quiet again. Good shooting, Viper. | V: Good listening, Skywatch.
+V: The ford is closed. | S: Then Mercy needs you, over at Ostley.
+# gm_3
+M: Viper, Mercy. Our lamps are off, but they are coming anyway! | V: Leave them off. I know where you are.
+S: The aid station at Ostley, Viper. They are walking in through the mist. | V: Not one step further.
+# gm_3c
+M: They are gone. We are putting the kettle on, Viper. | V: Save me a cup.
+S: Mercy is safe. Something is moving at the silos.
+# gm_4
+S: There was a radar pulse from the silos. Just one. Somebody made a mistake. | V: Let us not waste it.
+V: Launcher between the silos, and fighters in the dark. | S: Turn out the lights, Viper.
+# gm_4c
+S: No more pulses. The silos are empty. | V: One place left.
+V: Silos are clear. How long until sunrise? | S: Long enough, if you hurry.
+# gm_5
+H: Viper, Hammer. They are coming up the swell in the dark. We hear them, we cannot see them! | V: I will light them up for you.
+S: Last ones, Viper. All of it on the west swell. | V: Then we finish before breakfast.
+# gm_5c
+H: They have stopped! Hammer still holds the swell! | V: Get some sleep, Hammer.
+S: The plain is clear, and it is still dark. Well done, Viper.
+# win_groundmist
+S: There is some light in the east, Viper. Come home. | V: It is a beautiful morning down there.
+J: Sentry is out of the ditch, Viper. Thank you. | V: Go and find some dry socks.
+# loss_groundmist
+S: The sun is up and their launchers are still there. Break off, Viper. | V: Copy. There will be mist tomorrow too.
 # hi_refinery
 S: Viper One-One, Skywatch. Welcome to the Hadar Basin. The refinery is still ours, and there is armor on three sides of it. | V: Copy. I will start with the closest side. | S: Mind your fires, Viper. Everything down there burns.
 S: Viper, Skywatch. If that refinery goes up, half the front runs dry by morning. | V: And if it stays up? | S: Then the other half does. Theirs.
