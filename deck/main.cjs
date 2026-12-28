@@ -31,5 +31,7 @@ else app.whenReady().then(() => {
   powerMonitor.on('resume', () => tell('deck-awake', 1));   // the Deck slept: the game opens its sound again
   app.on('second-instance', () => w.focus());
 });
-app.on('before-quit', () => { session.defaultSession.flushStorageData(); setTimeout(() => app.exit(0), 2000); });   // the save is on disk; a page busy drawing must not hold Steam up
+// Steam must not wait for a page or a graphics helper in the middle of a long picture. The save is on disk by then, and the helper holds nothing that is worth keeping.
+const still = () => { for (const m of app.getAppMetrics()) if (m.type === 'GPU') try { process.kill(m.pid, 'SIGKILL'); } catch {} };
+app.on('before-quit', () => { session.defaultSession.flushStorageData(); setTimeout(() => { still(); app.exit(0); }, 1500); }); app.on('will-quit', still);
 app.on('window-all-closed', () => app.quit());
