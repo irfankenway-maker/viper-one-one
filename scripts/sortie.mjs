@@ -1,6 +1,6 @@
 // Flies every sortie from start to end without drawing, faster than real time, and lists what happened. node scripts/sortie.mjs [ids or all] [level] [round] ; PASSIVE=1: the pilot does nothing
 import { launch, open } from './shoot.mjs'; import { BOT } from './play.mjs';
-const ALL = ['bridge', 'port', 'power', 'stadium', 'rail', 'airport'], [, , ids = 'all', diff = 'normal', round = 1] = process.argv, list = ids === 'all' ? ALL : ids.split(','), b = await launch(), W = !!process.env.WORDS;
+const ALL = ['bridge', 'port', 'power', 'stadium', 'rail', 'airport', 'raid', 'nightraid'], [, , ids = 'all', diff = 'normal', round = 1] = process.argv, list = ids === 'all' ? ALL : ids.split(','), b = await launch(), W = !!process.env.WORDS;
 try { const runs = []; for (const id of list) runs.push(await (async () => { const [p, e] = await open(b, `http://localhost:${process.env.PORT || 5311}/?test&mute`, 320, 200); await p.waitForFunction('window.ready', null, { timeout: 60000 }); await p.evaluate('v.manual(true)'); await p.evaluate(BOT);
   const o = await p.evaluate(async ({ id, diff, round, passive, W }) => {
     const { c, mission: m, fl } = v; v.set.diff = diff; v.set.fly = 'easy'; v.applySet(); v.hud.draw = () => {}; v.start(); m.reset(id, +round); c.loadout = [...m.sortie.suggest]; if (passive) { window.nobot = 1; }

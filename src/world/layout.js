@@ -9,8 +9,12 @@ export const BR = { half: 172, deck: 21, ramp: 215, wide: 13 };                 
 // the airport stands on an island of its own in the bay, joined to the city by a causeway
 export const AIR = { x0: -3790, x1: -2950, z0: 400, z1: 2480, run: -3650, half: 23, taxi: -3490, road: -2990, way: 2185, wide: 24 };
 const slab = (x, z, x0, x1, z0, z1, r) => { const a = Math.min(x - x0, x1 - x), b = Math.min(z - z0, z1 - z); return a < r && b < r ? r - Math.hypot(r - a, r - b) : Math.min(a, b); };
+// ---------- the ground of an enemy base: a levelled field with sloping sides that a raid lays over hill or sea (raid.js). Without a raid there is none
+export let PAD = null; export const setPad = (p) => { PAD = p; };
+const off = (x, z) => Math.hypot(Math.max(PAD.x0 - x, 0, x - PAD.x1), Math.max(PAD.z0 - z, 0, z - PAD.z1));
 // metres to the water, positive on land
-export function coast(x, z) { const c = shore(x, z); return x > -2150 || z < -200 || z > 3000 ? c : Math.max(c, slab(x, z, AIR.x0, AIR.x1, AIR.z0, AIR.z1, 90), slab(x, z, AIR.x1 - 40, -2380, AIR.way - AIR.wide, AIR.way + AIR.wide, 1)); }
+export function coast(x, z) { const c = coast0(x, z); if (!PAD?.sea || c > 0) return c; const d = off(x, z) - (PAD.h - QUAY) / PAD.k; return Math.max(c, d > 0 ? -d : 4 + Math.min(60, -d)); }
+function coast0(x, z) { const c = shore(x, z); return x > -2150 || z < -200 || z > 3000 ? c : Math.max(c, slab(x, z, AIR.x0, AIR.x1, AIR.z0, AIR.z1, 90), slab(x, z, AIR.x1 - 40, -2380, AIR.way - AIR.wide, AIR.way + AIR.wide, 1)); }
 function shore(x, z) {
   const w = BR.half + ss(-800, -2700, x) * 1500 + 250 * ss(1350, 1750, x) * (1 - ss(2650, 3050, x)) - 70 * ss(3000, 4300, x);
   const a = Math.abs(z - mid(x) - 120 * ss(1350, 1750, x) * (1 - ss(2650, 3050, x))) - w, b = x + 2560 + 210 * Math.sin(z / 830 + 1) + 90 * Math.sin(z / 310) + ss(1800, 5000, Math.abs(z)) * 500; const k = 60, h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25;
@@ -18,7 +22,8 @@ function shore(x, z) {
 // how much of a beach the shore is: 0 a quay wall, 1 a full strip of sand. The same sum stands in the ground shader
 export const beach = (x, z) => x > -1700 || x < -2940 ? 0 : Math.max(ss(1500, 1660, z) * ss(60, 150, Math.abs(z - AIR.way)), ss(1330, 1500, -z));
 export const SAND = 26;
-export function ground(x, z) {                                                                                         // height of the bare land
+export function ground(x, z) { if (!PAD) return ground0(x, z); const d = off(x, z), h = PAD.h - d * PAD.k; return d > 260 ? ground0(x, z) : PAD.sea ? Math.max(coast0(x, z) > 0 ? ground0(x, z) : -14, h) : Math.max(ground0(x, z), h); }
+function ground0(x, z) {                                                                                         // height of the bare land
   const c = coast(x, z), far = Math.max(Math.abs(x), Math.abs(z)); if (c < 0 && far > HALF - 200) return -14; const d = Math.max(ss(2500, 5200, Math.abs(z)), ss(3000, 5600, x)); if (d <= 0) return QUAY;
   const r = 1 - Math.abs(fbm(x / 2900 + 3, z / 2900, 5) * 2 - 1), m = fbm(x / 6100, z / 6100 + 7, 3); const near = ss(30, 1500, c); const h = d * near * (r * r * 640 * (.35 + m) + 60 * fbm(x / 700, z / 700, 3)) * (1 + .9 * ss(5000, 14000, Math.hypot(x, z)));
   const k = ss(45, 260, h); if (k <= 0) return QUAY + h; const a = x + 130 * vnoise(x / 310 + 9, z / 310), b = z + 130 * vnoise(x / 290, z / 290 + 5), rg = (s) => 1 - Math.abs(2 * vnoise((a * .8 + b * .6) / s, (b * .8 - a * .6) / s) - 1);   // ribs and gullies on the slopes
@@ -103,6 +108,7 @@ export function plan() {
 export class Solids {
   constructor() { this.g = new Map(); this.n = 128; } key(i, j) { return i * 4096 + j; }
   add(b) { const n = this.n; for (let i = Math.floor(b.x0 / n); i <= Math.floor(b.x1 / n); i++) for (let j = Math.floor(b.z0 / n); j <= Math.floor(b.z1 / n); j++) { const k = this.key(i, j); let a = this.g.get(k); if (!a) this.g.set(k, a = []); a.push(b); } return b; }
+  drop(L) { const S = new Set(L); for (const [k, a] of this.g) { const b = a.filter((q) => !S.has(q)); if (b.length < a.length) this.g.set(k, b); } }
   at(x, z, pad = 0, y = 1e9) { const a = this.g.get(this.key(Math.floor(x / this.n), Math.floor(z / this.n))); let h = 0; if (a) for (const b of a) if (b.h > h && x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad && !(b.y0 && y < b.y0 - 2)) h = b.h; return h; }
   hit(p, r = 0) { const a = this.g.get(this.key(Math.floor(p.x / this.n), Math.floor(p.z / this.n))); if (a) for (const b of a) if (p.y < b.h + r && p.y > (b.y0 || 0) - r && p.x > b.x0 - r && p.x < b.x1 + r && p.z > b.z0 - r && p.z < b.z1 + r) return b; return null; }
 }

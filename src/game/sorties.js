@@ -2,6 +2,7 @@
 //   k: 'ground' a place to clear, 'air' fighters, 'ace' a duel, 'last' hold out until the time is up
 //   at: the field (places.js). foes: [seconds, who comes], the next group also comes early when the field is nearly empty. jets: [seconds, how many] fighters that join in
 //   guard: what must not be lost. say, clear: calls at the start and the end (data/lines.js). obj, done: what the screen says
+import { RAIDS } from './raid.js';
 const HAMMER = { name: 'HAMMER 2-6', apc: 2, inf: 2 }, ANCHOR = { name: 'ANCHOR', apc: 1, inf: 2 }, RAPTOR = { name: 'SENTRY', apc: 2, inf: 2, tank: 1 }, MERCY = { name: 'MERCY', apc: 1, inf: 2, medic: 2 };
 export const SORTIES = [
   { id: 'bridge', name: 'OPEN ROAD', place: 'Strait Bridge', brief: 'Hammer Two-Six is stuck at the bridge with a convoy of ambulances behind it. Break the armour on the far side and stay with them until the road is open.', suggest: ['bomb', 'agm', 'far'], arc: [
@@ -34,4 +35,6 @@ export const SORTIES = [
     { k: 'air', n: 3, say: 'bandits', clear: 'air_clear', obj: 'SHOOT DOWN THE FIGHTERS', done: 'SKY CLEAR' },
     { k: 'ground', at: 'airport2', friends: RAPTOR, guard: { kind: 'camp', name: 'EVACUATION POINT' }, foes: [[0, { radar: 1, sam: 1, tech: 2, inf: 1 }], [13, { tank: 2, ammo: 1 }], [26, { heli: 2, apc: 1 }]], say: 'ai_2', clear: 'ai_2c', obj: 'HOLD THE NORTH SIDE OF THE AIRFIELD', done: 'THE NORTH SIDE HOLDS' },
     { k: 'last', at: 'airport', hold: 66, friends: RAPTOR, guard: { kind: 'cargo', name: 'LAST FLIGHT', xz: [-3650, 520], yaw: Math.PI }, last: true, jets: [20, 1], foes: [[0, { tank: 2, inf: 1, tech: 1 }], [11, { heli: 1, apc: 1 }], [23, { sam: 1, radar: 1, tech: 2 }], [37, { tank: 1, ammo: 1, tech: 1 }]], say: 'ai_3', clear: 'ai_3c', obj: 'HOLD UNTIL THE LAST FLIGHT IS AWAY', done: 'THE LAST FLIGHT IS AWAY' }] },
+  // bases that are made up anew every time
+  ...RAIDS,
 ];

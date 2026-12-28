@@ -242,4 +242,76 @@ S: Hostile ground forces ahead, Viper. You are cleared hot.
 # ground_clear
 S: Area is clear. Good work, Viper. | V: Copy. What is next?
 V: No more targets here. | S: Agreed. Stand by for the next one.
+# hi_raid
+S: Viper One-One, Skywatch. We found one of their bases, and today it goes away. Dagger flight is inbound with an assault team. | V: Viper copies. I will keep the sky clean for them.
+K: Viper, this is Dagger Lead. Five helicopters, one enemy base, and you. | V: Dagger, Viper One-One. I like those odds.
+S: Viper, Skywatch. New target. We have never seen this base before, so keep your eyes open. | V: Then we both get to be surprised.
+# hi_nightraid
+S: Viper One-One, Skywatch. Night raid. Dagger flight goes in low and dark, and you go first. | V: Viper copies. Lights out.
+K: Viper, Dagger Lead. Five helicopters with the lights off. Try not to land on us. | V: I have you, Dagger. Stay low.
+S: Viper, Skywatch. They have searchlights on the towers. If one finds you, turn hard and leave the beam. | V: Understood. Nobody look at the light.
+# rd_escort
+S: Bandits, bandits. Two fighters, heading for Dagger flight. | V: Not today. Viper is engaged.
+K: Viper, Dagger. We have fighters coming at us! | V: I see them, Dagger. Keep flying.
+# rd_through
+K: Dagger here. All five still flying. We hold outside until you open the gate. | V: Copy, Dagger. Give me a minute.
+S: Sky is clear. Dagger holds outside the base. Go and knock, Viper. | V: Knocking.
+# rd_1
+H: Viper, Hammer Two-Six. We are at the front gate and they know it. Take out those guns! | V: Visual the gate. Viper is in hot. | H: Cleared hot!
+S: Viper, that is the base. Break the defenses first, then Dagger can land. You are cleared hot. | V: Copy. Guns first.
+# rd_dark
+H: Viper, Hammer Two-Six at the gate. Searchlights on the towers, guns below them! | V: I see the beams. Putting them out. | H: Cleared hot!
+S: Viper, take out the guns and the searchlights. Dagger needs the dark. You are cleared hot. | V: Copy. Turning off the lights.
+# rd_1c
+H: The gate is open! Hammer is moving up! | K: Dagger is going in. Thank you, Viper.
+K: Dagger Lead, on final to the gate. | V: Go, Dagger. I am right above you.
+# rd_jets
+S: Bandits! They scrambled fighters to save the base. | V: Too late for that.
+S: Viper, fighters inbound. They want their base back. | V: They can ask me about it.
+# rd_column
+H: Armor! They are counterattacking right down the main road! | V: Hold there, Hammer. Viper is in. | H: Cleared hot!
+S: Viper, a column is coming out of the base, with tanks in front. Stop it at the road. You are cleared hot.
+# rd_gunships
+S: Gunships over the base, Viper. Get them away from our people. You are cleared hot. | V: On them.
+K: Viper, enemy gunships! They are after my helicopters! | V: Not while I am here, Dagger.
+# rd_back
+H: They are falling back! Good shooting, Viper. | V: Then let us finish this.
+S: Counterattack broken. Now for the base itself. | V: Copy. Saved my best for last.
+# rd_2
+K: Viper, Dagger. The team has marked the command post. Bring it down, and everything around it. | V: Copy. Keep your heads low. | K: Cleared hot!
+S: Viper, the base is open. Command post first, then the rest of your marks. You are cleared hot. | V: With pleasure.
+# rd_2c
+S: Skywatch confirms. There is nothing left down there to call a base. | V: Copy. Dagger, how is your team?
+K: All five Daggers up, all aboard. Viper, that was a sight. | V: I had the better seat.
+# rd_smoke
+H: They are popping smoke! I cannot see a thing up there! | V: I can wait. Locks will take longer.
+S: Smoke over the base, Viper. Your seeker will need more time.
+# hit_jam
+S: Jammer is off the air. Your locks are quick again.
+V: Jammer is down. That is much better.
+# hit_light
+K: One light out. Keep them coming, Viper.
+V: Lights out down there.
+# hit_hq
+H: The command post is gone! I felt that in my boots!
+S: Command post destroyed. Nobody left to give orders.
+# hit_hangar
+V: Hangar is down, and whatever was in it.
+S: Good hit on the hangar.
+# hit_farm
+H: Look at that burn!
+S: Fuel tanks are burning. They can see that from the city.
+# hit_bunker
+S: Bunker is open, Viper. Stay clear of what comes out.
+V: That bunker was not empty.
+# rd_lit
+S: Viper, a searchlight has you! Turn out of it!
+V: I am in the light! Breaking off!
+K: Viper, they have you lit up! Move!
+# win_raid
+K: Dagger is on the way home, everybody on board. First round is ours, Viper. | V: I will be there.
+S: Viper One-One, Skywatch. One base less. Return home, Viper, and well flown.
+# win_nightraid
+K: Dagger is home bound, lights still off. You make a very loud escort, Viper. | V: Nobody told me it was a secret.
+S: Viper One-One, Skywatch. They will not turn those lights on again. Return home. | V: Viper, heading home.
 `;

@@ -370,14 +370,14 @@ S: Good flying, Viper. Catch your breath.
 V: Nice evening for it.
 S: Fuel and weapons look good from here.
 V: Checking gauges. All green.
-S: The whole city is listening to this channel, you know.
-V: I can see people on the rooftops down there.
+?!base S: The whole city is listening to this channel, you know.
+?!base V: I can see people on the rooftops down there.
 S: Stand by, Viper. Working on the next one.
 V: Still here, Skywatch.
 S: Somebody painted your call sign on a wall. Spelled it wrong, too.
 V: When this is over, I am sleeping for a week.
 S: Weather holds for another hour. Use it.
-V: That sun is right in my eyes.
+?!night V: That sun is right in my eyes.
 # idle_fight
 ?foes S: Targets remain, Viper. Do not let them settle.
 ?hammer H: Still taking fire here, Viper!
