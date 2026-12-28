@@ -14,6 +14,8 @@ export const FLY = {
 // motor flames: how far behind the middle, length, width, brightness
 const BURN = { msl: [1.6, 5.4, 0.23, 1.8], far: [1.9, 6.2, 0.26, 1.9], agm: [1.4, 5.0, 0.26, 1.8], lng: [2.1, 7.44, 0.25, 1.9], rkt: [.8, 2.79, 0.12, 1.2], hnt: [1.6, 6, .22, 1.9], crz: [1.4, 5, .3, 1.7], foe: [1.5, 4.65, 0.18, 1.5], sam: [2.6, 9.3, 0.31, 1.9] };
 const LEAD = new THREE.Vector3(), HEAVY = { bomb: 1, cbu: 1 }; /* what simply falls */
+// The push forward a bomb gets in level flight, less the steeper the dive and none from 37 degrees on: so it always lands below the cross on the nose, never above it
+const toss = (fl) => 135 * clamp(1 + fl.f.y / .6, 0, 1);
 export class Combat {
   constructor(o) {
     Object.assign(this, o); /* scene, fx, fl, jet, src, audio, emit, cam, chase, pad, world, lv */ this.targets = []; this.shots = []; this.rounds = []; this.flares = []; this.falling = []; this.group = new THREE.Group(); this.scene.add(this.group); this.loadout = [...LOADOUT]; this.idle = {}; this.jets = []; this.friendly = []; this.hammer = null; this.up = power(); /* what the hangar and the cards of a war add: war.js */
@@ -45,13 +47,13 @@ export class Combat {
   // where the current special would land if it were let go now: { p, t }
   drop_() {
     const w = this.arms[this.sp], p = T2.copy(this.fl.p); let t = 0; if (w.id === 'rkt') { const v = T3.copy(this.fl.vel).addScaledVector(this.fl.f, 60); while (t < 5) { const dt = .05, s = v.length(); v.multiplyScalar((s + (900 - s) * Math.min(1, dt * 2.6)) / s); v.y -= 5 * dt; p.addScaledVector(v, dt); t += dt; const h = Math.max(0, floorAt(p.x, p.z, 0, p.y)); if (p.y <= h) { p.y = h; break; } } return { p, t }; }
-    const v = T3.copy(this.fl.vel).addScaledVector(T4.copy(this.fl.f).setY(0).normalize(), 135).addScaledVector(this.fl.u, -7); while (t < 14) { const dt = .05; v.y -= 30 * dt; p.addScaledVector(v, dt); t += dt; const h = floorAt(p.x, p.z, 0, p.y); if (p.y <= Math.max(0, h)) { p.y = Math.max(0, h); break; } } return { p, t }; }
+    const v = T3.copy(this.fl.vel).addScaledVector(T4.copy(this.fl.f).setY(0).normalize(), toss(this.fl)).addScaledVector(this.fl.u, -7); while (t < 14) { const dt = .05; v.y -= 30 * dt; p.addScaledVector(v, dt); t += dt; const h = floorAt(p.x, p.z, 0, p.y); if (p.y <= Math.max(0, h)) { p.y = Math.max(0, h); break; } } return { p, t }; }
   // ---- shapes in flight: taken from a shelf and put back
   take(name) { const S = this.shape[name]; if (!S) return null; const L = this.idle[name] || (this.idle[name] = []); const m = L.pop() || S.clone(); if (!m.parent) this.group.add(m); m.userData.of = name; m.visible = false; return m; }
   end(s) { if (s.mesh) { s.mesh.visible = false; (this.idle[s.mesh.userData.of] ||= []).push(s.mesh); s.mesh = null; } if (s.tr) { s.tr.alive = false; s.tr = null; } }
   fireMissile(kind, target, side, n = 0) {
     const { fl } = this, K = FLY[kind], fall = !!HEAVY[kind], Z = this.jet.spec, at = Z.rail[fall ? 'fall' : kind === 'agm' || kind === 'crz' ? 'big' : kind === 'rkt' ? 'many' : 'msl'], off = at === Z.rail.many ? [side * (at[0] + (n % 4) * .16), at[1] - (n % 3) * .14, at[2]] : [side * at[0], at[1], at[2]], p = new V(...off).applyQuaternion(fl.q).add(fl.p), v = fl.vel.clone();
-    if (fall) v.addScaledVector(T4.copy(fl.f).setY(0).normalize(), 135); if (kind === 'rkt') v.addScaledVector(fl.f, 60).add(T4.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(3.4)); else v.addScaledVector(fl.u, -7 - (Z.push || 0)).addScaledVector(fl.r, side * 3); this.jet.open(side); /* out of the bay before the motor lights */
+    if (fall) v.addScaledVector(T4.copy(fl.f).setY(0).normalize(), toss(fl)); if (kind === 'rkt') v.addScaledVector(fl.f, 60).add(T4.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(3.4)); else v.addScaledVector(fl.u, -7 - (Z.push || 0)).addScaledVector(fl.r, side * 3); this.jet.open(side); /* out of the bay before the motor lights */
     const s = { mine: true, kind, target, p, v, t: 0, mesh: this.take(kind === 'msl' && side < 0 ? 'left' : this.shape[K.shape] ? K.shape : null), fleet: this.shape[K.shape] ? null : K.shape, life: K.life, tr: null, q: fl.q.clone(), side, n }; if (s.mesh) s.mesh.quaternion.copy(fl.q); this.shots.push(s); return s; }
   // every missile aimed at the player, from the air or from the ground, is made here and follows one law (see fly)
   foeMissile(p, v, o = {}) { const s = { mine: false, kind: 'foe', p, v, t: 0, life: o.life || 7.5, boost: o.boost || 0, sam: !!o.sam, mesh: o.sam ? null : this.take('msl'), fleet: o.sam ? 'samm' : null, q: new THREE.Quaternion(), tr: null }; this.shots.push(s); return s; }

@@ -14,7 +14,7 @@ const low = [.40, .15, 0], sides = [-.32, .05, .55];
 // A new one goes at the end of the list (or run scripts/swatches.mjs afterwards): the small pictures in the shop are kept in this order.
 export const PAINTS = [
   { id: 'std', n: 'Merrin grey', t: 'As she left the factory.' },
-  // ---- yours from the first day
+  // ---- the plain ones: these come with levels or with a medal (LADDER in jets.js, COAT in records.js). Only the first paint is there from the start
   { id: 'pine', n: 'Pine splinter', t: 'Four forest colours in long straight splinters, for jets that hide on roads between the trees.', m: 'shards', c: ['#4a573f', '#2a3128', '#7a6b4b', '#7b8560'], p: [1.75, .30, .22, .20], belly: '#7f8a8e', b: low },
   { id: 'fjord', n: 'Fjord splinter', t: 'Snow, ice and cold rock. Made for the far north.', m: 'shards', c: ['#dfe5e8', '#7d95a6', '#a9bcc8', '#3f4e5b'], p: [1.6, .26, .26, .16], belly: '#c3ccd1', b: low },
   { id: 'dune', n: 'Dune splinter', t: 'Sand, clay and burnt earth in hard edges. The desert training squadron wears it.', m: 'shards', c: ['#bda482', '#80614a', '#d6c6a6', '#544338'], p: [1.7, .28, .24, .14], belly: '#cfc6b2', b: low },

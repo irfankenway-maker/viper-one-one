@@ -32,6 +32,6 @@ else app.whenReady().then(() => {
   app.on('second-instance', () => w.focus());
 });
 // Steam must not wait for a page or a graphics helper in the middle of a long picture. The save is on disk by then, and the helper holds nothing that is worth keeping.
-const still = () => { for (const m of app.getAppMetrics()) if (m.type === 'GPU') try { process.kill(m.pid, 'SIGKILL'); } catch {} };
-app.on('before-quit', () => { session.defaultSession.flushStorageData(); setTimeout(() => { still(); app.exit(0); }, 1500); }); app.on('will-quit', still);
+const still = () => { for (const m of app.getAppMetrics()) if (m.type === 'GPU') try { process.kill(m.pid, 'SIGKILL'); } catch {} }; let ends = false;
+app.on('before-quit', () => { if (ends) return; ends = true; session.defaultSession.flushStorageData(); /* and if this program itself is stuck behind a busy machine, a small helper ends it */ try { spawn('/bin/sh', ['-c', 'n=0; while [ $n -lt 30 ]; do sleep .1; kill -0 "$1" 2>/dev/null || exit; n=$((n+1)); done; kill -9 "$1"', 'viperoneone', String(process.pid)], { detached: true, stdio: 'ignore' }).unref(); } catch {} setTimeout(() => { still(); app.exit(0); }, 1500); }); app.on('will-quit', still);
 app.on('window-all-closed', () => app.quit());
