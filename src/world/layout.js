@@ -11,6 +11,7 @@ export const AIR = { x0: -3790, x1: -2950, z0: 400, z1: 2480, run: -3650, half: 
 const slab = (x, z, x0, x1, z0, z1, r) => { const a = Math.min(x - x0, x1 - x), b = Math.min(z - z0, z1 - z); return a < r && b < r ? r - Math.hypot(r - a, r - b) : Math.min(a, b); };
 // ---------- the ground of an enemy base: a levelled field with sloping sides that a raid lays over hill or sea (raid.js). Without a raid there is none
 export let PAD = null; export const setPad = (p) => { PAD = p; };
+export const bare = (fn) => { const p = PAD; PAD = null; try { return fn(); } finally { PAD = p; } };                 // asks about the land as it is without any base
 const off = (x, z) => Math.hypot(Math.max(PAD.x0 - x, 0, x - PAD.x1), Math.max(PAD.z0 - z, 0, z - PAD.z1));
 // metres to the water, positive on land
 export function coast(x, z) { const c = coast0(x, z); if (!PAD?.sea || c > 0) return c; const d = off(x, z) - (PAD.h - QUAY) / PAD.k; return Math.max(c, d > 0 ? -d : 4 + Math.min(60, -d)); }
@@ -110,6 +111,8 @@ export class Solids {
   add(b) { const n = this.n; for (let i = Math.floor(b.x0 / n); i <= Math.floor(b.x1 / n); i++) for (let j = Math.floor(b.z0 / n); j <= Math.floor(b.z1 / n); j++) { const k = this.key(i, j); let a = this.g.get(k); if (!a) this.g.set(k, a = []); a.push(b); } return b; }
   drop(L) { const S = new Set(L); for (const [k, a] of this.g) { const b = a.filter((q) => !S.has(q)); if (b.length < a.length) this.g.set(k, b); } }
   at(x, z, pad = 0, y = 1e9) { const a = this.g.get(this.key(Math.floor(x / this.n), Math.floor(z / this.n))); let h = 0; if (a) for (const b of a) if (b.h > h && x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad && !(b.y0 && y < b.y0 - 2)) h = b.h; return h; }
+  mark() { for (const a of this.g.values()) for (const b of a) b.map = true; }
+  onMap(x, z, pad) { const a = this.g.get(this.key(Math.floor(x / this.n), Math.floor(z / this.n))); return !!a && a.some((b) => b.map && x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad); } // only what the plan of the map holds, not what is put up later
   hit(p, r = 0) { const a = this.g.get(this.key(Math.floor(p.x / this.n), Math.floor(p.z / this.n))); if (a) for (const b of a) if (p.y < b.h + r && p.y > (b.y0 || 0) - r && p.x > b.x0 - r && p.x < b.x1 + r && p.z > b.z0 - r && p.z < b.z1 + r) return b; return null; }
 }
 export const deckAt = (z) => { const a = Math.abs(z); return a < BR.half + 8 ? BR.deck : a < BR.half + 8 + BR.ramp ? BR.deck + (QUAY - BR.deck) * ss(0, 1, (a - BR.half - 8) / BR.ramp) : QUAY; };   // height of the road at x = 0
@@ -128,6 +131,7 @@ export const solids = new Solids(); for (const b of BUILD) solids.add(b);
   for (let z = BR2.n; z < BR2.s; z += 8) { const y = deck2At(z + 4); solids.add({ x0: BR2.x - BR2.wide - 1.5, x1: BR2.x + BR2.wide + 1.5, z0: z, z1: z + 8, h: y, y0: y > QUAY + 9 ? y - 4 : 0 }); }
   for (let i = 0; i < 24; i++) { const t = (i + .5) / 24, z = BR2.a + (BR2.b - BR2.a) * t, y = arch(t); for (const s of [-1, 1]) solids.add({ x0: BR2.x + s * 13.6 - 2, x1: BR2.x + s * 13.6 + 2, z0: z - 7.5, z1: z + 7.5, h: y + 4, y0: Math.max(.1, y - 10) }); }
 }
+solids.mark();
 export function arch(t) { const q = 2 * t - 1; return 4 + (BR2.top - 4) * (1 - q * q); }          // height of the arch along the bridge, t from 0 to 1
 // height of whatever is below; with y given, things above that height that one can fly under do not count
 export const top = (x, z, pad = 0, y = 1e9) => Math.max(coast(x, z) > 0 || Math.max(Math.abs(x), Math.abs(z)) > HALF ? ground(x, z) : 0, solids.at(x, z, pad, y));

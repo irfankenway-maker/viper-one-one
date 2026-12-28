@@ -1,26 +1,29 @@
 // Makes up an enemy base out of one number: where it lies, how it is laid out, who defends it, what comes to its help. The same number always gives the same raid,
 // so a saved sortie finds its base again. Nothing here draws; world/base.js builds what is written down here.
-import { rand, coast, ground, solids, inCity, zoneAt, QUAY, AIR } from '../world/layout.js'; import { FIELDS, land } from './places.js';
+import { rand, coast, ground, solids, inCity, zoneAt, QUAY, AIR, bare, VILLAGES } from '../world/layout.js'; import { FIELDS, land } from './places.js';
 import { HW, V0, V1, PLANS, plan, nearest, inside } from './plan.js'; export { HW, V0, V1 };
 const DIRS = [[0, -1], [0, 1], [1, 0], [-1, 0]], pick = (r, a) => a[Math.floor(r() * a.length)], mix = (r, a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const box = (o, dir) => { const a = land({ o, dir }, -HW, V0), b = land({ o, dir }, HW, V1); return { x0: Math.min(a[0], b[0]), x1: Math.max(a[0], b[0]), z0: Math.min(a[1], b[1]), z1: Math.max(a[1], b[1]) }; };
 // open water, or hills that are not too steep; never on a house, the city or the airport
 const AFLOAT = [[-2500, -220, 170], [-1500, 110, 90], [-900, 92, 80]];   // the ships of props.js that lie at anchor: x, z, room they need
-const FLAT = 84; function place(r, sea) {
+const FLAT = 70, foot = (B, m) => { if (VILLAGES.some(([x, z]) => x > B.x0 - m - 110 && x < B.x1 + m + 110 && z > B.z0 - m - 110 && z < B.z1 + m + 110)) return true; for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) { const x = B.x0 - m + (B.x1 - B.x0 + 2 * m) * i / 8, z = B.z0 - m + (B.z1 - B.z0 + 2 * m) * j / 8; if (inCity(x, z) || zoneAt(x, z, 4) || solids.onMap(x, z, 24)) return true; } return false; }; /* the foot of the slope buries no street and no village */
+function place(r, sea) {
   let best = null, way = 0; for (let n = 0, good = 0; n < 1500 && good < 60; n++) {
     if (n % 60 === 0) way = r() * Math.PI * 2; // first a direction, then a place that way: every side of the map gets its turn
     const cx = sea ? -3500 + r() * 1700 : -3500 + r() * 7300, cz = sea ? -2700 + r() * 3400 : -3700 + r() * 7500, R = Math.hypot(cx, cz); if (R > 4350 || !sea && Math.cos(Math.atan2(cz, cx) - way) < .9) continue;
     const ds = DIRS.filter(([a, b]) => (a * cx + b * cz) / R > .35), dir = pick(r, ds.length ? ds : DIRS), o = [Math.round(cx - dir[0] * 223), Math.round(cz - dir[1] * 223)], B = box(o, dir); let lo = 1e9, hi = -1e9, ok = true;
     if (cx > AIR.x0 - 500 && cx < AIR.x1 + 700 && cz > AIR.z0 - 500 && cz < AIR.z1 + 500) continue; if (sea && (AFLOAT.some(([x, z, q]) => x > B.x0 - q && x < B.x1 + q && z > B.z0 - q && z < B.z1 + q) || (B.x1 > -2240 && B.z0 < 300 && B.z1 > -300))) continue; /* not where a ship lies, nor across the way the boats take out of the strait */
-    for (let i = 0; ok && i <= 6; i++) for (let j = 0; j <= 6; j++) { const x = B.x0 - 50 + (B.x1 - B.x0 + 100) * i / 6, z = B.z0 - 50 + (B.z1 - B.z0 + 100) * j / 6, c = coast(x, z); if (sea ? c > -30 : c < 26 || inCity(x, z) || zoneAt(x, z, 60) || solids.at(x, z, 48) > 0) { ok = false; break; } if (!sea) { const h = ground(x, z); lo = Math.min(lo, h); hi = Math.max(hi, h); } }
-    if (!ok) continue; if (sea) return { o, dir, sea, ...B, h: QUAY + 3, k: .9 }; let wall = 0; for (const v of [900, 1300, 1700]) for (const u of [-350, 0, 350]) { const [x, z] = land({ o, dir }, u, v); wall = Math.max(wall, ground(x, z) - hi); } const d = hi - lo + Math.max(0, wall - 190) * .25; /* no mountain right behind it: a jet has to pull out there */ good++; if (!best || d < best.d) best = { o, dir, sea, d, ...B }; if (d < FLAT) break; /* the first one that will do, not the flattest: else every base ends up in the same two valleys */ }
+    for (let i = 0; ok && i <= 6; i++) for (let j = 0; j <= 6; j++) { const x = B.x0 - 50 + (B.x1 - B.x0 + 100) * i / 6, z = B.z0 - 50 + (B.z1 - B.z0 + 100) * j / 6, c = coast(x, z); if (sea ? c > -30 : c < 26 || inCity(x, z) || zoneAt(x, z, 60) || solids.onMap(x, z, 48)) { ok = false; break; } if (!sea) { const h = ground(x, z); lo = Math.min(lo, h); hi = Math.max(hi, h); } }
+    if (!ok) continue; if (sea) return { o, dir, sea, ...B, h: QUAY + 3, k: .9 }; let wall = 0; for (const v of [900, 1300, 1700]) for (const u of [-350, 0, 350]) { const [x, z] = land({ o, dir }, u, v); wall = Math.max(wall, ground(x, z) - hi); } const d = hi - lo + Math.max(0, wall - 190) * .25; /* no mountain right behind it: a jet has to pull out there */ if (foot(B, 30 + d * 1.5)) continue; good++; if (!best || d < best.d) best = { o, dir, sea, d, ...B }; if (d < FLAT) break; /* the first one that will do, not the flattest: else every base ends up in the same two valleys */ }
   if (!best) return null; let h = 0; for (let x = best.x0; x <= best.x1; x += 16) for (let z = best.z0; z <= best.z1; z += 16) h = Math.max(h, ground(x, z)); return { ...best, h: h + 1.2, k: .62 }; }
 const KINDS = { strip: ['AIRSTRIP', 'an airstrip'], missile: ['MISSILE SITE', 'a missile site'], depot: ['SUPPLY DEPOT', 'a supply depot'], fort: ['GARRISON', 'a garrison'] };
 const NAMES = ['ANVIL', 'BASALT', 'CINDER', 'DROVER', 'EMBER', 'FALLOW', 'GRANITE', 'HOLLOW', 'IRONWOOD', 'JACKAL', 'KESTREL', 'LANTERN', 'MARROW', 'NETTLE', 'OBSIDIAN', 'PITCH', 'QUARRY', 'RAMPART', 'SULFUR', 'THISTLE', 'UMBER', 'VAULT', 'WOLFRAM'];
 const SHOW = { hq: 'COMMAND POST', hangar: 'HANGARS', farm: 'FUEL TANKS', bunker: 'BUNKERS' };
-export function makeRaid(seed, night) {
+// the same number must give the same base whatever stands on the map just now, so the land is asked without the base of the last raid
+export const makeRaid = (seed, night) => bare(() => make(seed, night));
+function make(seed, night) {
   seed = seed >>> 0 || 1; const r = rand(seed), n = (a, b) => a + Math.floor(r() * (b - a + 1)); for (let i = 0; i < 4; i++) r();
-  const sea = r() < .42, P = place(r, sea) || place(r, !sea), type = pick(r, Object.keys(KINDS)), code = pick(r, NAMES), flip = r() < .5 ? 1 : -1, w = 13 + r() * 4;
+  const sea = r() < .42, P = place(r, sea) || place(r, !sea) || place(r, true) || place(r, true), type = pick(r, Object.keys(KINDS)), code = pick(r, NAMES), flip = r() < .5 ? 1 : -1, w = 13 + r() * 4;
   // the plots: two rows of six on either side of the main road. An airstrip takes the outer row on one side
   const items = [], add = (k, u, v, o = {}) => { const t = { k, u, v, a: 0, s: r(), i: items.length, ...o }; items.push(t); return t; }, plots = [], strip = type === 'strip';
   const kind = pick(r, strip ? ['grid', 'corner'] : PLANS), L_ = plan(kind, r, w, flip, strip); plots.push(...L_.plots);
