@@ -6,7 +6,7 @@ const pic = (h, n) => { const t = new THREE.DataTexture(h, n, n, THREE.RGBAForma
 function wayMap() {
   const h = new Uint16Array(N * N * 4), S = 8192 / N, A = new Float32Array(N * N).fill(60), B = new Float32Array(N * N).fill(60);
   for (const R of ROADS) { const T = R[5] ? A : B, i0 = Math.max(0, (Math.min(R[0], R[2]) - 70 + HALF) / S | 0), i1 = Math.min(N - 1, (Math.max(R[0], R[2]) + 70 + HALF) / S | 0), j0 = Math.max(0, (Math.min(R[1], R[3]) - 70 + HALF) / S | 0), j1 = Math.min(N - 1, (Math.max(R[1], R[3]) + 70 + HALF) / S | 0); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = seg((i + .5) * S - HALF, (j + .5) * S - HALF, R); if (d < T[j * N + i]) T[j * N + i] = d; } }
-  const z60 = hf(60), z0 = hf(0); for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k += 4) { const x = (i + .5) * S - HALF, z = (j + .5) * S - HALF, c = shelf(x, z), q = j * N + i; h[k] = A[q] < 60 ? hf(A[q]) : z60; h[k + 1] = B[q] < 60 ? hf(B[q]) : z60; h[k + 2] = c > 28 ? hf(wood(x, z)) : z0; h[k + 3] = hf(Math.max(-60, Math.min(400, c))); }
+  const z60 = hf(60), z0 = hf(0); for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k += 4) { const x = (i + .5) * S - HALF, z = (j + .5) * S - HALF, c = shelf(x, z, undefined, islet(x, z)), q = j * N + i; h[k] = A[q] < 60 ? hf(A[q]) : z60; h[k + 1] = B[q] < 60 ? hf(B[q]) : z60; h[k + 2] = c > 28 ? hf(wood(x, z)) : z0; h[k + 3] = hf(Math.max(-60, Math.min(400, c))); }
   return pic(h, N);
 }
 // the sea: metres to the land, how deep the clear water is, where the reef breaks the swell, how brown the river has made it
