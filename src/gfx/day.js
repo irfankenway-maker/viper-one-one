@@ -53,6 +53,9 @@ const V3 = new THREE.Vector3();
 export class Day {
   // night: the lamps' strength, shared by the whole city
   constructor(r, W, night, pipe, pit) { Object.assign(this, { r, W, night, pipe, pit }); this.photo = U.sky.value; this.now = 'sunset'; this.rt = null; this.box = null; this.gen = new THREE.PMREMGenerator(r); }
+  // rain fell before the sortie: the streets are wet, about one time in four. again: a sortie that goes on keeps what it had. Weather may call wet(k) at any time, 0 dry to 1
+  rain(again) { let k = 0; try { k = again ? +localStorage.getItem('viper11.wet') || 0 : Math.random() < .28 ? 1 : 0; if (/[?&]test/.test(location.search)) k = /[?&]wet/.test(location.search) ? 1 : 0; else localStorage.setItem('viper11.wet', k); } catch { /* no storage: dry */ } this.wet(k); }
+  wet(k) { U.wet.value = Math.min(1, Math.max(0, k)); }
   get dark() { return this.now === 'night' || this.now === 'dusk'; }
   paint(k) { const T = TIMES[k], q = T.sky; this.rt ||= new THREE.WebGLRenderTarget(2048, 573, { type: THREE.HalfFloatType, depthBuffer: false, wrapS: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true });
     this.mat ||= new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: 'varying vec2 uv_; void main() { uv_ = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: PAINT, uniforms: { noise3: U.noise3, pic: { value: this.photo }, photo: { value: 0 }, s: { value: new THREE.Vector3() }, az: { value: 0 }, k: { value: 1 }, hi: { value: 0 }, mie: { value: 1 }, warm: { value: 0 }, art: { value: 0 }, by: { value: null }, off: { value: null }, mid: { value: null }, top: { value: null }, glow: { value: null } } });
