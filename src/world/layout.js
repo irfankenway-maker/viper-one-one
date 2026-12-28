@@ -16,7 +16,7 @@ export let PAD = null; export const setPad = (p) => { PAD = p; };
 export const bare = (fn) => { const p = PAD; PAD = null; try { return fn(); } finally { PAD = p; } };                 // asks about the land as it is without any base
 const off = (x, z) => Math.hypot(Math.max(PAD.x0 - x, 0, x - PAD.x1), Math.max(PAD.z0 - z, 0, z - PAD.z1));
 // metres to the water, positive on land
-export function coast(x, z) { if (LAND) return 900; const c = coast0(x, z); if (!PAD?.sea || c > 0) return c; const d = off(x, z) - (PAD.h - QUAY) / PAD.k; return Math.max(c, d > 0 ? -d : 4 + Math.min(60, -d)); }
+export function coast(x, z) { if (LAND) return LAND.coast ? LAND.coast(x, z) : 900; const c = coast0(x, z); if (!PAD?.sea || c > 0) return c; const d = off(x, z) - (PAD.h - QUAY) / PAD.k; return Math.max(c, d > 0 ? -d : 4 + Math.min(60, -d)); }
 function coast0(x, z) { const c = shore(x, z); return x > -2150 || z < -200 || z > 3000 ? c : Math.max(c, slab(x, z, AIR.x0, AIR.x1, AIR.z0, AIR.z1, 90), slab(x, z, AIR.x1 - 40, -2380, AIR.way - AIR.wide, AIR.way + AIR.wide, 1)); }
 function shore(x, z) {
   const w = BR.half + ss(-800, -2700, x) * 1500 + 250 * ss(1350, 1750, x) * (1 - ss(2650, 3050, x)) - 70 * ss(3000, 4300, x);

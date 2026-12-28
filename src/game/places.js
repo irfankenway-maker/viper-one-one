@@ -45,6 +45,18 @@ Object.assign(FIELDS, {
   s_lake: { name: 'the frozen lake', o: [-1500, -560], dir: W, front: 180, w: 15, sam: [[-80, 230], [80, 240], [0, 390]], radar: [-50, 330], truck: [[-40, 160], [42, 170], [30, 300]], guard: [40, -20], side: 1 },
   s_saw: { name: 'the sawmill', o: [2280, 130], dir: S, front: 180, w: 11, sam: [[-66, 220], [66, 240], [40, 380]], radar: [-50, 320], truck: [[-34, 160], [36, 176], [-30, 290]], guard: [-30, -30], side: 1 },
 });
+// the Maravei Islands
+Object.assign(FIELDS, {
+  j_port: { name: 'the harbour', o: [-60, -230], dir: E, front: 186, w: 12, sam: [[-34, 262], [50, 340], [-50, 480]], radar: [-58, 380], truck: [[4, 200], [-14, 270], [24, 310]], guard: [-30, -40], side: -1 },
+  j_bay: { name: 'the landing beach', o: [-160, 240], dir: E, front: 186, w: 10, sam: [[36, 250], [-20, 330], [40, 440]], radar: [38, 350], truck: [[-14, 180], [20, 210], [6, 300]], guard: [24, -30], side: 1 },
+  j_bridge: { name: 'the river bridge', o: [-620, -430], dir: W, front: 236, w: 6, sam: [[60, 270], [-56, 290], [58, 400]], radar: [-60, 370], truck: [[8, 250], [-10, 290], [6, 340]], guard: [26, -30], side: 1 },
+  j_strip: { name: 'the jungle strip', o: [-2220, -700], dir: E, front: 186, w: 14, sam: [[-66, 240], [60, 260], [-60, 400]], radar: [-64, 330], truck: [[-40, 180], [44, 200], [90, 300]], guard: [40, -60], side: 1 },
+  j_strip2: { name: 'the jungle strip', o: [-1240, -700], dir: W, front: 186, w: 14, sam: [[66, 240], [-60, 260], [60, 400]], radar: [64, 330], truck: [[40, 180], [-44, 200], [-90, 300]], guard: [-40, -50], side: 1 },
+  j_radar: { name: 'the radar station', o: [1200, -1390], dir: W, front: 176, w: 11, sam: [[-66, 210], [66, 260], [-64, 400]], radar: [60, 340], truck: [[-30, 170], [34, 200], [-40, 300]], guard: [30, -20], side: 1 },
+  j_village: { name: 'the fishing village', o: [-1370, 935], dir: W, front: 176, w: 12, sam: [[-66, 230], [66, 250], [-50, 380]], radar: [60, 320], truck: [[-34, 170], [36, 190], [-30, 290]], guard: [20, -60], side: 1 },
+  j_plant: { name: 'the plantation', o: [560, 700], dir: W, front: 180, w: 12, sam: [[-70, 230], [70, 250], [-60, 390]], radar: [66, 330], truck: [[-36, 170], [40, 190], [-34, 290]], guard: [30, -30], side: 1 },
+  j_fuel: { name: 'the fuel point', o: [1530, 1240], dir: E, front: 180, w: 12, sam: [[-66, 230], [64, 250], [-56, 390]], radar: [60, 320], truck: [[-34, 170], [36, 190], [-30, 290]], guard: [30, -20], side: 1 },
+});
 export const land = (f, u, v) => { const [dx, dz] = f.dir; return [f.o[0] - dz * u + dx * v, f.o[1] + dx * u + dz * v]; };
 export const free = (x, z, r) => { if (Math.abs(x) < BR.wide - 2 && Math.abs(z) < BR.half + 8 + BR.ramp) return true; if (coast(x, z) < r + 3) return false; if (Math.abs(x) < BR.wide + 5 && Math.abs(z) < BR.half + 8 + BR.ramp - 20) return false; return !solids.at(x, z, r) && !solids.at(x + r, z, 1) && !solids.at(x - r, z, 1); };
 const taken = []; export const clearSpots = () => { taken.length = 0; };
