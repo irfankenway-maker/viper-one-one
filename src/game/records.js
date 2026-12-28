@@ -10,7 +10,7 @@ export const MEDALS = [
   ['ace', 'Ace hunter', 'Shoot down 10 enemy aces', 'aces', 10, 4000], ['raid', 'Base breaker', 'Win 10 base raids', 'raids', 10, 'wood'], ['nite', 'Night owl', 'Win 5 missions at night', 'nights', 5, 3000], ['low', 'Rooftop express', 'Fly low over your own troops 20 times', 'low', 20, 2000], ['sam', 'Blind them', 'Destroy 40 radars and launchers', 'sam', 40, 4000],
   ['war5', 'Five deep', 'Reach mission 5 of a war', 'depth', 5, 3000], ['war10', 'Long war', 'Reach mission 10 of a war', 'depth', 10, 12000], ['war20', 'Legend of Merrin', 'Reach mission 20 of a war', 'depth', 20, 'gold'], ['jet', 'One of a kind', 'Buy 25 hangar levels', 'levels', 25, 6000], ['hour', 'Ten hours', 'Fly for ten hours', 'flown', 36000, 10000],
 ].map(([id, n, t, k, goal, give]) => ({ id, n, t, k, goal, give }));
-export const BOSSM = [['boss1', 'Giant killer', 'Bring down a giant', 'boss', 1, 5000], ['boss2', 'Nothing too big', 'Bring down 10 giants', 'boss', 10, 20000]].map(([id, n, t, k, goal, give]) => ({ id, n, t, k, goal, give }));
+MEDALS.splice(-2, 0, ...[['boss1', 'Giant killer', 'Bring down a giant', 'boss', 1, 5000], ['boss2', 'Nothing too big', 'Bring down 10 giants', 'boss', 10, 20000]].map(([id, n, t, k, goal, give]) => ({ id, n, t, k, goal, give })));
 export class Records {
   constructor(o) { this.s = {}; const q = o && typeof o === 'object' && !Array.isArray(o) ? o : {}; for (const k of KEYS) this.s[k] = N(q.s?.[k]); this.got = Array.isArray(q.got) ? MEDALS.filter((m) => q.got.includes(m.id)).map((m) => m.id) : []; this.near = []; this.hits = 0; this.fresh = []; }
   get data() { return { v: 1, s: this.s, got: this.got }; }

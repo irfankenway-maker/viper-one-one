@@ -1,5 +1,5 @@
 // The sorties: each a small story of five to eight minutes. A step of the arc is a fight:
-//   k: 'ground' a place to clear, 'air' only fighters, 'ace' a duel, 'last' hold out until the time is up
+//   k: 'boss' a giant, taken apart piece by piece, 'ground' a place to clear, 'air' only fighters, 'ace' a duel, 'last' hold out until the time is up
 //   at: the field (places.js). foes: [seconds, who comes], the next group also comes early when the field is nearly empty. jets: [[seconds, how many], ...] fighters that join in, so that there is something above and below at the same time. sky: true: mostly a fight in the air
 //   guard: what must not be lost. say, clear: calls at the start and the end (data/lines.js). obj, done: what the screen says
 import { RAIDS } from './raid.js';
@@ -44,6 +44,15 @@ export const SORTIES = [
     { k: 'ground', at: 'airport2', friends: RAPTOR, guard: { kind: 'camp', name: 'EVACUATION POINT' }, foes: [[0, { radar: 1, sam: 1, tech: 2, inf: 1 }], [13, { tank: 2, ammo: 1 }], [26, { heli: 2, apc: 1 }]], jets: [[10, 1], [30, 1]], say: 'ai_2', clear: 'ai_2c', obj: 'HOLD THE NORTH SIDE OF THE AIRFIELD', done: 'THE NORTH SIDE HOLDS' },
     both('stadium', 2, [[0, { tank: 2, tech: 1, aa: 1 }], [15, { apc: 2, fuel: 1 }]], { friends: undefined, say: 'ai_4', clear: 'ai_4c', obj: 'STOP THE COLUMN AND ITS FIGHTERS', done: 'THE COLUMN IS GONE' }),
     { k: 'last', at: 'airport', hold: 84, friends: RAPTOR, guard: { kind: 'cargo', name: 'LAST FLIGHT', xz: [-3650, 520], yaw: Math.PI }, last: true, jets: [[16, 1], [40, 1]], foes: [[0, { tank: 2, inf: 1, tech: 1 }], [11, { heli: 1, apc: 1 }], [23, { sam: 1, radar: 1, tech: 2 }], [37, { tank: 1, ammo: 1, tech: 1 }]], say: 'ai_3', clear: 'ai_3c', obj: 'HOLD UNTIL THE LAST FLIGHT IS AWAY', done: 'THE LAST FLIGHT IS AWAY' }] },
+  // the giants: every fifth mission of the war is one of these. Once met, they can also be flown on their own. boss: which one waits at the end
+  { id: 'colossus', boss: 'bomber', name: 'COLOSSUS', place: 'Above the city', brief: 'A six-engine bomber as wide as a street is long is circling over the city. Clear its escort, then take it apart piece by piece: engines, turrets, wings. When little is left, the bomb bay opens.', suggest: ['far', 'swm', 'agm'], arc: [
+    { k: 'ground', at: 'avenue', friends: HAMMER, foes: [[0, { aa: 1, tank: 1, tech: 1 }], [16, { apc: 1, tech: 1, inf: 1 }]], jets: [[12, 1]], say: 'ground_in', clear: 'ground_clear', obj: 'CLEAR THE AVENUE', done: 'AVENUE CLEAR' },
+    both('south', 2, [[0, { tech: 2 }], [18, { aa: 1, tech: 1 }]], { jets: [[0, 2], [22, 2]] }),
+    { k: 'boss', boss: 'bomber', n: 1, jets: [[24, 1], [60, 2]], obj: 'TAKE THE COLOSSUS APART', done: 'THE COLOSSUS IS DOWN' }] },
+  { id: 'leviathan', boss: 'ship', name: 'LEVIATHAN', place: 'Merrin Bay', brief: 'A battleship has entered the bay, and its guns reach every street. Silence the shore, then the ship: launchers, turrets, radar, bridge. When little is left, the engine room lies open.', suggest: ['agm', 'arm', 'bomb'], arc: [
+    { k: 'ground', at: 'stadium', friends: ANCHOR, foes: [[0, { aa: 1, tank: 1, tech: 1 }], [16, { apc: 1, tech: 1, inf: 1 }]], jets: [[12, 1]], say: 'ground_in', clear: 'ground_clear', obj: 'CLEAR THE SHORE ROAD', done: 'SHORE ROAD CLEAR' },
+    both('stadium', 2, [[0, { tech: 2 }], [18, { aa: 1, tech: 1 }]], { friends: ANCHOR, jets: [[0, 2], [22, 2]] }),
+    { k: 'boss', boss: 'ship', n: 1, jets: [[24, 1], [60, 2]], obj: 'SINK THE LEVIATHAN', done: 'THE LEVIATHAN IS SUNK' }] },
   // bases that are made up anew every time
   ...RAIDS,
 ];

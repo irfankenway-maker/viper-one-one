@@ -52,7 +52,7 @@ export function foe(diff, n) { const L = LEVELS[diff] || LEVELS.normal, m = Math
 // ---- which missions the war offers. Two to choose from; the harder or longer one pays for it
 export const PERKS = { funds: { t: '+60% funds', funds: 1.6 }, rare: { t: 'Better upgrades to choose from', rare: true }, two: { t: 'Two upgrades instead of one', two: true }, plain: { t: '' } };
 const CITY = SORTIES.filter((s) => !s.roll && !s.boss).map((s) => s.id), RAID = SORTIES.filter((s) => s.roll).map((s) => s.id), pick = (L) => L[Math.floor(Math.random() * L.length)];
-export const BOSSES = [];                                                           // boss missions put themselves in here
+export const BOSSES = SORTIES.filter((s) => s.boss).map((s) => s.id);
 export function roads(w) {
   const n = w.n, seen = w.seen || [], fresh = CITY.filter((id) => !seen.slice(-3).includes(id)), out = []; if (BOSSES.length && n % 5 === 0) { const L = BOSSES.filter((b) => b !== w.boss); w.boss = pick(L.length ? L : BOSSES); return [{ id: w.boss, perk: 'two' }]; }
   out.push({ id: pick(fresh), perk: 'plain' }); if (n === 1) return out; const raid = n % 2 === 0 && RAID.length; out.push(raid ? { id: pick(RAID), perk: n % 4 ? 'rare' : 'two' } : { id: pick(fresh.filter((id) => id !== out[0].id)), perk: pick(['funds', 'rare']), hard: 2 }); return out; }
