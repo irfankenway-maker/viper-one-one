@@ -80,6 +80,20 @@ export class Audio3 {
   clunk() { if (this.shot('drop', { g: .62 })) return; this.burst({ f0: 700, f1: 90, g: .6, d: .12 }); this.tone(140, 60, .1, .2, 'square', 0, this.world); }
   // rounds that strike us ring on the skin; a missile is the loudest thing there is
   hit(n = 24) { if (this.ok && (n < 12 ? this.shot('ping', { g: .75, pan: rnd(-.5, .5) }) : this.shot('hit', { g: 1.6 }))) { if (n >= 12) this.duck(0, .85, 1.8); return; } this.burst({ f0: 3200, f1: 70, g: 1.2, d: .7 }); this.burst({ buf: this.noise, type: 'bandpass', f0: 3000, f1: 700, g: .3, d: .25 }); this.tone(620, 600, .3, .05, 'square', .06); }
+  // a weapon is chosen: a switch clicks in the cockpit, then a short sound of its own, so the ear knows which one it is.
+  // Falling things are low and heavy, guided things high and clean, many small things come as many small ticks
+  arm(id) {
+    if (!this.ok) return; const m = this.master, N = this.noise, T = (f0, f1, d, g, t, w = 'triangle') => this.tone(f0, f1, d, g, w, t, m), K = (t, g = .5, f = 2600) => this.burst({ buf: N, type: 'bandpass', f0: f, f1: f * .6, g, a: .001, d: .035, q: 1.4, delay: t, out: m });
+    K(0, .5, 3400); K(.034, .34, 1700); const t = .07;
+    if (id === 'msl') { T(1180, 1180, .06, .10, t); T(1760, 1760, .10, .10, t + .08); }
+    else if (id === 'far') { T(1320, 1320, .05, .085, t); T(1320, 1320, .05, .085, t + .075); T(1320, 2640, .20, .095, t + .15); }
+    else if (id === 'swm') for (let i = 0; i < 6; i++) T(1040 + i * 190, 1100 + i * 190, .035, .085, t + i * .038);
+    else if (id === 'bomb') { T(190, 92, .20, .34, t, 'sine'); K(t, .55, 620); T(520, 520, .09, .07, t + .12); }
+    else if (id === 'gbu') { T(170, 84, .22, .34, t, 'sine'); K(t, .55, 520); T(880, 1320, .14, .09, t + .13); }
+    else if (id === 'cbu') { T(210, 110, .14, .28, t, 'sine'); for (let i = 0; i < 4; i++) K(t + .10 + i * .045, .42, 2900 - i * 260); }
+    else if (id === 'agm') { T(620, 620, .07, .09, t, 'square'); T(930, 930, .12, .075, t + .09, 'square'); }
+    else if (id === 'arm') for (let i = 0; i < 4; i++) T(i % 2 ? 1500 : 2100, i % 2 ? 1500 : 2100, .042, .08, t + i * .05, 'square');
+    else if (id === 'rkt') for (let i = 0; i < 4; i++) { K(t + i * .055, .6, 1300 + i * 160); T(300 + i * 50, 240, .04, .14, t + i * .055, 'square'); } }
   ui(k) { if (!this.ok) return; const t = { move: [1500, 1400, .035, .022], sel: [900, 1500, .07, .045], ok: [620, 1240, .12, .06], back: [900, 560, .10, .045], no: [210, 170, .12, .06], lock: [1250, 1250, .05, .04] }[k]; if (t) this.tone(t[0], t[1], t[2], t[3], k === 'no' ? 'square' : 'triangle'); }
   // --- the radio
   squelch(end) { this.burst({ buf: this.noise, type: 'bandpass', f0: 1500 + Math.random() * 1200, f1: 1100 + Math.random() * 900, q: .9, g: (.05 + Math.random() * .05) * this.vvol, a: .002, d: end ? .09 + Math.random() * .08 : .06 + Math.random() * .12, out: this.voice || undefined }); }
