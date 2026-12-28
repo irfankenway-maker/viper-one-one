@@ -20,13 +20,13 @@ export class Scars {
   // p: where. size: metres from the middle to the edge. kind: 'burn', or 'crater' for what digs into the ground
   add(p, size, kind = size > 9 ? 'crater' : 'burn') {
     const { fx } = this, f = fx.floor; if (fx.wet?.(p.x, p.z)) return; const y = f(p.x, p.z); if (y < .2) return;
-    const old = this.list.find((s) => s && Math.hypot(s.x - p.x, s.z - p.z) < s.r * .45 && s.r > size * .75); if (old) { this.A.setX(old.i, U.time.value); this.A.needsUpdate = true; return old; }   // the same spot again: it glows again
+    const old = this.list.find((s) => s && Math.sqrt((s.x - p.x) ** 2 + (s.z - p.z) ** 2) < s.r * .45 && s.r > size * .75); if (old) { this.A.setX(old.i, U.time.value); this.A.needsUpdate = true; return old; }   // the same spot again: it glows again
     let r = Math.min(size, 24), e = r * .7, a = f(p.x + e, p.z) - f(p.x - e, p.z), b = f(p.x, p.z + e) - f(p.x, p.z - e), edge = Math.max(Math.abs(f(p.x + e, p.z) - y), Math.abs(f(p.x - e, p.z) - y), Math.abs(f(p.x, p.z + e) - y), Math.abs(f(p.x, p.z - e) - y)); if (edge > e * .8) { a = b = 0; r = Math.min(r, 5); }   // at the foot of a wall or on a roof it stays flat and small
     for (let k = 0; k < 8; k++) { const c = Math.cos(k * .785), d = Math.sin(k * .785); while (r > 2 && fx.wet?.(p.x + c * r * .85, p.z + d * r * .85)) r *= .75; }   // and it never reaches out over the water
     const i = this.next++ % MAX, s = this.list[i] = { i, x: p.x, z: p.z, r }; N.set(-a, 2 * e, -b).normalize(); M.compose(P.set(p.x, y + .12, p.z), Q.setFromUnitVectors(UP, N).multiply(new THREE.Quaternion().setFromAxisAngle(UP, Math.random() * 6.28)), S.set(r, 1, r)); this.mesh.setMatrixAt(i, M); this.mesh.instanceMatrix.needsUpdate = true;
     this.A.setXYZ(i, U.time.value, kind === 'crater' && r > 5 ? 1 : 0, Math.random()); this.A.needsUpdate = true; this.mesh.count = Math.min(MAX, this.next); if (kind === 'crater' && r > 9) this.smoke(p.x, y, p.z, r); return s;
   }
   // thin smoke for two minutes. Never more than six; the oldest makes room
-  smoke(x, y, z, r) { const { fx } = this; if (this.smokes.some((c) => fx.now < c.until && Math.hypot(c.p.x - x, c.p.z - z) < 70)) return; this.smokes = this.smokes.filter((c) => fx.now < c.until); if (this.smokes.length >= SMOKES) this.smokes.shift().until = fx.now; this.smokes.push(fx.column(P.clone().set(x, y + .5, z), { n: 18, h: 58, s0: 1.6, s1: 10, life: 15, r: .085, g: .082, b: .080, a: .55, fire: 0, until: fx.now + 120 })); }
+  smoke(x, y, z, r) { const { fx } = this; if (this.smokes.some((c) => fx.now < c.until && Math.sqrt((c.p.x - x) ** 2 + (c.p.z - z) ** 2) < 70)) return; this.smokes = this.smokes.filter((c) => fx.now < c.until); if (this.smokes.length >= SMOKES) this.smokes.shift().until = fx.now; this.smokes.push(fx.column(P.clone().set(x, y + .5, z), { n: 18, h: 58, s0: 1.6, s1: 10, life: 15, r: .085, g: .082, b: .080, a: .55, fire: 0, until: fx.now + 120 })); }
   clear() { this.next = 0; this.list = []; this.mesh.count = 0; for (const c of this.smokes) c.until = Math.min(c.until, this.fx.now); this.smokes = []; }
 }
