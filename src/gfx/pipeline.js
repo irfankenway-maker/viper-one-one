@@ -2,16 +2,19 @@
 import * as THREE from 'three'; import { U, SUN, SKY_GLSL } from './common.js'; import { fullTri } from './sky.js'; import { FXU } from '../fx/fx.js';
 const VS = 'varying vec2 uv_; void main() { uv_ = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }';
 const pass = (fs, uniforms, defines = {}) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms, defines, depthTest: false, depthWrite: false, toneMapped: false });
-export const CLOUD = { lo: 1150, hi: 2050 };
+const KEEP = .92;   // how much of the last cloud picture stays
+export const CLOUD = { lo: 1150, hi: 2050, min: .635, max: .86 };   // height in metres | how much of the sky they take: a higher min leaves more blue
 const CLOUD_FS = SKY_GLSL + /* glsl */`
 varying vec2 uv_; uniform sampler2D depth, hist; uniform highp sampler3D noise3; uniform mat4 inv, prev; uniform vec3 cam; uniform vec2 nf; uniform float time, frame, keep; uniform vec4 flash; uniform vec3 flashCol;
 const float LO = ${CLOUD.lo.toFixed(1)}, HI = ${CLOUD.hi.toFixed(1)};
-float cover(vec2 q) { float a = textureLod(noise3, vec3(q.x / 21000., .31, q.y / 21000.), 0.).r, b = textureLod(noise3, vec3(q.x / 7300., .77, q.y / 7300.), 0.).r; return smoothstep(.42, .80, a * .62 + b * .50); }
-float soft = 0.;   // far clouds get softer edges than a small picture can hold
+// few clouds and big ones: the wide pattern decides where one may stand, and most of the sky stays blue
+float cover(vec2 q) { float a = textureLod(noise3, vec3(q.x / 21000., .31, q.y / 21000.), 0.).r, b = textureLod(noise3, vec3(q.x / 7300., .77, q.y / 7300.), 0.).r; return smoothstep(${CLOUD.min.toFixed(3)}, ${CLOUD.max.toFixed(3)}, a * .62 + b * .50); }
+float soft = 0., foot = 20.;   // far clouds get softer edges than a small picture can hold | the width in metres that one sample stands for: finer grain than that is left out, or it boils from frame to frame
+float grain_(vec3 q, float w) { return textureLod(noise3, q / w, log2(max(1., foot * 96. / w))).r; }
 float dens(vec3 p, bool fine) {
   float h = (p.y - LO) / (HI - LO); if (h < 0. || h > 1.) return 0.; vec3 q = p + vec3(time * 6., 0., time * 2.5); float c = cover(q.xz); if (c < .02) return 0.;
-  float top = .18 + .82 * c, prof = smoothstep(0., .10, h) * (1. - smoothstep(top * .45, top, h)); float b = textureLod(noise3, q / vec3(2900., 2300., 2900.), 0.).r; float d = c * prof * 1.25 - (1. - b) * .95; if (d <= 0.) return 0.;
-  if (fine) { float e = textureLod(noise3, q / 640. + vec3(0., -time * .004, 0.), 0.).r * .65 + textureLod(noise3, q / 210., 0.).r * .35; float cut = .34; if (soft < .3) { float k = 1. - soft / .3; float w = textureLod(noise3, q / 330. + vec3(time * .006, 0., e * .5), 0.).r * .6 + textureLod(noise3, q / 97. - vec3(0., time * .01, 0.), 0.).r * .4; w = smoothstep(.28, .72, w); e = mix(e, e * .35 + w * .65, k); cut = mix(.34, .62, k); } d -= (1. - e) * cut * (1. - d * .7); } return clamp(d * mix(2.6, 1.7, soft), 0., 1.);
+  float top = .18 + .82 * c, prof = smoothstep(0., .10, h) * (1. - smoothstep(top * .45, top, h)); if (prof <= 0.) return 0.; float b = textureLod(noise3, q / vec3(2900., 2300., 2900.), 0.).r; float d = c * prof * 1.25 - (1. - b) * .95; if (d <= 0.) return 0.;
+  if (fine) { float e = grain_(q + vec3(0., -time * 2.6, 0.), 640.) * .65 + grain_(q, 210.) * .35, cut = .34; if (soft < .3) { float k = 1. - soft / .3; float w = smoothstep(.28, .72, grain_(q + vec3(time * 2., 0., e * 165.), 330.)); e = mix(e, e * .35 + w * .65, k); cut = mix(.34, .62, k); } d -= (1. - e) * cut * (1. - d * .7); } return clamp(d * mix(2.6, 1.7, soft), 0., 1.);
 }
 float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
 float hg(float c, float g) { float k = 1. + g * g - 2. * g * c; return (1. - g * g) / (k * sqrt(k)) * .0796; }
@@ -24,7 +27,7 @@ void main() {
     float cs = dot(rd, sunDir), ph = mix(hg(cs, .72) * 1.1, hg(cs, -.15), .55) + .035; vec3 up = skyAt(vec3(0., 1., 0.), 5.) * 1.05, dn = air[3]; vec3 sc = sunCol * vec3(1.05, .95, .9);
     float t = t0, j = fract(ign(gl_FragCoord.xy) + frame * .61803); t += j * max(55., t0 * .018); float miss = 0.;
     for (int i = 0; i < STEPS; i++) {
-      if (t > t1 || T < .02) break; vec3 p = cam + rd * t; soft = smoothstep(2500., 13000., t); float dt = max(55., t * .018) * (miss > 3. ? 2. : 1.); float d = dens(p, t < 9500.);
+      if (t > t1 || T < .02) break; vec3 p = cam + rd * t; soft = smoothstep(2500., 13000., t); float dt = max(55., t * .018) * (miss > 3. ? 2. : 1.); foot = max(20., t * .009); float d = dens(p, t < 9500.);
       if (d > .003) { if (miss > 3.) { t -= dt * .5; miss = 0.; continue; } miss = 0.; float od = 0.; od += dens(p + sunDir * 70., false) * 90.; od += dens(p + sunDir * 210., false) * 190.; od += dens(p + sunDir * 520., false) * 420.;
         float s = d * .021, sh = exp(-od * .0100) * .85 + exp(-od * .0018) * air[8].y; float pw = 1. - exp(-d * 9.); float h = (p.y - LO) / (HI - LO); vec3 amb = mix(dn, up, .25 + .75 * h) * (.55 + .45 * h);
         vec3 L = sc * sh * ph * (.35 + .65 * pw) * 6.6 + amb * air[8].x + sc * exp(-od * .016) * (1. - d * .6) * pow(max(cs, 0.), 5.) * air[8].z; /* a bright rim where the sun stands behind the cloud */ if (flash.w > 0.) { vec3 q = flash.xyz - p; L += flashCol * flash.w * .12 / (1. + dot(q, q) / 90000.); } float e = exp(-s * dt); vec3 S = L * (1. - e); col += T * S; tw += t * T * (1. - e); ws += T * (1. - e); T *= e; }
@@ -32,8 +35,8 @@ void main() {
     }
     if (ws > 0.) { float ta = tw / ws; vec3 p = cam + rd * ta; float hz = hazeAmt(cam, p); hz = mix(hz, 1., smoothstep(12000., 26000., ta)); col = mix(col, hazeCol(rd) * (1. - T), hz); T = mix(T, 1., smoothstep(17000., 27000., ta)); col *= 1. - smoothstep(17000., 27000., ta); }
   }
-  { float m = max(col.r, max(col.g, col.b)); col *= 3.6 * (1. - exp(-m / 3.6)) / max(m, 1e-4); m = max(col.r, max(col.g, col.b)); col /= 1. + m * .35; } /* no cloud is brighter than the small picture can hold, or its edge turns into blocks */ vec4 o = vec4(col, T); float ta = ws > 0. ? tw / ws : 6000.; vec4 q = prev * vec4(cam + rd * ta, 1.); vec2 pu = q.xy / q.w * .5 + .5;
-  if (keep > 0. && q.w > 0. && pu.x > 0. && pu.y > 0. && pu.x < 1. && pu.y < 1.) { vec4 h = texture2D(hist, pu); float df = abs(h.a - T); o = mix(o, h, keep * (1. - smoothstep(.55, .95, df))); }
+  { float m = max(col.r, max(col.g, col.b)); col *= 3.6 * (1. - exp(-m / 3.6)) / max(m, 1e-4); m = max(col.r, max(col.g, col.b)); col /= 1. + m * .35; } /* no cloud is brighter than the small picture can hold, or its edge turns into blocks */ vec4 o = vec4(col, T); float ta = ws > 0. ? tw / ws : 6000.; vec4 mid_ = inv * vec4(uv_ * 2. - 1., 1., 1.); vec4 q = prev * vec4(cam + normalize(mid_.xyz) * ta, 1.); vec2 pu = q.xy / q.w * .5 + .5; /* the past is read through the middle of the pixel. Read along this frame's shifted ray, the whole sky hops with every shift */
+  if (keep > 0. && q.w > 0. && pu.x > 0. && pu.y > 0. && pu.x < 1. && pu.y < 1.) { vec2 mo = (pu - uv_) * vec2(textureSize(hist, 0)); float kp = keep * mix(1., .93, smoothstep(.5, 3., length(mo))); /* in a fast turn a little less of the past, so that clouds stay crisp */ vec4 h = texture2D(hist, pu); float df = abs(h.a - T); /* only behind something solid a sudden change is real. In the open sky it is noise, and to believe it makes the edges boil */ o = mix(o, h, kp * (far < 30000. ? 1. - smoothstep(.55, .95, df) : 1.)); }
   gl_FragColor = o;
 }`;
 const DOWN = /* glsl */`varying vec2 uv_; uniform sampler2D map, fxT; uniform vec2 px; uniform float cut, fxk;
@@ -104,15 +107,15 @@ export class Pipeline {
     this.r = renderer; this.cam2 = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.sc = new THREE.Scene(); this.quad = new THREE.Mesh(fullTri); this.quad.frustumCulled = false; this.sc.add(this.quad); this.frame = 0; this.w = this.h = 0; this.cloudDiv = 4; this.samples = 4; this.levels = 5; this.clouds = true; this.shock = [0, 1, 2].map(() => new THREE.Vector4()); this.prevM = new THREE.Matrix4(); this.keep = 0; this.tmp = new THREE.Matrix4(); this.steps = 44; this.fxDiv = 2; this.fx = null;
     const u = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { value: v }]));
     this.mCloud = pass(CLOUD_FS, { ...u({ depth: null, hist: null, inv: new THREE.Matrix4(), prev: new THREE.Matrix4(), cam: new THREE.Vector3(), nf: new THREE.Vector2(), frame: 0, keep: 0 }), sky: U.sky, sunDir: U.sunDir, sunCol: U.sunCol, haze: U.haze, air: U.air, noise3: U.noise3, time: U.time, flash: U.flash, flashCol: U.flashCol }, { STEPS: this.steps });
-    this.mDown = pass(DOWN, u({ map: null, px: new THREE.Vector2(), cut: 0, fxT: null, fxk: 0 })); this.mUp = pass(UP, u({ map: null, add: null, px: new THREE.Vector2(), mixv: 1 }));
+    this.mCopy = pass('varying vec2 uv_; uniform sampler2D map; void main() { gl_FragColor = texture2D(map, uv_); }', u({ map: null })); this.mDown = pass(DOWN, u({ map: null, px: new THREE.Vector2(), cut: 0, fxT: null, fxk: 0 })); this.mUp = pass(UP, u({ map: null, add: null, px: new THREE.Vector2(), mixv: 1 }));
     this.mFinal = pass(FINAL, u({ scene: null, cloud: null, bloom: null, depth: null, cpx: new THREE.Vector2(), spx: new THREE.Vector2(), nf: new THREE.Vector2(), expo: .62, dark: 0, tunnel: 0, red: 0, grain: 0, aspect: 1, sharpen: .35, rush: 0, cloudOn: 1, shock: this.shock, fxT: null, fpx: new THREE.Vector2(), fxOn: 0, rays: new THREE.Vector3(), nvA: null, nvH: null, nvP: new THREE.Vector3(0, 0, .3), nvC: new THREE.Vector3(.22, 1, .30), nvGain: 1, nvW: 1, mb: 0, mbL: .04, mbM: new THREE.Matrix4(), mbJ: new THREE.Vector3(), mbT: new THREE.Vector2() }), { MB_N: 10 }); this.blur = 0; this.jetAt = null; this.dt = 1 / 60; this.mbP = new THREE.Matrix4(); this.mbC = new THREE.Vector3(1e9, 0, 0); this.mbF = new THREE.Vector3(); this.mbV = new THREE.Vector3();
     this.look = this.mFinal.uniforms; this.mGog = pass(FINAL, this.look, { MB_N: 6, NVG: 1 }); this.mAd = pass(ADAPT, u({ map: null, was: null, dt: 1 / 60, rad: new THREE.Vector2() })); this.shafts = 1; this.nv = 0; this.nvDt = 1 / 60;   // nv: 0 no goggles .. 1 in front of the eyes; the plain picture keeps its own shader and pays nothing
   }
   rt(w, h, o = {}) { return new THREE.WebGLRenderTarget(Math.max(1, w | 0), Math.max(1, h | 0), { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, ...o }); }
   size(w, h) {
-    w |= 0; h |= 0; const key = [w, h, this.cloudDiv, this.samples, this.steps, this.fxDiv].join(); if (key === this.key) return; this.key = key; this.w = w; this.h = h; this.drop();
+    w |= 0; h |= 0; const key = [w, h, this.cloudDiv, this.samples, this.steps, this.fxDiv].join(); if (key === this.key) return; this.key = key; this.w = w; this.h = h; const was = this.keep > 0 && this.cl ? this.cl[this.frame & 1] : null; if (was) this.cl[this.frame & 1] = null; /* the clouds of the last frame, taken over below */ this.drop();
     this.main = this.rt(w, h, { depthBuffer: true, samples: this.samples }); this.main.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); this.main.depthTexture.minFilter = this.main.depthTexture.magFilter = THREE.NearestFilter;
-    const c = this.cloudDiv; this.cw = Math.ceil(w / c); this.ch = Math.ceil(h / c); this.cl = [this.rt(this.cw, this.ch), this.rt(this.cw, this.ch)]; this.keep = 0; this.mCloud.defines.STEPS = this.steps; this.mCloud.needsUpdate = true;
+    const c = this.cloudDiv; this.cw = Math.ceil(w / c); this.ch = Math.ceil(h / c); this.cl = [this.rt(this.cw, this.ch), this.rt(this.cw, this.ch)]; if (was) { this.mCopy.uniforms.map.value = was.texture; const o = this.r.getRenderTarget(); this.full(this.mCopy, this.cl[this.frame & 1]); this.r.setRenderTarget(o); was.dispose(); } else this.keep = 0; this.mCloud.defines.STEPS = this.steps; this.mCloud.needsUpdate = true;
     this.ft = this.rt(Math.ceil(w / this.fxDiv), Math.ceil(h / this.fxDiv)); this.bl = []; this.bu = []; let bw = w >> 1, bh = h >> 1; for (let i = 0; i < this.levels; i++) { this.bl.push(this.rt(bw, bh)); this.bu.push(this.rt(bw, bh)); bw >>= 1; bh >>= 1; }
   }
   drop() { for (const t of [this.main, this.ft, ...(this.cl || []), ...(this.bl || []), ...(this.bu || [])]) t?.dispose(); this.main?.depthTexture?.dispose(); }
@@ -125,7 +128,7 @@ export class Pipeline {
     const r = this.r, m = this.main; this.frame++; r.setRenderTarget(m); r.clear(true, true, false); r.render(scene, cam);
     const f = this.look; f.cloudOn.value = this.clouds ? (cam.position.y < CLOUD.lo - 40 ? 2 : 1) : 0;
     if (this.clouds) {
-      const u = this.mCloud.uniforms, a = this.cl[this.frame & 1], b = this.cl[1 - (this.frame & 1)]; u.depth.value = m.depthTexture; u.hist.value = b.texture; u.cam.value.copy(cam.position); u.nf.value.set(cam.near, cam.far); u.frame.value = this.frame % 64; u.keep.value = this.keep; this.keep = .86;
+      const u = this.mCloud.uniforms, a = this.cl[this.frame & 1], b = this.cl[1 - (this.frame & 1)]; u.depth.value = m.depthTexture; u.hist.value = b.texture; u.cam.value.copy(cam.position); u.nf.value.set(cam.near, cam.far); u.frame.value = this.frame % 64; u.keep.value = this.keep; this.keep = KEEP;
       u.inv.value.copy(cam.matrixWorld).setPosition(0, 0, 0).multiply(cam.projectionMatrixInverse); u.prev.value.copy(this.prevM); this.prevM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this.full(this.mCloud, a); f.cloud.value = a.texture;
     }
     f.fxOn.value = 0; if (this.fx?.busy) { FXU.depthT.value = m.depthTexture; FXU.nfz.value.set(cam.near, cam.far); FXU.fpx.value.set(1 / this.ft.width, 1 / this.ft.height); r.setRenderTarget(this.ft); r.setClearColor(0, 0); r.clear(true, false, false); r.render(this.fx.scene, cam); f.fxT.value = this.ft.texture; f.fpx.value.copy(FXU.fpx.value); f.fxOn.value = 1; this.fx.shocks(cam, this.shock); } else for (const s of this.shock) s.w = 0;
