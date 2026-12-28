@@ -22,6 +22,7 @@ export const SETS = [
   { k: 'self', n: 'Update by itself', deck: true, opts: [[true, 'On'], [false, 'Off']] },
 ];
 // chosen on the weapons page
+export const WXS = { k: 'wx', n: 'Weather', opts: [['random', 'Random'], ['clear', 'Clear'], ['bad', 'Bad weather']] };
 export const TOD = { k: 'tod', n: 'Time of day', opts: [['random', 'Random'], ['dawn', 'Dawn'], ['noon', 'Midday'], ['sunset', 'Sunset'], ['dusk', 'Dusk'], ['night', 'Night']] };
 const K = [
   ['Fly', 'Left stick', 'W A S D or arrow keys', 'Left thumb, anywhere on the left side'],

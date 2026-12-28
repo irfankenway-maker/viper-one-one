@@ -448,4 +448,31 @@ S: That is the marina, Viper. Civilian boats only.
 # at_park
 V: Grand Park. Greenest thing I have seen all day.
 S: Grand Park below. The ducks are neutral.
+# wx_rain
+S: Viper, Skywatch. Rain over the whole box, and a low grey ceiling. | V: Copy. I needed to wash the jet anyway.
+S: Wet weather down there, Viper. Their gunners are squinting into it. | V: Good. Let them squint.
+V: Skywatch, rain on the canopy. I can still see the ground. | S: Then so can they, only worse. Use it.
+S: Viper, it is pouring on the target. Trust the boxes on your display before your eyes. | V: Boxes first, eyes second. Got it.
+# wx_storm
+S: Viper, there is a thunderstorm sitting right on top of the target. | V: Of course there is. Going in under it.
+S: Lightning in the area, Viper. It is loud, but it is not aiming at you. | V: That makes one of them.
+V: Skywatch, I have lightning on both sides. | S: Our jets are built for it. Fly your line and let it rumble.
+S: Storm cells all over the box. Whoever is shooting at you will have a hard time aiming. | V: I will take every bit of help the sky wants to give.
+# wx_sand
+S: Viper, a wall of dust is moving through. It is thick down low and clear above five hundred meters. | V: Then I look from above and strike from above.
+S: Sandstorm on the deck. Climb if you lose the picture. | V: Climbing is what I do best.
+V: Skywatch, everything below me is orange. | S: That is the desert coming up to meet you. Stay on the boxes.
+# wx_snow
+S: Snow is falling across the valley, Viper. Mind the peaks, they are the same color as the sky. | V: White on white. I will keep my distance.
+S: Heavy snowfall, Viper. The crews on the ground are cold and slow today. | V: Then let us not keep them waiting.
+V: Skywatch, flakes are coming at me like stars. | S: Pretty, I am sure. Watch the ridge line.
+# wx_fog
+S: Morning fog on the ground, Viper. The high spots are sticking out of it like islands. | V: I see it. Quiet down there. Not for long.
+S: Fog is hiding the low ground. Your radar does not care, and neither should you. | V: Copy, Skywatch. Following the boxes.
+V: Skywatch, it looks like I am flying over milk. | S: There are guns under that milk, Viper. Look twice.
+# wx_bolt
+V: That one was close.
+V: Lightning. For a second I could see everything.
+S: Just the weather, Viper. Keep going.
+S: That was thunder, not a gun.
 `;
