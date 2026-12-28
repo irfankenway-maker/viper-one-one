@@ -7,6 +7,7 @@ export const U = {
   sunMap: { value: null }, sunMat: { value: new THREE.Matrix4() }, sunTexel: { value: 1 }, time: { value: 0 }, haze: { value: new THREE.Vector4(1 / 11500, 1 / 850, 1, Math.atan2(SUN.z, SUN.x)) }, air: { value: Array.from({ length: 16 }, () => new THREE.Vector3(.4, .4, .4)) },   // haze: density at sea level, 1 / scale height, strength, where the middle of the sky picture lies
   jetMap: { value: null }, jetMat: { value: new THREE.Matrix4() }, flash: { value: new THREE.Vector4(0, 0, 0, 0) }, flashCol: { value: new THREE.Color(0, 0, 0) }, clip: { value: -1e4 },
   pad: { value: new THREE.Vector4(0, 0, -1, -1) },   // the levelled field of an enemy base: middle, half sizes. No trees there
+  wet: { value: 0 },   // how wet the streets are after rain, 0 to 1
   motor: { value: [new THREE.Vector4(), new THREE.Vector4()] },   // the two missile motors that light our jet most: where, how strong
 };
 export const SKY_GLSL = /* glsl */`
@@ -42,6 +43,10 @@ const MOTOR = `\n for (int i = 0; i < 2; i++) if (motor[i].w > 0.) { vec3 ml = m
   reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1., .50, .20) * ma * (.05 + .95 * max(dot(mn, ml), 0.)); reflectedLight.directSpecular += vec3(1., .62, .30) * ma * mf * (pow(mr, 9.) * .16 + pow(mr, 60.) * 1.3); }`;
 const C = THREE.ShaderChunk;
 C.lights_fragment_begin = C.lights_fragment_begin.replace(/getDirectionalLightInfo\( directionalLight, directLight \);/, '$&\n#ifdef USE_LIT\ndirectLight.color *= sunVis;\n#endif');
+// streets after rain: dark and glossy, with puddles that mirror the sky and hold the light of the lamps. q: place, hard: how much of it is stone and not grass, flat_: the plain normal. Dry streets skip it
+export const WET_GLSL = /* glsl */`uniform float wet;
+void rain_(vec2 q, float hard, vec3 flat_, inout vec3 c, inout float ro, inout vec3 n, inout vec3 em) { float k = wet * hard, a = texture(noise3, vec3(q / 47., .15)).r * .52 + texture(noise3, vec3(q / 11.3, .55)).r * .33 + texture(noise3, vec3(q / 2.9, .8)).r * .15, pud = smoothstep(.49, .61, a) * k; c *= 1. - .48 * k - .12 * pud; ro = mix(ro, mix(.36, .05, pud), k); n = normalize(mix(n, flat_, max(pud * .97, k * .4))); em *= 1. + 1.1 * k * (.45 + pud); }
+`;
 export const quality = { soft: true };
 /* o.vpars, o.vert (after begin_vertex: change `transformed`), o.wvert (after project_vertex), o.pars, o.surf (after the normal map: diffuseColor, roughnessFactor, metalnessFactor, normal, totalEmissiveRadiance, occ), o.uniforms, o.jet, o.noshadow, o.unlit */
 export function lit(mat, o = {}) {
