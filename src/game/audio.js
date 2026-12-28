@@ -91,7 +91,7 @@ export class Audio3 {
     else if (id === 'bomb') { T(190, 92, .20, .34, t, 'sine'); K(t, .55, 620); T(520, 520, .09, .07, t + .12); }
     else if (id === 'gbu') { T(170, 84, .22, .34, t, 'sine'); K(t, .55, 520); T(880, 1320, .14, .09, t + .13); }
     else if (id === 'cbu') { T(210, 110, .14, .28, t, 'sine'); for (let i = 0; i < 4; i++) K(t + .10 + i * .045, .42, 2900 - i * 260); }
-    else if (id === 'agm') { T(620, 620, .07, .09, t, 'square'); T(930, 930, .12, .075, t + .09, 'square'); }
+    else if (id === 'agm') { T(420, 1100, .11, .10, t, 'square'); T(1100, 360, .17, .10, t + .12, 'square'); }
     else if (id === 'arm') for (let i = 0; i < 4; i++) T(i % 2 ? 1500 : 2100, i % 2 ? 1500 : 2100, .042, .08, t + i * .05, 'square');
     else if (id === 'rkt') for (let i = 0; i < 4; i++) { K(t + i * .055, .6, 1300 + i * 160); T(300 + i * 50, 240, .04, .14, t + i * .055, 'square'); } }
   ui(k) { if (!this.ok) return; const t = { move: [1500, 1400, .035, .022], sel: [900, 1500, .07, .045], ok: [620, 1240, .12, .06], back: [900, 560, .10, .045], no: [210, 170, .12, .06], lock: [1250, 1250, .05, .04] }[k]; if (t) this.tone(t[0], t[1], t[2], t[3], k === 'no' ? 'square' : 'triangle'); }

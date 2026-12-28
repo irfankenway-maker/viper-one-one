@@ -7,7 +7,7 @@ export const ARMS = [
   { id: 'agm', name: 'ANTI-TANK', short: 'TANK', full: 'Anti-tank missile', blurb: 'Climbs over the roofs and dives onto one vehicle.', on: 'ground', max: 14, load: 18, cd: 2.2, range: 4200, cone: .80, locks: 1, dmg: 230, R: 22 },
   { id: 'arm', name: 'ANTI-RADAR', short: 'RADAR', full: 'Anti-radar missile', blurb: 'Very fast and very far, but it only follows radars, jammers, launchers and anti-air guns.', on: 'ground', kinds: ['radar', 'sam', 'aa', 'jam'], max: 6, load: 29, cd: 2.6, range: 7000, cone: .55, locks: 1, dmg: 260, R: 24 },
   { id: 'rkt', name: 'ROCKETS', short: 'RCKT', full: 'Rockets', blurb: 'Eight unguided rockets in one rush. Best from close by.', on: 'ground', max: 12, load: 11, cd: 1.5, aim: 'pip', dmg: 62, R: 13 },
-  { id: 'far', name: 'LONG RANGE', short: 'LONG', full: 'Long-range air missiles', blurb: 'Locks up to four fighters at once, from far away.', on: 'air', max: 16, load: 22, cd: 5, range: 6500, cone: .74, locks: 4, dmg: 78 },
+  { id: 'far', name: 'LONG RANGE', short: 'LONG', full: 'Long-range air missiles', blurb: 'Locks up to four fighters at once, from far away.', on: 'air', max: 16, load: 22, cd: 5, range: 6500, cone: .74, locks: 4, dmg: 104 },
   { id: 'swm', name: 'SWARM', short: 'SWARM', full: 'Eight-target swarm', blurb: 'Eight small missiles that each pick their own target, in the air or on the ground.', on: 'both', max: 3, load: 44, cd: 6, range: 3600, cone: .70, locks: 8, dmg: 74, R: 14 },
 ];
 export const USE = { air: 'AA', ground: 'AG', both: 'AA/AG' };                          // what a weapon is for, as written beside its name: anti-air, anti-ground, or both

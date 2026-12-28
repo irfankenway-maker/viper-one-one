@@ -257,7 +257,7 @@ S: Viper, everything they have left is going after Dagger. Cover the way out. | 
 # rd_outc
 K: Dagger is clear! All five, and everybody on board. | S: Skywatch copies. Beautifully done, Viper.
 # both
-S: Fighters above and armor below, Viper. Both are yours. | V: I will take them together.
+?tank S: Fighters above and armor below, Viper. Both are yours. | V: I will take them together.
 S: Viper, they are coming at you from the air and from the road. | V: Good. Saves me the trip.
 S: Bandits high, vehicles low. Weapons free on everything. | V: Copy. Everything.
 # bandits
