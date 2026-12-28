@@ -74,9 +74,10 @@ export class Pace {
 export class Sharp {
   constructor() { this.reset(); }
   reset() { this.slow = this.fine = 0; this.cap = 0; this.trial = null; this.ceil = 1e9; this.until = 0; this.fails = 0; this.good = 0; }
+  // quick: asked twice as often, because the chip's own time is known, so a hot moment is answered within a second.
   // gaps: seconds between the pictures of the last moment; chip: ms the graphics chip needs for one, 0 when the device doesn't tell; tick: ms between two refreshes. Gives the new number of lines.
   // An even 60 seen by a browser that counts 90 reads 11, 22, 11, 22 ms, so only a gap that is most of a refresh too long is a picture that came late.
-  look({ gaps, chip, want, px, min, top, now, tick = 1000 / 60, step = 20 }) {
+  look({ gaps, chip, want, px, min, top, now, tick = 1000 / 60, step = 20, quick = false }) {
     const mean = gaps.reduce((a, b) => a + b, 0) / gaps.length, to = (n) => Math.max(min, Math.min(top, Math.floor(n / step + 0.01) * step)), full = want * 1000; this.mid = mean;
     if (this.cap && mean < this.cap * 0.88) this.cap = 0; const W = Math.max(want, this.cap), long = gaps.filter((g) => g > W + tick * 0.0007).length / gaps.length, late = mean > W * 1.06 || long > (chip ? 0.02 : 0.05);
     if (this.trial) { const T = this.trial; if (T.skip) { T.skip--; return px; } this.trial = null; if (want > T.want * 1.05 || (mean > T.mean * 0.94 && late)) { this.cap = mean; this.slow = this.fine = 0; return T.px; } } // fewer lines did not help: they come back, and this is as fast as it gets here
@@ -87,7 +88,7 @@ export class Sharp {
       this.ceil = px; this.fails++; this.until = now + Math.min(6e5, 45e3 * 2 ** this.fails); if (mean > W * 1.3 || !chip) this.trial = { px, mean, want, skip: 1 }; return n;
     }
     // Sharper again: at once when the chip's time says that it fits, else in steps, and not soon again to where it failed.
-    if (this.fine > 7 && px < top) { this.fine = 0; const fits = chip ? to(Math.min(px * 1.4, px * Math.sqrt((full * 0.8) / chip))) : 0; if (fits > px && (now > this.until || fits < this.ceil)) return fits; const roof = Math.min(top, now > this.until ? top : this.ceil), n = roof - px > px * 0.17 ? to((px + roof) / 2) : roof === top && now > this.until ? top : px; if (now > this.until || (!chip && n < this.ceil)) return n; }
+    if (this.fine > (quick ? 15 : 7) && px < top) { this.fine = 0; const fits = chip ? to(Math.min(px * 1.4, px * Math.sqrt((full * 0.8) / chip))) : 0; if (fits > px && (now > this.until || fits < this.ceil)) return fits; const roof = Math.min(top, now > this.until ? top : this.ceil), n = roof - px > px * 0.17 ? to((px + roof) / 2) : roof === top && now > this.until ? top : px; if (now > this.until || (!chip && n < this.ceil)) return n; }
     return px;
   }
 }
