@@ -11,7 +11,7 @@ export const WX = {
   storm: { word: 'Thunder', sky: .36, tint: V(.86, .98, 1.12), grey: .92, deck: 1, wall: 0, sun: .08, warm: .85, haze: 3.0, low: [0, .01], lamps: .75, wet: 1, aim: .2, fall: [9, 12], n: 1, len: .021, wide: .016, a: .66, top: 1500 },
   sand: { word: 'Sandstorm', sky: .80, tint: V(1.30, .98, .64), grey: .80, deck: .25, wall: 7, sun: .55, warm: .3, haze: 1.2, low: [1 / 1500, 1 / 190], lamps: .3, wet: 0, aim: .2, fall: [26, 1], n: .6, len: .014, wide: .020, a: .34, top: 620 },
   snow: { word: 'Snowfall', sky: .80, tint: V(.97, 1, 1.06), grey: .82, deck: .4, wall: 0, sun: .22, warm: .8, haze: 2.2, low: [0, .01], lamps: .45, wet: 0, aim: .16, fall: [4, 1.6], n: 1, len: .0045, wide: .045, a: .95, top: 1700 },
-  fog: { word: 'Fog', sky: 1, tint: V(1, 1, 1), grey: 0, deck: 0, wall: 0, sun: .85, warm: 0, haze: 1, low: [1 / 170, 1 / 48], lamps: .8, wet: 0, aim: .16 },
+  fog: { word: 'Fog', sky: 1, tint: V(1, 1, 1), grey: 0, deck: 0, wall: 0, sun: .85, warm: 0, haze: 1, low: [1 / 235, 1 / 48], lamps: .8, wet: 0, aim: .16 },
 };
 // which weather belongs to which map. A kind that stands twice comes twice as often
 const OF = { city: ['rain', 'rain', 'storm'], farm: ['rain', 'storm', 'fog'], jungle: ['rain', 'storm', 'fog'], desert: ['sand'], canyon: ['sand', 'sand', 'storm'], snow: ['snow'] };
