@@ -68,7 +68,8 @@ export class Show {
   // a flash without smoke: one bright point for a moment. Costs next to nothing, so there can be many
   point(x, y, z, w, life, r, g, b) { return this.tint(this.round(POINT, x, y, z, 0, 0, 0, life, 1, w, 0), r, g, b); }
   loose(o) { if (o.tr) { o.tr.alive = false; o.tr = null; } }
-  paint(o, side) { if (side > 0) { o.r = 20; o.gg = 2.4; o.b = .35; } else { o.r = 1.4; o.gg = 13; o.b = 2.4; } }
+  // both sides burn the same way, as real tracers do: ours a little redder, theirs a little more orange. Never the gold of a round meant for the player
+  paint(o, side) { if (side > 0) { o.r = 20; o.gg = 2.6; o.b = .40; } else { o.r = 20; o.gg = 3.9; o.b = .55; } }
   tint(o, r, g, b) { if (o) { o.r = r; o.gg = g; o.b = b; } return o; }
   flash(x, y, z, r, k, life) { const L = this.c.fx.burns.flash; if (L.length < 9) L.push({ p: new V(x, y, z), r, k, t: 0, life }); }
   // the show is heard now and then only: near shells at most twice a second, big ones every few seconds
