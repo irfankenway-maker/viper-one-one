@@ -14,6 +14,21 @@ export const SPEC = {
       wingR_lef: [H16.wingR_lef, { l: -.30 }], wingL_lef: [H16.wingL_lef, { l: .30 }], brakeRT: [X, { b: -.85 }], brakeLT: [X, { b: -.85 }], brakeRB: [X, { b: .85 }], brakeLB: [X, { b: .85 }],
     },
   },
+  // two engines, two fins that lean out, and three tanks that belong to the model
+  f18: {
+    file: 'f18', paleTanks: true, glass: [.030, .034, .036], flames: [[.50, .05, 6.72, .36, 6.0], [-.50, .05, 6.72, .36, 6.0]], tip: [6.62, -.21, 2.6], mist: [1.36, .4],
+    red: [-6.40, -.21, .45], green: [6.40, -.21, .45], strobe: [[-1.73, 2.55, 5.74], [1.73, 2.55, 5.74]],
+    strips: [[-.04, -6.85, .60, .10], [.25, 2.60, .80, .10], [1.77, 3.82, .10, .64]], gun: [0, .39, -8.5], pod: [0, -1.75, -2.2],
+    soot: [-8.35, 1.5, -.24, .48, 'top'], jacks: [[0, -7.30], [1.60, .80], [-1.60, .80]],
+    rail: { msl: [6.6, -.21, .4], fall: [3.45, -.85, .75], big: [3.45, -.9, .6], many: [4.47, -.8, .3] },
+    paint: [1.0, 2.4, 5.75, -8.7, 2.7, 5.6, .30],
+    views: { msl: [1.25, .10, 9.4, 4.6, -.1, 1.2], spc: [.90, -.06, 9.0, 2.9, -.4, .8], gun: [-.62, .42, 7.6, -.2, .3, -7], eng: [2.72, .13, 9.0, 0, .2, 5.4], all: [.72, .20, 17, 0, .1, -.8], paint: [.95, .46, 16, 0, .2, -.6], arm: [1.15, .34, 13.6, 0, .2, -.6] },
+    move: {
+      stabR: [X, { e: -.36, a: -.20 }], stabL: [X, { e: -.36, a: .20 }], wingR_flap: [[2.775, -.200, .311], { a: -.10, l: .24 }], wingL_flap: [[2.775, .200, -.311], { a: .10, l: .24 }],
+      wingR_ail: [[1.95, -.140, .218], { a: -.36, l: .10 }], wingL_ail: [[1.95, .140, -.218], { a: .36, l: .10 }], wingR_lef: [[4.13, -.297, 1.702], { l: -.34 }], wingL_lef: [[4.13, .297, -1.702], { l: -.34 }],
+      rudderR: [[.568, 1.56, .562], { r: .4, b: .35 }], rudderL: [[-.568, 1.56, .562], { r: .4, b: -.35 }], brakeRT: [X, { b: -.85 }], brakeLT: [X, { b: -.85 }],
+    },
+  },
   // everything it carries is inside, behind doors that open for a second when it fires; only the two tanks hang outside
   f35: {
     file: 'f35', pale: 1.22, flames: [[0, .31, 5.78, .47, 6.8]], tip: [5.35, .33, 2.9], mist: [1.12, .6],
