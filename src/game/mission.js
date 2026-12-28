@@ -1,5 +1,5 @@
 // Runs a sortie: what comes when, what it is worth, how it ends, and what makes the radio speak.
-import { SORTIES } from './sorties.js'; import { LANDMARKS } from './places.js';
+import { SORTIES } from './sorties.js'; import { LANDMARKS, FIELDS } from './places.js';
 export { SORTIES };
 const PAY = { S: 1500, A: 1000, B: 600, C: 250, D: 100 }, GRADES = [['S', 88], ['A', 75], ['B', 60], ['C', 42], ['D', -1e9]], mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 // who holds a street of their own
@@ -11,7 +11,7 @@ export class Mission {
   get arc() { return this.cut ? this.cut.map((i) => this.sortie.arc[i]) : this.sortie.arc; }
   reset(id, round = 1, short = false) { this.sortie = SORTIES.find((s) => s.id === id) || SORTIES[0]; this.cut = short ? Mission.short(this.sortie) : null; this.c.world?.base?.set(this.sortie.base || null); this.litT = 0; this.round = this.wave = Math.max(1, round | 0); this.i = 0; this.state = 'arrive'; this.over = null; this.t = this.total = this.idle = 0; this.hi = false; this.obj = ''; this.kind = 'air'; this.outT = 0; this.talk = 9; this.pain = 0; this.lostN = 0; this.guardMin = 100; this.guardName = ''; this.w = 0; this.jet = 0; this.feel = 'calm'; this.feelT = 0; this.marks = {}; this.ending = 0; this.calls = 0; this.tries = 0; this.limit = this.c.lv.time + 30 * this.extra; this.told = 0; this.r.fresh?.(); }
   // seconds left. The clock is there to push, not to punish: a fight never starts with less than two and a half minutes, and an easier setting only ever adds time
-  get left() { return Math.max(0, Math.max(this.limit, this.c.lv.time) - this.total); }
+  get left() { return this.sortie.free ? 1e9 : Math.max(0, Math.max(this.limit, this.c.lv.time) - this.total); }
   room(n) { if (this.left < n) this.limit = this.total + n; if (this.left > 62) this.told = 0; }
   // 100 is a perfect sortie. Each entry: what cost points, and how many
   marks_() { const g = Math.max(0, this.guardMin); return [[this.guardName ? 'hits on the ' + this.guardName.toLowerCase() : 'hits on your people', (100 - g) * .3], ['friendly units lost', Math.min(24, this.lostN * 3)], ['hits on your jet', Math.min(24, this.pain * .12)], ['time', Math.min(20, Math.max(0, this.total - 560 - 25 * this.extra) * .08)], ['starting a fight again', Math.min(30, this.tries * 9)]]; }
@@ -23,6 +23,7 @@ export class Mission {
   // ---- a fight begins
   begin() {
     this.room(150); this.mark?.(); const { c } = this, s = this.step_, e = this.extra; this.state = 'fight'; this.t = 0; this.w = 0; this.wt = 0; this.jet = 0; this.beat = 0; this.tired = this.lastSaid = this.talked = false; this.kind = s.k === 'air' || s.k === 'ace' || s.k === 'boss' || s.k === 'squad' ? 'air' : 'ground'; c.focus = s.sky ? 'air' : this.kind; c.lastL = c.t - (this.kind === 'ground' ? 5 : 4.5); this.obj = s.obj; this.talk = 8;
+    if (s.k === 'free') { this.kind = 'air'; this.fAir = 1; this.fGnd = 2; this.spot = null; c.focus = null; c.ground.clear?.(); return; }
     if (s.k === 'boss') { this.room(300); c.focus = null; c.ground.clear?.(); c.boss.start(s.boss, { level: 1 }); this.veiled = false; c.pickTarget(); this.show(this.obj); return; }
     if (this.sortie.base) this.escort(); if (this.kind === 'ground') { c.ground.open(s.at, { friends: s.friends, guard: s.guard, smoke: s.smoke }); if (s.guard) this.guardName = s.guard.name; this.group(); if (this.jets_()[0]?.[0] === 0) this.scramble(); this.say(s.say, 'ground_in'); }
     else if (s.k === 'squad') c.squadIn(); else { c.bandits(s.n + Math.min(3, e) - (s.k === 'ace' ? 0 : 0), {}); if (s.k === 'ace') c.bandits(1, { ace: true, name: s.ace }); if (s.k !== 'ace') this.say(s.say, 'bandits'); }
@@ -47,7 +48,7 @@ export class Mission {
   giant(dt) { const { c } = this, s = this.step_, J = this.jets_()[this.jet]; if (!this.beat) { if (!c.boss.on || c.boss.done) { c.boss.start(s.boss, { level: 1, quiet: true }); return; } /* a save that lost it */ if (J && this.t > J[0] && c.alive.filter((t) => t.u).length < 2) this.scramble(); return; }
     this.beat += dt; for (const t of c.alive) if (t.u && !t.leave) t.leave = 5; /* the rest turn for home */ if (this.beat > 9) this.clear(); }
   fight(dt) {
-    const { c, r } = this, s = this.step_, g = c.guard; if (s.k === 'boss') { this.giant(dt); return; } let n = c.alive.length; this.wt += dt;
+    const { c, r } = this, s = this.step_, g = c.guard; if (s.k === 'boss') { this.giant(dt); return; } if (s.k === 'free') { this.freely(dt); return; } let n = c.alive.length; this.wt += dt;
     if (this.kind === 'ground') { if (g) this.guardMin = Math.min(this.guardMin, g.hp);
       const nx = s.foes[this.w], G = c.alive.filter((q) => !q.u), gn = G.length, fly = n - gn, w0 = this.w, j0 = this.jet, J = this.jets_(), nj = J[this.jet], full = this.sortie.base && new Set(G.map((q) => q.wv || 0)).size > 1; /* on a raid never more than two waves at a time */ if (s.veil && !this.veiled && this.t > 7 && gn > 2) { this.veiled = true; c.ground.veil(); r.say('rd_smoke', { force: true }); this.show('ENEMY SMOKE: LOCK-ON IS SLOWER'); }
       // the next vehicles come when it is time, or when the road is nearly empty, whatever is still in the sky; the next fighters likewise
@@ -58,6 +59,13 @@ export class Mission {
       const end = Math.max(58, s.foes[s.foes.length - 1][0] + 22) + (s.wait || 0) + c.ground.areas.length * 14, open = nx || J[this.jet]; if (!nx && this.t > end && !this.tired) { this.tired = true; for (const q of c.alive) if (q.bi === undefined) q.hp = Math.min(q.hp, q.max * .5); } if ((!nx || full && this.t > end + 20) && this.t > end + 12 && n && s.k !== 'last') { const q = c.alive.find((q) => q.bi === undefined && (!q.u || this.t > end + 60)); /* the buildings of an enemy base are the player's own job */ if (q) { this.t -= 3; c.kill(q, 'friend'); } }
       if (!open && n === 1) this.final_(); if (!n && !open) this.clear(); return; }
     this.talk -= dt; if (this.talk < 0 && n) { this.talk = 20 + Math.random() * 10; const A = c.targets.some((t) => t.ace); r.say(c.squad ? 'sq_talk' : A ? 'ace_talk' : 'enemy_talk'); } if (n === 1 && s.n > 1 && !this.lastSaid) { this.lastSaid = true; r.say(c.alive[0].sq ? c.alive[0].sq === 'regent' ? 'sq_alone' : 'sq_last' : c.alive[0].ace ? 'ace_alone' : 'last_one'); } if (n === 1) this.final_(); if (!n) this.clear(); }
+  // Free Play: as many enemies as the settings say (they can be changed at any moment), new ones a few seconds after the last fell, never an empty rack, and nothing is counted
+  freely(dt) {
+    const { c } = this, o = this.set, s = this.step_, air = c.alive.filter((t) => t.u).length, gnd = c.alive.length - air, A = { none: 0, few: 2, many: 5, swarm: 8 }[o.fair] ?? 2, G = { none: 0, few: 1, many: 3 }[o.fgnd] ?? 1;
+    c.score = 0; c.ammo.msl = 60; for (const a of c.arms) c.ammo[a.id] = c.cap(a); if (!o.fhurt) c.hp = 100;
+    if (A && air <= (A > 2 ? A >> 1 : 0)) { if ((this.fAir -= dt) <= 0) { this.fAir = 5; c.bandits(Math.min(A - air, 5), {}); this.r.say('bandits'); } } else this.fAir = Math.max(this.fAir, 3);
+    if (G && gnd <= 1) { if ((this.fGnd -= dt) <= 0) { this.fGnd = 5; const { p, f } = c.fl, far = (id) => { const F = FIELDS[id].o; return Math.abs(Math.hypot(F[0] - p.x - f.x * 1300, F[1] - p.z - f.z * 1300)); }, L = s.spots.filter((id) => FIELDS[id] && id !== this.spot).sort((a, b) => far(a) - far(b)), at = this.spot = L[Math.floor(Math.random() * Math.min(3, L.length))] || s.spots[0], k = Math.random() * PACKS.length | 0;
+      for (const t of c.alive) if (!t.u) c.kill(t, 'friend'); c.ground.open(at, { friends: { name: 'HAMMER 2-6', apc: 2, inf: 2 } }); for (let i = 0; i < G; i++) { const F = i ? c.ground.area() : null; if (!i || F) c.ground.wave(PACKS[(k + i) % PACKS.length], false, F); } c.pickTarget(); this.show('ENEMY AT ' + FIELDS[at].name.toUpperCase()); } } else this.fGnd = Math.max(this.fGnd, 3); }
   // the last one of the whole sortie: worth a camera of its own
   final_() { if (this.i < this.arc.length - 1) return; const t = this.c.alive[0]; if (t && !t.final) { t.final = true; } }
   clear() {

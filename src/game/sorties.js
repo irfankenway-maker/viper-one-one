@@ -7,6 +7,7 @@ const HAMMER = { name: 'HAMMER 2-6', apc: 2, inf: 2 }, ANCHOR = { name: 'ANCHOR'
 // fighters above and a few vehicles below: what used to be a fight in the air alone
 const both = (at, n, foes, o = {}) => ({ k: 'ground', sky: true, at, friends: HAMMER, jets: [[0, n], [34, 1]], foes, say: 'both', clear: 'ground_clear', obj: 'FIGHTERS ABOVE, VEHICLES BELOW: CLEAR BOTH', done: 'SKY AND ROAD CLEAR', ...o });
 const BOATS = { say: 'bandits', obj: 'SHOOT DOWN THE FIGHTERS AND SINK THE BOATS', done: 'SKY AND STRAIT CLEAR' };
+export const MAPS = { city: 'Port Meridian', desert: 'Hadar Basin', snow: 'Karsk Range', jungle: 'Maravei Islands', canyon: 'Caldrin Canyon', farm: 'Brenholt Plain' };
 export const SORTIES = [
   { id: 'bridge', name: 'OPEN ROAD', place: 'Strait Bridge', brief: 'Hammer Two-Six is stuck at the bridge with a convoy of ambulances behind it. Break the armour on the far side and stay with them until the road is open.', suggest: ['bomb', 'agm', 'far'], arc: [
     { k: 'ground', at: 'bridge', friends: HAMMER, guard: { kind: 'medic', name: 'AMBULANCES' }, smoke: true, foes: [[0, { tank: 2, aa: 1, inf: 1, tech: 1 }], [13, { tank: 1, fuel: 1, tech: 1, aa: 1 }], [25, { tech: 2, apc: 1 }], [37, { tank: 2, inf: 1 }]], jets: [[24, 1]], say: 'br_1', clear: 'br_1c', obj: 'DESTROY THE TANKS NORTH OF THE BRIDGE', done: 'THE BRIDGE IS OPEN' },
@@ -167,3 +168,5 @@ export const SORTIES = [
   // bases that are made up anew every time
   ...RAIDS,
 ];
+// Free Play: one entry for each map. No clock, no end, nothing to win or lose; mission.js keeps as many enemies around as the player asked for. spots: every place on this map where a sortie fights
+for (const [m, name] of Object.entries(MAPS)) { const map = m === 'city' ? undefined : m, spots = [...new Set(SORTIES.filter((s) => !s.roll && !s.boss && s.map === map).flatMap((s) => s.arc.map((a) => a.at)).filter(Boolean))]; SORTIES.push({ id: 'free_' + m, free: true, map, name: 'FREE PLAY', place: name, brief: 'No clock and no grade.', suggest: ['agm', 'rkt', 'far'], arc: [{ k: 'free', obj: '', spots }] }); }

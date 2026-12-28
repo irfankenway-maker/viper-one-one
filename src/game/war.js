@@ -51,7 +51,7 @@ export function foe(diff, n) { const L = LEVELS[diff] || LEVELS.normal, m = Math
 
 // ---- which missions the war offers. Two to choose from; the harder or longer one pays for it
 export const PERKS = { funds: { t: '+60% funds', funds: 1.6 }, rare: { t: 'Better upgrades to choose from', rare: true }, two: { t: 'Two upgrades instead of one', two: true }, plain: { t: '' } };
-const CITY = SORTIES.filter((s) => !s.roll && !s.boss).map((s) => s.id), RAID = SORTIES.filter((s) => s.roll).map((s) => s.id), pick = (L) => L[Math.floor(Math.random() * L.length)];
+const CITY = SORTIES.filter((s) => !s.roll && !s.boss && !s.free).map((s) => s.id), RAID = SORTIES.filter((s) => s.roll).map((s) => s.id), pick = (L) => L[Math.floor(Math.random() * L.length)];
 export const BOSSES = SORTIES.filter((s) => s.boss).map((s) => s.id);
 // a giant waits after every three to five missions. next: the mission it comes in
 export function untilBoss(w) { const gap = () => 3 + Math.floor(Math.random() * 3); if (!(w.next > 0)) w.next = w.n < 3 ? gap() : w.n + 1 + Math.floor(Math.random() * 3); while (w.next < w.n) w.next = w.next + gap(); return w.next - w.n; }
