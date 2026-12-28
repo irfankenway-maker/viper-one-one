@@ -1,0 +1,78 @@
+// The long game: the war (missions in a row until you are shot down), the cards won on the way, and the hangar, where the jet itself keeps getting better.
+// Everything a card or a hangar level does ends up in one plain list of numbers, `power`, which combat.js and flight.js read as c.up and fl.up.
+import { ARMS, LOADOUT, LEVELS } from './arms.js'; import { SORTIES } from './sorties.js';
+const int = (v, d = 0, a = 0, b = 1e9) => Number.isFinite(v) ? Math.max(a, Math.min(b, Math.floor(v))) : d, pct = (k) => '+' + Math.round((k - 1) * 100) + '%';
+
+// ---- the hangar: six parts, each without a last level. `now` says what a level gives, in words the pilot can feel
+export const PARTS = [
+  { id: 'eng', n: 'Engine', cost: 700, say: 'Faster, quicker to speed up, and tighter in a turn.', k: (l) => 1 + .34 * (1 - Math.pow(.93, l)), now: (l) => `${pct(PART.eng.k(l))} speed and turning` },
+  { id: 'gun', n: 'Cannon', cost: 600, say: 'Every shell hits harder.', k: (l) => 1 + .09 * l, now: (l) => `${pct(PART.gun.k(l))} damage` },
+  { id: 'msl', n: 'Missiles', cost: 700, say: 'Bigger warheads for the standard missiles, and the next pair is ready sooner.', k: (l) => 1 + .06 * l, now: (l) => `${pct(PART.msl.k(l))} damage` },
+  { id: 'arm', n: 'Armour', cost: 700, say: 'The jet takes more before it falls, and repairs itself faster.', k: (l) => 1 + .08 * l, now: (l) => `${pct(PART.arm.k(l))} toughness` },
+  { id: 'spc', n: 'Special weapons', cost: 800, say: 'Bigger blasts, and the racks fill up again sooner.', k: (l) => 1 + .06 * l, now: (l) => `${pct(PART.spc.k(l))} damage and reload` },
+  { id: 'flr', n: 'Flares and radar', cost: 500, say: 'Flares are ready again sooner, and every weapon locks on faster.', k: (l) => 1 + .55 * (1 - Math.pow(.92, l)), now: (l) => `${pct(PART.flr.k(l))} faster` },
+];
+export const PART = Object.fromEntries(PARTS.map((p) => [p.id, p]));
+export const price = (id, l) => Math.round(PART[id].cost * Math.pow(1.17, l) / 50) * 50;
+
+// ---- the cards of a war. r: 0 standard, 1 advanced, 2 prototype. max: how many times it can be taken (no max: as often as you like)
+export const CARDS = [
+  { id: 'gun', n: 'Heavy shells', r: 0, ic: 'gun', t: 'Cannon damage +25%', f: (u, n) => { u.gun *= 1 + .25 * n; } },
+  { id: 'msl', n: 'Bigger warheads', r: 0, ic: 'msl', t: 'Missile damage +20%', f: (u, n) => { u.msl *= 1 + .20 * n; } },
+  { id: 'rel', n: 'Fast hands', r: 0, ic: 'load', t: 'Missiles are ready again 20% sooner', max: 5, f: (u, n) => { u.rail *= Math.pow(.8, n); } },
+  { id: 'arm', n: 'Armour plates', r: 0, ic: 'arm', t: 'You can take 20% more damage', f: (u, n) => { u.tough *= 1 + .20 * n; } },
+  { id: 'spc', n: 'Special delivery', r: 0, ic: 'bomb', t: 'Special weapon damage +20%', f: (u, n) => { u.spc *= 1 + .20 * n; } },
+  { id: 'bay', n: 'Ground crew', r: 0, ic: 'load', t: 'Special weapons fill up again 30% sooner', max: 5, f: (u, n) => { u.fill *= Math.pow(.7, n); } },
+  { id: 'eng', n: 'Hot section', r: 0, ic: 'eng', t: 'Speed +7%, turning +7%', max: 5, f: (u, n) => { u.speed *= 1 + .07 * n; u.turn *= 1 + .07 * n; } },
+  { id: 'lock', n: 'Sharp radar', r: 0, ic: 'eye', t: 'Lock on 35% faster, from 15% further away', max: 4, f: (u, n) => { u.lock *= 1 + .35 * n; u.reach *= 1 + .15 * n; } },
+  { id: 'flr', n: 'Extra flares', r: 0, ic: 'flare', t: 'Flares are ready 25% sooner', max: 4, f: (u, n) => { u.flare *= Math.pow(.75, n); } },
+  { id: 'heal', n: 'Field repairs', r: 1, ic: 'plus', t: 'Every kill repairs 4% of the jet', max: 3, f: (u, n) => { u.heal += 4 * n; } },
+  { id: 'wide', n: 'Wide blast', r: 1, ic: 'bomb', t: 'Bombs, rockets and missiles reach 30% further around the hit', max: 3, f: (u, n) => { u.wide *= 1 + .30 * n; } },
+  { id: 'fire', n: 'Explosive shells', r: 1, ic: 'gun', t: 'Cannon shells burst: everything close to the target is hit too', max: 2, f: (u, n) => { u.burst += n; } },
+  { id: 'chain', n: 'Chain reaction', r: 1, ic: 'boom', t: 'Whatever you destroy blows up and hurts everything around it', max: 3, f: (u, n) => { u.chain += n; } },
+  { id: 'cool', n: 'Cold exhaust', r: 1, ic: 'flare', t: 'Enemy missiles turn 18% worse', max: 3, f: (u, n) => { u.cold *= Math.pow(.82, n); } },
+  { id: 'hot', n: 'On fire', r: 1, ic: 'star', t: 'During a streak of 5 or more, all damage +50%', max: 2, f: (u, n) => { u.streak += .5 * n; } },
+  { id: 'pay', n: 'War bonds', r: 1, ic: 'coin', t: 'You earn 30% more funds for the rest of this war', max: 3, f: (u, n) => { u.pay *= 1 + .30 * n; } },
+  { id: 'twin', n: 'Twin launch', r: 2, ic: 'msl', t: 'Every missile you fire brings a second one with it', max: 2, f: (u, n) => { u.twin += n; } },
+  { id: 'cbu', n: 'Cluster warheads', r: 2, ic: 'boom', t: 'Your missiles scatter small bombs where they hit', max: 1, f: (u) => { u.bits = true; } },
+  { id: 'last', n: 'Not today', r: 2, ic: 'heart', t: 'Once in every mission, the hit that would bring you down leaves you at half strength instead', max: 2, f: (u, n) => { u.spare += n; } },
+  { id: 'thun', n: 'Friends in high places', r: 2, ic: 'jet', t: 'Every 8 kills, a friendly strike hits the three nearest ground targets', max: 2, f: (u, n) => { u.call = n > 1 ? 5 : 8; } },
+  { id: 'ghost', n: 'Ghost', r: 2, ic: 'eye', t: 'For 4 seconds after your flares, nothing can hurt you', max: 1, f: (u) => { u.ghost = 4; } },
+];
+export const CARD = Object.fromEntries(CARDS.map((c) => [c.id, c])), RARE = ['Standard', 'Advanced', 'Prototype'];
+
+const PLAIN = { gun: 1, msl: 1, rail: 1, tough: 1, spc: 1, fill: 1, speed: 1, turn: 1, lock: 1, reach: 1, flare: 1, heal: 0, wide: 1, burst: 0, chain: 0, cold: 1, streak: 0, pay: 1, twin: 0, bits: false, spare: 0, call: 0, ghost: 0, repair: 1 };
+export function power(hangar, war) {
+  const u = { ...PLAIN }, k = (id) => PART[id].k(hangar?.lv?.[id] || 0); u.speed = 1 + (k('eng') - 1) * .7; u.turn = k('eng'); u.gun = k('gun'); u.msl = k('msl'); u.rail = 1 / Math.sqrt(k('msl')); u.tough = u.repair = k('arm'); u.spc = k('spc'); u.fill = 1 / k('spc'); u.flare = 1 / k('flr'); u.lock = k('flr');
+  if (war) for (const id in war.cards) CARD[id]?.f(u, war.cards[id]); return u; }
+
+// ---- the enemy grows with every mission of a war, and never stops growing
+export function foe(diff, n) { const L = LEVELS[diff] || LEVELS.normal, m = Math.max(0, n - 1); return m ? { ...L, hp: L.hp * (1 + .075 * m), dmg: L.dmg * (1 + .075 * m), wait: L.wait / (1 + Math.min(1.2, .05 * m)), turn: L.turn * (1 + Math.min(.35, .018 * m)), seek: L.seek + Math.min(.22, .013 * m), see: L.see + Math.min(.16, .009 * m) } : L; }
+
+// ---- which missions the war offers. Two to choose from; the harder or longer one pays for it
+export const PERKS = { funds: { t: '+60% funds', funds: 1.6 }, rare: { t: 'Better upgrades to choose from', rare: true }, two: { t: 'Two upgrades instead of one', two: true }, plain: { t: '' } };
+const CITY = SORTIES.filter((s) => !s.roll && !s.boss).map((s) => s.id), RAID = SORTIES.filter((s) => s.roll).map((s) => s.id), pick = (L) => L[Math.floor(Math.random() * L.length)];
+export const BOSSES = [];                                                           // boss missions put themselves in here
+export function roads(w) {
+  const n = w.n, seen = w.seen || [], fresh = CITY.filter((id) => !seen.slice(-3).includes(id)), out = []; if (BOSSES.length && n % 5 === 0) { const L = BOSSES.filter((b) => b !== w.boss); w.boss = pick(L.length ? L : BOSSES); return [{ id: w.boss, perk: 'two' }]; }
+  out.push({ id: pick(fresh), perk: 'plain' }); if (n === 1) return out; const raid = n % 2 === 0 && RAID.length; out.push(raid ? { id: pick(RAID), perk: n % 4 ? 'rare' : 'two' } : { id: pick(fresh.filter((id) => id !== out[0].id)), perk: pick(['funds', 'rare']), hard: 2 }); return out; }
+
+// three cards, all different. Better ones come more often the longer the war lasts
+export function deal(w, rare) {
+  const out = [], can = (c) => !(c.max && (w.cards[c.id] || 0) >= c.max) && !out.includes(c.id); for (let i = 0; i < 3; i++) { const x = Math.random() - (rare ? .25 : 0) - Math.min(.15, w.n * .012), r = (rare && i === 0) || x < .10 ? 2 : x < .40 ? 1 : 0; let L = CARDS.filter((c) => c.r === r && can(c)); if (!L.length) L = CARDS.filter(can); out.push(pick(L).id); } return out.sort((a, b) => CARD[a].r - CARD[b].r); }
+
+// ---- what is kept on disk. Damaged or older data must still give a playable war
+export const newWar = (lo) => { const w = { v: 1, n: 1, cards: {}, seen: [], lo: [...(lo || LOADOUT)], score: 0, funds: 0, air: 0, ground: 0, time: 0, stage: 'road', picks: 0, offer: null, go: null }; w.roads = roads(w); return w; };
+export function readWar(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null; const w = newWar(); w.n = int(o.n, 1, 1, 9999); for (const k in o.cards || {}) if (CARD[k]) w.cards[k] = int(o.cards[k], 1, 1, CARD[k].max || 999); if (Array.isArray(o.lo) && o.lo.length === 3 && o.lo.every((id) => ARMS.some((a) => a.id === id))) w.lo = [...o.lo]; for (const k of ['score', 'funds', 'air', 'ground', 'time', 'picks']) w[k] = int(o[k]); if (Array.isArray(o.seen)) w.seen = o.seen.filter((x) => typeof x === 'string').slice(-6); if (typeof o.boss === 'string') w.boss = o.boss;
+  const road = (r) => r && SORTIES.some((s) => s.id === r.id) && PERKS[r.perk] ? { id: r.id, perk: r.perk, hard: int(r.hard, 0, 0, 5), ...(Number.isFinite(r.seed) ? { seed: r.seed } : {}) } : null; w.roads = (Array.isArray(o.roads) ? o.roads.map(road).filter(Boolean) : []); w.go = road(o.go); w.offer = Array.isArray(o.offer) && o.offer.length && o.offer.every((id) => CARD[id]) ? o.offer.slice(0, 3) : null; w.stage = ['road', 'fly', 'card'].includes(o.stage) ? o.stage : 'road'; if (w.stage === 'card' && !w.offer) w.offer = deal(w); if (w.stage === 'fly' && !w.go) w.stage = 'road'; if (!w.roads.length) w.roads = roads(w); return w; }
+// a mission of the war is won: count it, and lay out the cards
+export function won(w, r) { const p = PERKS[w.go?.perk] || PERKS.plain; w.score += r.score; w.air += r.air; w.ground += r.ground; w.time += r.time; w.seen = [...(w.seen || []), w.go?.id].filter(Boolean).slice(-6); w.picks = p.two ? 2 : 1; w.offer = deal(w, p.rare || p.two); w.rare = false; w.stage = 'card'; w.go = null; }
+export function take(w, id) { if (w.stage !== 'card' || !w.offer?.includes(id)) return false; w.cards[id] = (w.cards[id] || 0) + 1; if (--w.picks > 0) { w.offer = deal(w); return true; } w.offer = null; w.n++; w.stage = 'road'; w.roads = roads(w); return true; }
+export const fundsFor = (w) => (PERKS[w.go?.perk]?.funds || 1) * (1 + .10 * (w.n - 1));
+
+// ---- the hangar on disk
+export function readHangar(o, total = 0, weapons = [], paints = []) {
+  const h = { v: 1, funds: 0, lv: {}, own: [], paint: 'std' }; for (const p of PARTS) h.lv[p.id] = 0; if (!o || typeof o !== 'object') { h.funds = Math.min(20000, Math.round(total / 10)); return h; }   // the points flown before there was a hangar are worth something too
+  h.funds = int(o.funds); for (const p of PARTS) h.lv[p.id] = int(o.lv?.[p.id], 0, 0, 9999); if (Array.isArray(o.own)) h.own = weapons.filter((id) => o.own.includes(id)); if (paints.includes(o.paint)) h.paint = o.paint; return h; }
+export const locked = (h) => ARMS.filter((a) => a.cost && !h.own.includes(a.id));
