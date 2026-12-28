@@ -4,20 +4,20 @@ export const SUN = new THREE.Vector3(), aimSun = (el, az) => { el *= Math.PI / 1
 // air: sixteen colours that change with the time of day. Every value lives in the table of day.js, sunset too
 export const U = {
   sky: { value: null }, noise3: { value: null }, sunDir: { value: SUN }, sunCol: { value: new THREE.Color(1, .60, .30).multiplyScalar(7.2) },
-  sunMap: { value: null }, sunMat: { value: new THREE.Matrix4() }, sunTexel: { value: 1 }, time: { value: 0 }, haze: { value: new THREE.Vector4(1 / 11500, 1 / 850, 1, Math.atan2(SUN.z, SUN.x)) }, air: { value: Array.from({ length: 16 }, () => new THREE.Vector3(.4, .4, .4)) },   // haze: density at sea level, 1 / scale height, strength, where the middle of the sky picture lies
+  sunMap: { value: null }, sunMat: { value: new THREE.Matrix4() }, sunTexel: { value: 1 }, time: { value: 0 }, haze: { value: new THREE.Vector4(1 / 11500, 1 / 850, 1, Math.atan2(SUN.z, SUN.x)) }, air: { value: Array.from({ length: 17 }, (_, i) => i > 15 ? new THREE.Vector3(0, .01, 0) : new THREE.Vector3(.4, .4, .4)) },   // haze: density at sea level, 1 / scale height, strength, where the middle of the sky picture lies
   jetMap: { value: null }, jetMat: { value: new THREE.Matrix4() }, flash: { value: new THREE.Vector4(0, 0, 0, 0) }, flashCol: { value: new THREE.Color(0, 0, 0) },
   pad: { value: new THREE.Vector4(0, 0, -1, -1) },   // the levelled field of an enemy base: middle, half sizes. No trees there
   wet: { value: 0 },   // how wet the streets are after rain, 0 to 1
   motor: { value: [new THREE.Vector4(), new THREE.Vector4()] },   // the two missile motors that light our jet most: where, how strong
 };
 export const SKY_GLSL = /* glsl */`
-uniform sampler2D sky; uniform vec3 sunDir; uniform vec3 sunCol; uniform vec4 haze; uniform vec3 air[16];
+uniform sampler2D sky; uniform vec3 sunDir; uniform vec3 sunCol; uniform vec4 haze; uniform vec3 air[17];
 vec3 skyDecode(vec3 v) { return (exp2(v * ${Math.log2(1 + 6 * 40).toFixed(6)}) - 1.) / 6.; }
 vec2 skyUv(vec3 d) { return vec2(fract(.5 + (atan(d.z, d.x) - haze.w) * .15915494), (.5 - asin(clamp(d.y, -1., 1.)) * .31830989) / .56); }
 vec3 skyAt(vec3 d, float lod) { return skyDecode(textureLod(sky, skyUv(d), lod).rgb); }
 vec3 hazeCol(vec3 d) { vec3 q = normalize(vec3(d.x, max(d.y, 0.) * .5 + .035, d.z)); float s = max(dot(normalize(d.xz + 1e-5), normalize(sunDir.xz + 1e-5)), 0.); return min(skyAt(q, 5.5) * .78, air[0]) * mix(air[12], air[13], s * s) * (1. + air[15] * pow(max(dot(d, sunDir), 0.), 6.)); }   // air glows toward the sun
 // how much of the light is lost on the way, for air that thins out with height
-float hazeAmt(vec3 a, vec3 b) { float L = distance(a, b), k = haze.y, dy = (b.y - a.y) * k, e = exp(-max(a.y, 0.) * k); float m = abs(dy) < 1e-3 ? e : e * (1. - exp(-clamp(dy, -12., 12.))) / dy; return 1. - exp(-L * haze.x * m * haze.z); }
+float hazeAmt(vec3 a, vec3 b) { float L = distance(a, b), k = haze.y, dy = (b.y - a.y) * k, e = exp(-max(a.y, 0.) * k); float m = abs(dy) < 1e-3 ? e : e * (1. - exp(-clamp(dy, -12., 12.))) / dy; float o = L * haze.x * m * haze.z; if (air[16].x > 0.) { float g = air[16].y, A = a.y - air[16].z, B = b.y - air[16].z, hi = max(A, B), lo = min(A, B), q = max(hi - lo, .5), up = max(hi, 0.), dn = max(lo, 0.); o += L * air[16].x * ((exp(-dn * g) - exp(-up * g)) / g + max(min(hi, 0.) - lo, 0.) + (hi - lo < .5 ? .5 * exp(-dn * g) : 0.)) / q; } return 1. - exp(-o); }   // air[16]: fog or dust that lies low: density, 1 / scale height, the height it fills up to before it thins out
 vec3 applyHaze(vec3 c, vec3 cam, vec3 p) { float h_ = hazeAmt(cam, p); return mix(c, hazeCol(normalize(p - cam)) * mix(air[9], vec3(1.), h_ * h_), h_); }   // thin haze is blue, thick haze takes the colour of the horizon
 `;
 const SHADOW = /* glsl */`
