@@ -16,7 +16,7 @@ export const SPEC = {
   },
   // two engines, two fins that lean out, and three tanks that belong to the model
   f18: {
-    file: 'f18', paleTanks: true, glass: [.030, .034, .036], flames: [[.50, .05, 6.72, .36, 6.0], [-.50, .05, 6.72, .36, 6.0]], tip: [6.62, -.21, 2.6], mist: [1.36, .4],
+    file: 'f18', size: 1.22, paleTanks: true, glass: [.030, .034, .036], flames: [[.50, .05, 6.72, .36, 6.0], [-.50, .05, 6.72, .36, 6.0]], tip: [6.62, -.21, 2.6], mist: [1.36, .4],
     red: [-6.40, -.21, .45], green: [6.40, -.21, .45], strobe: [[-1.73, 2.55, 5.74], [1.73, 2.55, 5.74]],
     strips: [[-.04, -6.85, .60, .10], [.25, 2.60, .80, .10], [1.77, 3.82, .10, .64]], gun: [0, .39, -8.5], pod: [0, -1.75, -2.2],
     soot: [-8.35, 1.5, -.24, .48, 'top'], jacks: [[0, -7.30], [1.60, .80], [-1.60, .80]],
@@ -31,7 +31,7 @@ export const SPEC = {
   },
   // everything it carries is inside, behind doors that open for a second when it fires; only the two tanks hang outside
   f35: {
-    file: 'f35', pale: 1.22, flames: [[0, .31, 5.78, .47, 6.8]], tip: [5.35, .33, 2.9], mist: [1.12, .6],
+    file: 'f35', size: 1.06, pale: 1.22, flames: [[0, .31, 5.78, .47, 6.8]], tip: [5.35, .33, 2.9], mist: [1.12, .6],
     red: [-5.25, .33, 1.31], green: [5.25, .33, 1.31], strobe: [[-2.13, 2.44, 6.44], [2.13, 2.44, 6.44]],
     strips: [[.42, -5.9, .8, .10], [.62, .4, .8, .10], [1.75, 6.05, .10, .60]], gun: [-1.36, .61, -3.5], pod: [0, -1.0, -2.2],
     soot: [-4.2, 2.4, .42, .5], jacks: [[0, -6.65], [1.86, 1.35], [-1.86, 1.35]],

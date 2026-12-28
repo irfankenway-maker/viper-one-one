@@ -5,7 +5,7 @@ export { ARMS, LEVELS, LOADOUT };
 const V = THREE.Vector3, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a), T1 = new V(), T2 = new V(), T3 = new V(), T4 = new V(), M = new THREE.Matrix4(), LQ = new THREE.Quaternion(), UP = new V(0, 1, 0), O = new V();
 const LATER = []; export const clearLater = () => { LATER.length = 0; };
 // how each thing flies: shape, size, top speed, turn rate, seconds of life, seconds until the motor lights, trail [start width, end width, life, step]
-const FLY = {
+export const FLY = {
   msl: { shape: 'msl', top: 780, rate: 2.1, life: 8, lit: .22, trail: [.34, 2.3, 3.2, 9] }, far: { shape: 'msl', top: 900, rate: 2.6, life: 12, lit: .22, trail: [.36, 2.6, 4, 10] }, agm: { shape: 'agm', top: 780, rate: 2.6, life: 9, lit: .22, trail: [.34, 3, 3.4, 9] },
   arm: { shape: 'arm', top: 1150, rate: 2.4, life: 10, lit: .3, trail: [.5, 3.8, 5, 13] }, rkt: { shape: 'rkt', top: 900, rate: 0, life: 6, lit: .02, trail: [.16, 1.1, 1.5, 9] }, swm: { shape: 'rkt', top: 640, rate: 3.6, life: 8, lit: .12, trail: [.2, 1.6, 2.4, 8] },
   hnt: { shape: 'msl', top: 880, rate: 5.4, life: 7, lit: .12, trail: [.3, 2, 2.6, 7] }, crz: { shape: 'agm', top: 640, rate: 1.9, life: 24, lit: .3, trail: [.4, 3.4, 4.5, 14] }, fae: { shape: 'gbu', life: 20 },
@@ -129,7 +129,7 @@ export class Combat {
   // its target is already gone: once, it may turn to another one ahead that nobody else is flying at
   next_(s) { s.again = true; const w = ARM[s.kind], d0 = T1.copy(s.v).normalize(); let best = null, bk = 650; for (const t of this.targets) { if (t.hp <= 0 || t.ghost || (w && !canHit(w, t)) || t.type !== s.target.type || this.shots.some((q) => q.mine && q !== s && q.target === t)) continue; T2.subVectors(t.p, s.p); const d = T2.length(); if (d < bk && T2.dot(d0) > d * .7) { best = t; bk = d; } } if (best) s.target = best; return best; }
   // the flame behind every burning motor: fiercest in the first moment
-  motors() { const { fx } = this; fx.burns.list.length = 0; for (const s of this.shots) { if (!s.tr) continue; const B = BURN[s.sam ? 'sam' : s.kind]; if (!B) continue; const on = s.lit_ = s.lit_ ?? s.t, a = s.t - on; T3.copy(s.v).normalize(); T4.copy(s.p).addScaledVector(T3, -B[0]); fx.motor(T4, T3, B[1] * (1 + .5 * Math.exp(-a * 4)) * rnd(.93, 1.07), B[2] * (1 + .5 * Math.exp(-a * 6)), (B[3] + 2.4 * Math.exp(-a * 5)) * rnd(.9, 1.1)); } }
+  motors(k = 1) { const { fx } = this; fx.burns.list.length = 0; for (const s of this.shots) { if (!s.tr) continue; const B = BURN[s.sam ? 'sam' : s.kind]; if (!B) continue; const on = s.lit_ = s.lit_ ?? s.t, a = s.t - on; T3.copy(s.v).normalize(); T4.copy(s.p).addScaledVector(T3, -B[0]); fx.motor(T4, T3, k * B[1] * (1 + .5 * Math.exp(-a * 4)) * rnd(.93, 1.07), B[2] * (1 + .5 * Math.exp(-a * 6)) * k, k * (B[3] + 2.4 * Math.exp(-a * 5)) * rnd(.9, 1.1)); } }
   // powered flight. One law for every enemy missile: it turns wide and sees only ahead, so a hard turn across it makes it fly past
   fly(s, K, tg, dt) {
     const { fl, fx } = this, lit = s.t > (s.mine ? K.lit : .05); if (!lit) s.v.y -= 9.8 * dt; else {

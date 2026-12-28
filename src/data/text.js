@@ -10,7 +10,7 @@ export const SETS = [
   { k: 'vol', n: 'Volume', slide: true, opts: [[0, 'Off'], [.25, '25%'], [.5, '50%'], [.8, '80%'], [1, '100%']] },
   { k: 'mus', n: 'Music', slide: true, opts: [[0, 'Off'], [.25, '25%'], [.45, '50%'], [.7, '75%'], [1, '100%']] },
   { k: 'hs', n: 'Size of flight text', opts: [[1, 'Normal'], [1.2, 'Large'], [1.4, 'Extra large']] },
-  { k: 'cine', n: 'Kill camera', opts: [[true, 'On'], [false, 'Off']] },
+  { k: 'cine', n: 'Kill camera and replay', opts: [[true, 'On'], [false, 'Off']] },
   { k: 'mb', n: 'Motion blur', slide: true, opts: [[0, 'Off'], [.25, '25%'], [.5, '50%'], [.75, '75%'], [1, '100%']] },
   { k: 'cam', n: 'Camera distance', opts: [[0, 'Near'], [.55, 'Normal'], [1, 'Far']] },
   { k: 'shake', n: 'Camera shake', opts: [[1, 'On'], [0, 'Off']] },
