@@ -40,7 +40,7 @@ H: The bridge is open! Viper, my guys are waving at you. | V: Waving back.
 # br_2
 S: Viper, a column is moving on the main avenue, north of the bridge. They have a launcher with them, and a radar. | H: We hear engines. A lot of engines. | V: Rolling in. Radar first.
 H: Viper, Hammer. They want their road back. Armor, straight up the avenue. | S: Confirmed. Launcher and radar with them. | V: Tally the column. Viper is in hot.
-S: Second column, Viper, on the avenue. This one brought its own air defense. | V: Copy. I will take that away from them first.
+S: Second column, Viper, on the avenue. This one brought its own air defence. | V: Copy. I will take that away from them first.
 # br_2c
 H: The avenue is clear. First ambulance is through! | S: Viper, that is the road open. Well done.
 S: Column destroyed. The convoy is through to the hospital. | V: That is the call I wanted to hear.
@@ -258,7 +258,7 @@ K: Dagger here. All five still flying. We hold outside until you open the gate. 
 S: Sky is clear. Dagger holds outside the base. Go and knock, Viper. | V: Knocking.
 # rd_1
 H: Viper, Hammer Two-Six. We are at the front gate and they know it. Take out those guns! | V: Visual the gate. Viper is in hot. | H: Cleared hot!
-S: Viper, that is the base. Break the defenses first, then Dagger can land. You are cleared hot. | V: Copy. Guns first.
+S: Viper, that is the base. Break the defences first, then Dagger can land. You are cleared hot. | V: Copy. Guns first.
 # rd_dark
 H: Viper, Hammer Two-Six at the gate. Searchlights on the towers, guns below them! | V: I see the beams. Putting them out. | H: Cleared hot!
 S: Viper, take out the guns and the searchlights. Dagger needs the dark. You are cleared hot. | V: Copy. Turning off the lights.
