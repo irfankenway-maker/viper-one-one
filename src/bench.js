@@ -1,0 +1,71 @@
+// The speed test: five short flights along the same path every time, then one still picture with parts of the world left out in turn, to see what each of them costs.
+// Nothing of the player's own is touched: main.js puts everything away before and brings it back after (hold, release), and writes nothing down in between.
+import * as THREE from 'three'; import { FIELDS, land } from './game/places.js'; import { floorAt } from './game/flight.js';
+const V = THREE.Vector3, SHORT = /[?&]short/.test(globalThis.location?.search || ''), WARM = SHORT ? .3 : 2.5, TIME = SHORT ? 1 : 11;
+export const SCENES = [
+  { n: 'Low over the city', id: 'stadium', day: 'noon' },
+  { n: 'Big fight at the bridge', id: 'bridge', day: 'sunset', at: 'bridge', r: 750, y: 330, shoot: 1.6 },
+  { n: 'Explosions close by', id: 'bridge', day: 'noon', at: 'bridge', r: 430, y: 215, boom: .8 },
+  { n: 'In the cockpit', id: 'port', day: 'sunset', cock: true },
+  { n: 'Night at the airfield', id: 'airport', day: 'night', at: 'airport', r: 750, y: 330, shoot: 1.6 },
+];
+const sorted = (L) => L.slice().sort((a, b) => a - b), at = (L, k) => (L.length ? L[Math.min(L.length - 1, Math.floor(L.length * k))] : 0), mean = (L) => (L.length ? L.reduce((a, b) => a + b, 0) / L.length : 0);
+const middle = (L) => { const q = sorted(L), n = Math.floor(q.length / 4); return mean(q.slice(n, q.length - n)); };
+// what the pictures of one flight say. gaps in seconds, want: how long one may take
+export function judge({ gaps, own, chip, lines, want }) {
+  const g = sorted(gaps), n = Math.max(1, Math.round(g.length * .01)), sum = gaps.reduce((a, b) => a + b, 0);
+  return { fps: g.length / (sum || 1), low: 1 / (mean(g.slice(-n)) || 1), worst: at(g, 1) * 1000, late: gaps.filter((x) => x > want * 1.4).length / Math.max(1, gaps.length) * 100, chip: at(sorted(chip), .5), chip9: at(sorted(chip), .9), own: at(sorted(own), .5), own9: at(sorted(own), .95), lines: mean(lines), least: Math.min(...lines) };
+}
+const n1 = (x) => (Math.round(x * 10) / 10).toFixed(1), n0 = (x) => String(Math.round(x));
+// the same as one line of text, for the square code and the clipboard
+export const words = (R) => [`VIPER ${R.v}`, R.dev, R.gpu, `${R.size} screen ${R.hz} limiter ${R.lim || '-'} limit ${R.limit}`, `quality ${R.q}`, `battle ${R.war}`, ...R.A.map((s, i) => `${i + 1}: ${n1(s.fps)}fps low ${n1(s.low)} worst ${n0(s.worst)} late ${n1(s.late)}% gpu ${n1(s.chip)}/${n1(s.chip9)} cpu ${n1(s.own)}/${n1(s.own9)} lines ${n0(s.lines)}/${n0(s.least)} ${s.q} ${s.d.toFixed(2)}`), ...(R.B ? [`still ${n1(R.B.all)} gpu, ${n1(R.B.own)} cpu, ${R.B.calls} calls, ${R.B.ktris}k tris, drift ${n1(R.B.drift)}`, R.B.items.map(([k, , ms]) => `${k} ${n1(ms)}`).join(', ')] : ['no gpu clock'])].join('\n');
+export class Bench {
+  constructor(h) { this.h = h; this.on = false; this.mode = ''; this.wake = null; this.last = h.read(); this.none = {}; }
+  // the world stands still until the next picture
+  next() { return new Promise((ok) => { this.wake = ok; }); }
+  // called by the game instead of its own step whenever the test is not flying. Draws only when the still picture is being measured
+  turn() { if (this.mode === 'still') this.h.times(this.reps); this.ring(); }
+  ring() { const w = this.wake; this.wake = null; w?.(); }
+  // the player's hands are off: only a missile now and then, and any way out ends the test
+  hands(s, menu) { if (s.pause || menu?.back || menu?.menu) this.quit = true; const o = this.none; for (const k in s) o[k] = typeof s[k] === 'number' ? 0 : typeof s[k] === 'boolean' ? false : s[k]; if (this.fire) { this.fire = false; o.msl = true; } return o; }
+  // before every step: the jet goes where the path says
+  before(dt) {
+    const { fl, c } = this.h, q = this.q; this.t += dt; c.safe = 9; c.hp = 100; const p = fl.p, d = this.d ||= new V(), t = this.t;
+    if (q.at) { const a = .4 + t * .09, k = this.centre; p.set(k[0] + Math.sin(a) * q.r, Math.max(q.y, floorAt(k[0] + Math.sin(a) * q.r, k[1] + Math.cos(a) * q.r, 40) + 45), k[1] + Math.cos(a) * q.r); d.set(k[0] - p.x, -(p.y - 25) * .62, k[1] - p.z).normalize(); fl.v = 140; }
+    else { const R = 950, w = .2, a = 2.2 + t * w, X = (b) => -250 + Math.sin(b) * R, Z = (b) => -250 + Math.cos(b) * R, H = (b) => { let m = 0; for (let i = 0; i < 5; i++) m = Math.max(m, floorAt(X(b + i * .05), Z(b + i * .05), 50)); return Math.max(215, m + 55); }; let y = 0; for (let i = -4; i < 5; i++) y += H(a + i * .05) / 9; p.set(X(a), y, Z(a)); const b = a + .55; d.set(X(b) - p.x, -70, Z(b) - p.z).normalize(); fl.v = R * w; }
+    fl.q.setFromRotationMatrix((this.m ||= new THREE.Matrix4()).lookAt(O, d, UP)); fl.vel.copy(d).multiplyScalar(fl.v); fl.w.set(0, 0, 0); fl.axes(); fl.crash = null;
+    if (q.shoot && (this.gun = (this.gun || 0) - dt) < 0) { this.gun = q.shoot; this.fire = true; }
+    if (q.boom && (this.gun = (this.gun || 0) - dt) < 0) { this.gun = q.boom; const s = this.k = ((this.k || 0) + 1) % 5, x = this.centre[0] + [0, 60, -50, 30, -80][s], z = this.centre[1] + [0, -40, 60, 90, -70][s]; this.h.boom(new V(x, Math.max(0, floorAt(x, z)) + 1, z), [2.3, 1.7, 2.8, 1.7, 2.3][s]); }
+  }
+  // after every picture that was flown
+  tick(real, own) { if (this.G) { const s = this.h.state(); this.G.gaps.push(real); this.G.own.push(own); this.G.lines.push(s.lines); this.G.q = s.q; this.G.d = Math.min(this.G.d, s.detail); } this.ring(); }
+  heard(ms) { if (this.G) this.G.chip.push(ms); else this.S?.push(ms); }
+  say(a, b = '') { let e = this.box; if (!e) { e = this.box = document.createElement('div'); e.id = 'bench'; document.body.append(e); } e.innerHTML = `<b>${a}</b><span>${b}</span>`; }
+  // to the start of a flight, in fast motion and unseen, until the enemy is there. Always the same steps and the same luck, so the still picture is the same on every device
+  async ready(q) { this.q = q; this.mode = 'wait'; this.G = this.S = null; this.t = this.gun = this.k = 0; document.body.classList.add('dim'); await this.next(); this.h.start(q); const f = FIELDS[q.at || 'avenue']; this.centre = land(f, 0, f.front * .5); let n = 0;
+    while (n < 2400 && !this.quit) { for (let i = 0; i < 60; i++, n++) { this.before(1 / 60); this.t = 0; this.h.step(1 / 60); } if (n > 600 && this.h.c.targets.some((t) => t.type === 'ground' && t.hp > 0)) break; await this.next(); }
+    document.body.classList.remove('dim'); }
+  async run() {
+    if (this.on) return; const h = this.h; this.on = true; this.quit = false; this.mode = 'wait'; const R = h.hold(), A = R.A = []; const luck = Math.random; let seed = 7; const lucky = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    try {
+      for (const [i, q] of SCENES.entries()) { seed = 7 + i; Math.random = lucky; this.say(`Speed test, ${i + 1} of ${SCENES.length + 1}`, q.n + '. Leave everything alone'); await this.ready(q); if (this.quit) return; this.mode = 'run'; h.go();
+        const wait = async (s) => { const e = this.t + s; let c = performance.now(); while (this.t < e && !this.quit) { await this.next(); if (performance.now() - c > s * 4000) break; } }; await wait(WARM); if (this.quit) return; const G = this.G = { gaps: [], own: [], chip: [], lines: [], q: '', d: 1 }; await wait(TIME); this.G = null; if (this.quit) return; A.push({ ...judge({ ...G, want: h.want() }), q: G.q, d: G.d }); }
+      R.hz = h.state().hz; R.lim = h.state().lim; if (h.clock()) R.B = await this.parts(); if (this.quit) return; h.write(R); this.last = R;
+    } finally { Math.random = luck; this.mode = ''; this.G = this.S = null; this.on = false; this.box?.remove(); this.box = null; document.body.classList.remove('dim'); h.release(!this.quit); }
+  }
+  // one still picture, medium quality at full sharpness, drawn three times or more for every one that is shown, so that the chip runs at full speed and can be compared
+  async parts() {
+    const h = this.h; let seed = 11; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; this.say(`Speed test, ${SCENES.length + 1} of ${SCENES.length + 1}`, 'What costs how much. The picture may jump here'); await this.ready(SCENES[1]); if (this.quit) return null; h.medium(); for (let i = 0; i < 420; i++) { this.before(1 / 60); h.step(1 / 60); } this.mode = 'still'; this.reps = 3;
+    const look = async (skip = 4, n = 12) => { if (SHORT) { skip = 0; n = 1; } this.S = []; const t = performance.now(); while (this.S && this.S.length < skip + n && !this.quit && performance.now() - t < (SHORT ? 60000 : 4000)) { if (h.pressed()) this.quit = true; await this.next(); } return middle(this.S.slice(skip)); };
+    const first = await look(10, 6); if (!first) return null; if (first < 5) this.reps = 6; const B = [await look()], items = [], tell = h.told(); for (const [i, [k, n, off]] of h.list().entries()) { if (this.quit) return null; const back = off(); items.push([k, n, await look()]); back(); if (i % 5 === 4) B.push(await look()); } B.push(await look());
+    const all = mean(B); return { all, own: tell.own, calls: tell.calls, ktris: tell.ktris, drift: Math.max(...B) - Math.min(...B), items: items.map(([k, n, ms]) => [k, n, ms ? Math.max(0, all - ms) : 0]) };
+  }
+  // the page with the numbers
+  page({ p, menu, row, head, el, back }) {
+    head('Speed test'); const R = this.last, put = (e) => p.insertBefore(e, menu); if (!R) put(el('p', 'sub', 'Flies five short fights by itself, then checks what costs how much. It takes about two minutes. Your sortie, your war and your funds stay as they are.'));
+    else { const late = mean(R.A.map((s) => s.late)), box = put(el('div', 'bn')), L = box.appendChild(el('div')); L.append(el('p', 'sum', `<b>${n1(100 - late)}%</b> of the pictures came on time <small>${R.v}, ${R.dev}, ${R.size}, screen ${R.hz || '?'}${R.lim ? ', limiter ' + R.lim : ''}, limit ${R.limit}, ${R.q}</small>`), el('table', '', `<tr><th></th><th>FPS</th><th>Slowest 1%</th><th>Late</th><th>Graphics</th><th>Processor</th><th>Lines</th></tr>` + R.A.map((s, i) => `<tr class="${s.late > 3 ? 'bad' : s.late > .7 ? 'so' : ''}"><td>${SCENES[i].n}</td><td>${n1(s.fps)}</td><td>${n0(s.low)}</td><td>${n1(s.late)}%</td><td>${s.chip ? n1(s.chip) + ' <i>/ ' + n1(s.chip9) + '</i>' : '?'}</td><td>${n1(s.own)} <i>/ ${n1(s.own9)}</i></td><td>${n0(s.least)}</td></tr>`).join('')));
+      if (R.B) { const M = Math.max(...R.B.items.map((q) => q[2]), .1); L.append(el('p', 'sum two', `One picture, medium: <b>${n1(R.B.all)} ms</b> graphics. Of that:`), el('div', 'parts', R.B.items.map(([, n, ms]) => `<span style="--k:${ms / M}">${n}<b>${n1(ms)}</b></span>`).join(''))); }
+      const Q = box.appendChild(el('div', 'qr')); import('qrcode-generator').then(({ default: make }) => { const q = make(0, 'L'); q.addData(words(R)); q.make(); Q.innerHTML = q.createSvgTag({ cellSize: 4, margin: 8, scalable: true }) + '<p>Take a photo of this page and send it. Or scan the square and send the text.</p>'; }).catch(() => {}); }
+    row(R ? 'Test again' : 'Start', () => this.begin(), 'main'); if (R && navigator.clipboard && !window.deck) { const b = row('Copy the numbers', () => navigator.clipboard.writeText(words(R)).then(() => { b.textContent = 'Copied'; }, () => {})); } row('Back', back); }
+}
+const O = new V(), UP = new V(0, 1, 0);
