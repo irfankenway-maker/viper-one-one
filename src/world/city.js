@@ -4,7 +4,7 @@ import * as THREE from 'three'; import { lit, U, SKY_GLSL } from '../gfx/common.
 const THIN = [0, .2, .35, .5, .7, 1, 1.4, 2, 2.8, 4], FINE = .5, at_ = new THREE.Vector3();
 function thinOut(m, lod) {
   const g = m.geometry; m.userData.lod = lod;
-  m.onBeforeRender = (r, s, cam) => { let k = 0; if (cam.isPerspectiveCamera) { const d = g.boundingBox.distanceToPoint(at_.setFromMatrixPosition(cam.matrixWorld)), h = r.getRenderTarget()?.height || 800, w = d * 2 / (cam.projectionMatrix.elements[5] * h) * FINE; while (k < THIN.length - 1 && THIN[k + 1] <= w) k++; } g.drawRange.count = lod[k]; };
+  m.onBeforeRender = (r, s, cam) => { let k = 0; if (cam.isPerspectiveCamera) { const d = g.boundingBox.distanceToPoint(at_.setFromMatrixPosition(cam.matrixWorld)), h = r.getRenderTarget()?.height || 800, w = d * 2 / (cam.projectionMatrix.elements[5] * h) * (r.getRenderTarget()?.samples ? FINE / 2 : FINE); while (k < THIN.length - 1 && THIN[k + 1] <= w) k++; } g.drawRange.count = lod[k]; };
 }
 export class Bag {                                                                                          // grows typed arrays, becomes one mesh
   constructor(n = 4096) { this.n = 0; this.k = 0; this.cap = n; this.p = new Float32Array(n * 3); this.u = new Float32Array(n * 2); this.m = new Int8Array(n * 4); this.b = new Uint8Array(n * 4); this.c = new Uint8Array(n * 4); this.i = []; this.z = []; this.part = 0; }

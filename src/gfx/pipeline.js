@@ -57,7 +57,7 @@ vec3 at(vec2 u) { return texture2D(scene, u).rgb; }
 uniform float smo; float lu(vec2 u) { vec3 c = min(at(u) * expo, 6.); return sqrt(dot(c, vec3(.25, .62, .13)) / (1. + .4 * c.g)); }
 vec3 smooth_(vec2 u) {
   vec3 c = at(u); vec3 cm = min(c * expo, 6.); float m = sqrt(dot(cm, vec3(.25, .62, .13)) / (1. + .4 * cm.g)), n = lu(u + vec2(0., spx.y)), s = lu(u - vec2(0., spx.y)), e = lu(u + vec2(spx.x, 0.)), w = lu(u - vec2(spx.x, 0.)), hi = max(m, max(max(n, s), max(e, w))), lo = min(m, min(min(n, s), min(e, w))), R = hi - lo;
-  if (R < max(.045, hi * .11)) return c;
+  if (R < max(.045, hi * .11)) return c; { float z = texture2D(depth, u).r; if (z < .0215 && max(max(abs(texture2D(depth, u + vec2(0., spx.y)).r - z), abs(texture2D(depth, u - vec2(0., spx.y)).r - z)), max(abs(texture2D(depth, u + vec2(spx.x, 0.)).r - z), abs(texture2D(depth, u - vec2(spx.x, 0.)).r - z))) < .001) return c; } /* the small print of the cockpit stays as it is */
   float ne = lu(u + spx), sw = lu(u - spx), nw = lu(u + vec2(-spx.x, spx.y)), se = lu(u + vec2(spx.x, -spx.y)); float eh = abs(n + s - 2. * m) * 2. + abs(ne + se - 2. * e) + abs(nw + sw - 2. * w), ev = abs(e + w - 2. * m) * 2. + abs(ne + nw - 2. * n) + abs(se + sw - 2. * s); bool hor = eh >= ev;
   float a = hor ? s : w, b = hor ? n : e, ga = abs(a - m), gb = abs(b - m), st = hor ? spx.y : spx.x, g = max(ga, gb) * .25, mid; if (ga >= gb) { st = -st; mid = .5 * (a + m); } else mid = .5 * (b + m);
   vec2 q = u, d = hor ? vec2(spx.x, 0.) : vec2(0., spx.y); if (hor) q.y += st * .5; else q.x += st * .5;
