@@ -74,7 +74,7 @@ export class Pace {
 export class Sharp {
   constructor() { this.reset(); }
   // room: the share of a picture's time that the game's own drawing may take on the chip. The rest goes to the display on top, the browser and the Deck itself, which nobody tells; it is learned from pictures that came late.
-  reset() { this.slow = this.fine = 0; this.cap = 0; this.capT = 0; this.trial = null; this.ceil = 1e9; this.until = 0; this.fails = 0; this.good = 0; this.room = ROOM; this.calm = 0; this.vain = 0; this.rest = 0; }
+  reset() { this.slow = this.fine = 0; this.cap = 0; this.capT = 0; this.trial = null; this.ceil = 1e9; this.until = 0; this.fails = 0; this.good = 0; this.room = ROOM; this.calm = 0; this.vain = 0; this.rest = 0; this.long = 100; this.dared = 0; }
   // quick: asked twice as often, because the chip's own time is known, so a hot moment is answered within a second.
   // gaps: seconds between the pictures of the last moment; chip: ms the graphics chip needs for one, 0 when the device doesn't tell; work: ms the processor needs; tick: ms between two refreshes. Gives the new number of lines.
   // An even 60 seen by a browser that counts 90 reads 11, 22, 11, 22 ms, so only a gap that is most of a refresh too long is a picture that came late.
@@ -84,10 +84,12 @@ export class Sharp {
     if (this.trial && !this.trial.skip--) { // did fewer lines help? Twice for nothing means that something else is slow: then the lines come back for a while
       const T = this.trial; this.trial = null; if (chip < T.chip * 0.93 && mean > want * 1.06 && mean > T.mean * 0.97) { if (++this.vain > 1) { this.vain = 0; this.rest = now + 3e4; this.room = ROOM; this.slow = this.fine = 0; return T.from; } } else this.vain = 0; }
     if (late && chip > full * 0.5 && !(work > full * 0.95 && chip < full * 0.85) && (now > this.rest || chip > full * 0.9)) {
-      this.fine = this.calm = 0; if (px <= min || ++this.slow < (long > 0.15 ? 1 : 2) || this.trial) return px; this.slow = 0;
-      this.room = Math.max(0.4, Math.min(this.room, (chip / full) * 0.92)); const v = to(px * Math.sqrt(Math.min(full * this.room * 0.94, chip * 0.84) / chip)); if (v < px) this.trial = { from: this.vain ? this.from : (this.from = px), chip, mean, skip: 1 }; return v;
+      if (this.dared && this.calm < 50) this.long = Math.min(1600, this.long * 2); this.dared = this.fine = this.calm = 0; if (px <= min || ++this.slow < (long > 0.15 ? 1 : 2) || this.trial) return px; this.slow = 0;
+      this.room = Math.max(0.4, Math.min(this.room, (chip / full) * 0.92)); const v = to(px * Math.sqrt(Math.min(full * this.room * 0.94, chip * (long > 0.4 ? 0.72 : 0.84)) / chip)); if (v < px) this.trial = { from: this.vain ? this.from : (this.from = px), chip, mean, skip: 1 }; return v;
     }
-    if (late) { this.slow = this.fine = 0; return px; } this.slow = 0; if (++this.calm > 100) { this.calm = 60; this.room = Math.min(ROOM, this.room + 0.02); } // forty quiet seconds: a little more may be tried
+    if (late) { this.slow = this.fine = 0; return px; } this.slow = 0; 
+    // Forty quiet seconds: a little more may be tried, whatever the chip says. It may only be running slowly because nothing asks more of it. Where that goes wrong it waits twice as long the next time.
+    if (++this.calm > this.long) { this.calm = 0; this.room = Math.min(ROOM, this.room + 0.03); if (px < top) { this.dared = 1; this.fine = 0; return to(px + 40); } }
     // Sharper again only with plenty of room, so that the picture doesn't go up and down all the time.
     if (px < top && chip < full * this.room * 0.8) { if (++this.fine > 12) { this.fine = 0; return Math.max(px, to(Math.min(px * 1.3, px * Math.sqrt((full * this.room * 0.9) / chip)))); } } else this.fine = 0;
     return px;

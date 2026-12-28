@@ -8,7 +8,7 @@ const run = (name, { chip, cpu, tell = true, cap = 0, other = 0, bound = 0 }) =>
     if (tell && frame % 7 === 0) { L.push(c); if (L.length > 9) L.shift(); if (L.length > 3) told = true; } const ms = tell && L.length >= 4 ? L.slice().sort((a, b) => a - b)[Math.floor(L.length * .8)] : 0;
     if (hot) { if (v > T * 1.5) { late++; end = t; } if (t > 20) { frames++; if (v > T * 1.5) tail++; } low = Math.min(low, px); lowE = Math.min(lowE, e.want); }
     const full = cap ? 1 / cap : T; e.step(v, v, { full, chip: ms, work: w, on: true }); if (told && !ms) { gaps = []; span = 0; continue; } gaps.push(v); span += v;
-    if (span >= (ms ? .4 : .8)) { if (gaps.length >= 8) { const q = s.look({ gaps, chip: ms, work: w, want: full, px, min: 440, top: 800, now: t * 1000 }); if (q !== px) { px = q; L = []; n++; } } gaps = []; span = 0; }
+    if (span >= (ms ? .4 : .8)) { if (gaps.length >= 8) { const q = s.look({ gaps, chip: ms, work: w, want: full, px, min: 480, top: 800, now: t * 1000 }); if (q !== px) { px = q; L = []; n++; } } gaps = []; span = 0; }
   }
   const share = tail / Math.max(1, frames) * 100; console.log(`${name.padEnd(38)} on time after ${end ? (end - 10).toFixed(1) : 0} s, late ${late} (${share.toFixed(1)} % later on), lines down to ${low}, detail ${lowE.toFixed(2)}, changes ${n}, at the end ${px} lines, detail ${e.want.toFixed(2)}`); return { end: end - 10, low, lowE, px, late, share, n }; };
 const bad = [], need = (ok, why) => { if (!ok) bad.push(why); };
