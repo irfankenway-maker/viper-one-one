@@ -126,6 +126,8 @@ export class Pipeline {
   smear(cam) {
     const f = this.look, V = cam.matrixWorldInverse, P = this.tmp.multiplyMatrices(cam.projectionMatrix, V), d = cam.position.distanceTo(this.mbC), F = this.mbV.set(0, 0, -1).applyQuaternion(cam.quaternion), cut = d > 45 || F.dot(this.mbF) < .93; f.mb.value = this.blur > 0 && !cut ? this.blur * Math.min(2, Math.max(.2, 1 / 60 / Math.max(this.dt, 1e-3))) : 0;
     f.mbL.value = .018 + .0035 * this.blur; f.mbM.value.copy(cam.matrixWorld).multiply(cam.projectionMatrixInverse).premultiply(this.mbP); this.mbP.copy(P); this.mbC.copy(cam.position); this.mbF.copy(F); const t = Math.tan(cam.fov * Math.PI / 360); f.mbT.value.set(t * cam.aspect, t); if (this.jetAt) f.mbJ.value.copy(this.jetAt).applyMatrix4(V); else f.mbJ.value.set(0, 0, 1e6); }
+  // links the shaders of a cockpit before it is seen, for the very picture it is drawn to
+  async warm(o) { const r = this.r, was = r.getRenderTarget(); r.setRenderTarget(this.main); const p = r.compileAsync(o.scene, o.cam); r.setRenderTarget(was); await p; }
   render(scene, cam, over) {
     const r = this.r, m = this.main; this.frame++; r.setRenderTarget(m); r.clear(true, true, false); r.render(scene, cam);
     const f = this.look; f.cloudOn.value = this.clouds ? (cam.position.y < CLOUD.lo - 40 ? 2 : 1) : 0;

@@ -393,4 +393,17 @@ S: Colossus is down. I repeat, Colossus is down! | V: Somebody is going to need 
 S: Its back is broken! Leviathan is going down! | V: Watching it go. The bay can have it.
 V: Two halves, both sinking. | S: Good kill, Viper. The biggest one this war has seen.
 S: Leviathan is under the waves. The harbor is cheering, Viper. | V: Tell them to keep their boats out of there for a while.
+# boss_in_carrier
+S: Viper, that is not a cloud bank. It is one aircraft. Codename Broodwing, and it is full of drones. | V: Then I had better start with the nest.
+S: Contact over the city, wider than two bombers! It is letting something go. Drones, Viper, many drones! | V: I see them. Little ones first, then their mother.
+S: Broodwing is overhead. Break the launch cells on its back, or the swarm never ends. | V: Going in from above.
+# boss_half_carrier
+S: Half of its engines are cold, Viper. It is sinking toward the roofs! | V: It still has drones to spare. So do I. Missiles, I mean.
+V: Big pieces coming off the wing! | S: We see it from down here. Do not let up!
+# boss_core_carrier
+S: The hall in its belly is open! It shuts again when the drones are out, so be quick! | V: In when they come out. Got it.
+V: There are doors under it, and they are moving. | S: That is the launch hall. Hit it while it is open, Viper!
+# boss_down_carrier
+S: Broodwing is breaking up, and the drones are falling with it! Get clear, Viper! | V: Clear. It is raining airplanes.
+V: No more eggs from that one. | S: The whole sky just went quiet. Fine work, Viper.
 `;

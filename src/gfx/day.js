@@ -62,6 +62,8 @@ export class Day {
     const u = this.mat.uniforms, e = q.el * Math.PI / 180, a = T.az * Math.PI / 180; u.s.value.set(Math.cos(e) * Math.sin(a), Math.sin(e), -Math.cos(e) * Math.cos(a)); u.az.value = Math.atan2(u.s.value.z, u.s.value.x); for (const n of ['k', 'hi', 'mie', 'warm', 'art', 'by', 'off', 'mid', 'top', 'glow']) u[n].value = q[n]; u.photo.value = q.photo || 0;
     if (!this.sc) { this.sc = new THREE.Scene(); const m = new THREE.Mesh(fullTri, this.mat); m.frustumCulled = false; this.sc.add(m); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); }
     const was = this.r.getRenderTarget(); this.r.setRenderTarget(this.rt); this.r.render(this.sc, this.cam); this.r.setRenderTarget(was); U.sky.value = this.rt.texture; }
+  // another aircraft has another cockpit: it gets the light of this hour
+  seat(p) { this.pit = p; const T = TIMES[this.now]; if (!this.env) return; p.sun.color.copy(U.sunCol.value); p.scene.environment = this.env.texture; p.light(T.pit, this.dark); }
   // everything follows from here. Nothing is made anew except the mirror picture of the sky, and the old one is thrown away
   set(k) {
     if (!isTime(k)) k = 'sunset'; if (k === this.now && this.env) return false; const T = TIMES[k], W = this.W; this.now = k; aimSun(T.el, T.az); U.haze.value.set(T.haze[0], T.haze[1], 1, Math.atan2(SUN.z, SUN.x)); this.paint(k);
