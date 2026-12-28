@@ -1,33 +1,67 @@
-// The paint shop. A scheme is laid over the printed grey of the F-16 in its shader: the panel lines, dirt and markings of the print stay, only the colours change.
-import * as THREE from 'three';
-const C = (h) => new THREE.Color(h);
-// mode: 0 the grey as printed, 1 soft clouds, 2 hard splinters, 3 plain with coloured fin and tips. a, b, c: the three colours; d: the belly
+// The paint shop. A scheme is painted once over the printed grey of the jet, into a picture of its own (paintshop.js), and then costs nothing more in flight: the skin reads that picture instead of the grey one.
+// The panel lines, dirt and lettering of the print stay, only the colours change.
+import { bake, unbake } from './paintshop.js';
+/* What a scheme can say:
+  m      the pattern: clouds, shards (straight edged splinters), facet (torn patches of small straight edges), digital, stripes (tiger), scales, chips (the older splinters), plain
+  c      its colours, up to four
+  p      [size of the shapes, how much of the second colour, of the third, of the fourth]
+  belly  the colour below, and b: [where it begins, how soft the edge is, how much it wanders]. b[0] about 0 paints the sides in the colour of the belly too
+  nose   the colour of the radome
+  e      the bright colour, and where it goes: fin [from this height, 0 to 1], tip and tail [metres inwards from the outer end], f: a thin line next to it
+  metal  how much the whole paint shines; gold: the bright colour is metal
+  art    a drawing on fins, sides or back (paintart.js) */
+const low = [.40, .15, 0], sides = [-.32, .05, .55];
+// A new one goes at the end of the list (or run scripts/swatches.mjs afterwards): the small pictures in the shop are kept in this order.
 export const PAINTS = [
-  { id: 'std', n: 'Merrin grey', t: 'As she left the factory.', mode: 0, sw: 'linear-gradient(135deg,#5d6468 50%,#9aa2a6 50%)' },
-  { id: 'sand', n: 'Sandstorm', t: 'Three browns for low flying over dry ground.', mode: 1, a: '#b0905f', b: '#7d5b3a', c: '#c8b48a', d: '#b9bcb8', sw: 'linear-gradient(135deg,#b0905f 34%,#7d5b3a 34% 67%,#c8b48a 67%)' },
-  { id: 'wood', n: 'Tree line', t: 'Dark greens and earth, made for hills and forest.', mode: 1, a: '#44543a', b: '#2b3528', c: '#6d6242', d: '#8d9592', sw: 'linear-gradient(135deg,#44543a 34%,#2b3528 34% 67%,#6d6242 67%)' },
-  { id: 'snow', n: 'First snow', t: 'White and ice blue in hard edges.', mode: 2, a: '#d4dade', b: '#7f97a8', c: '#a9bac4', d: '#c5ccd0', sw: 'linear-gradient(135deg,#d4dade 34%,#7f97a8 34% 67%,#a9bac4 67%)' },
-  { id: 'aggr', n: 'Blue aggressor', t: 'The colours of the pilots who play the enemy in training.', mode: 2, a: '#5f87a8', b: '#26405e', c: '#93aebf', d: '#9fb4c0', sw: 'linear-gradient(135deg,#5f87a8 34%,#26405e 34% 67%,#93aebf 67%)' },
-  { id: 'night', n: 'Midnight', t: 'Almost black, with a breath of blue.', mode: 3, a: '#20252b', b: '#20252b', c: '#2f4a66', d: '#2a2f35', sw: 'linear-gradient(135deg,#20252b 70%,#2f4a66 70%)' },
-  { id: 'red', n: 'Red tail', t: 'Dark grey with a red fin and red wingtips. Everybody will know who it was.', mode: 3, a: '#4b5156', b: '#4b5156', c: '#a81d17', d: '#83898c', sw: 'linear-gradient(135deg,#4b5156 60%,#a81d17 60%)' },
+  { id: 'std', n: 'Merrin grey', t: 'As she left the factory.' },
+  // ---- yours from the first day
+  { id: 'pine', n: 'Pine splinter', t: 'Four forest colours in long straight splinters, for jets that hide on roads between the trees.', m: 'shards', c: ['#4a573f', '#2a3128', '#7a6b4b', '#7b8560'], p: [1.75, .30, .22, .20], belly: '#7f8a8e', b: low },
+  { id: 'fjord', n: 'Fjord splinter', t: 'Snow, ice and cold rock. Made for the far north.', m: 'shards', c: ['#dfe5e8', '#7d95a6', '#a9bcc8', '#3f4e5b'], p: [1.6, .26, .26, .16], belly: '#c3ccd1', b: low },
+  { id: 'dune', n: 'Dune splinter', t: 'Sand, clay and burnt earth in hard edges. The desert training squadron wears it.', m: 'shards', c: ['#bda482', '#80614a', '#d6c6a6', '#544338'], p: [1.7, .28, .24, .14], belly: '#cfc6b2', b: low },
+  { id: 'harbour', n: 'Harbour digital', t: 'Small square steps of blue and grey that blur its edges from far away.', m: 'digital', c: ['#a7b1b8', '#74828d', '#cfd6d9', '#46535f'], p: [.17, .44, .34, .24], belly: '#b7c0c5', b: low },
+  { id: 'iron', n: 'Red baroness', t: 'Torn patches of iron grey, with crimson fin tops and wingtips. Friends see you coming. So does everyone else.', m: 'facet', c: ['#6e767b', '#474d52', '#8f979b', '#2f3438'], p: [.62, .46, .30, .22], belly: '#8c9498', b: low, nose: '#a9afb2', e: '#b3161b', fin: .72, tip: .55, tail: .35, f: '#e9e6df' },
+  { id: 'cobalt', n: 'Open ocean', t: 'Two deep blues for long patrols over water.', m: 'clouds', c: ['#38546f', '#1f3347'], p: [1.0, .50, 0, 0], belly: '#7f95a5', b: low, nose: '#4a5a67' },
+  { id: 'lizard', n: 'Lizard', t: 'Two greens and a dark grey, right round the belly. Low and fast over farmland.', m: 'clouds', c: ['#525b40', '#2f382f', '#43474a'], p: [1.0, .46, .36, 0] },
+  { id: 'negev', n: 'Dry river', t: 'Sand, brown and pale green over a sky blue belly.', m: 'clouds', c: ['#c4b190', '#8a6a4e', '#7f8768'], p: [.92, .44, .34, 0], belly: '#a9c0cc', b: low, nose: '#2a2b2b' },
+  { id: 'pair', n: 'Quiet pair', t: 'Slate above, pale grey below, with a line that wanders along the sides.', m: 'plain', c: ['#56616b'], belly: '#a3adb4', b: sides, nose: '#7f898f' },
+  { id: 'canal', n: 'Canal guard', t: 'Grey on grey, with big orange panels edged in black so nobody on your side makes a mistake.', m: 'clouds', c: ['#8f9aa1', '#5d6971'], p: [1.0, .48, 0, 0], belly: '#a8b1b6', b: low, e: '#e07a12', fin: .60, tip: 1.05, tail: .60, f: '#141414', lineW: .10 },
+  { id: 'gull', n: 'Old navy', t: 'Gull grey over white, with a blue fin and yellow lightning. The colours of the carriers long ago.', m: 'plain', c: ['#9aa09f'], belly: '#eceeea', b: [-.12, .03, 0], nose: '#1b1c1d', e: '#1d3f7d', tip: .25, tail: .25, art: 'bolt', a: ['#1d3f7d', '#f2c21c', '#ffffff'] },
+  { id: 'shark', n: 'Shark mouth', t: 'Ocean grey with teeth. Best seen from very close, and only once.', m: 'clouds', c: ['#5f6c74', '#3f4a52'], p: [1.0, .44, 0, 0], belly: '#b4bdc1', b: [.05, .06, .35], art: 'shark', a: ['#a3141a', '#f4f1e8', '#101112'] },
+  // ---- these come with levels, the same ones for every jet (LADDER in jets.js)
+  { id: 'jungle', n: 'Jungle digital', t: 'Square steps of leaf, moss and shadow.', m: 'digital', c: ['#535f43', '#2f382c', '#80865f', '#1a211c'], p: [.17, .46, .32, .24], belly: '#8a948c', b: low },
+  { id: 'polar', n: 'Polar night', t: 'White, black and one grey. It breaks up against ice and open water.', m: 'facet', c: ['#e8ecee', '#23272b', '#8d979e'], p: [.80, .42, .36, 0], belly: '#d3d9dc', b: low, nose: '#23272b' },
+  { id: 'reef', n: 'Reef', t: 'Turquoise, deep blue and pale water in torn patches.', m: 'facet', c: ['#4c7f8a', '#25445a', '#94b3b6', '#16293a'], p: [.66, .46, .30, .22], belly: '#a9bfc6', b: low },
+  { id: 'mirage', n: 'Desert digital', t: 'Three sands in square steps, for the long hot afternoon.', m: 'digital', c: ['#bca686', '#8b7255', '#dacdb0', '#625040'], p: [.17, .44, .32, .22], belly: '#d0c9ba', b: low },
+  { id: 'check', n: 'Checkmate', t: 'Black and yellow squares on the fin, and a band of them across the back.', m: 'plain', c: ['#7b868d'], belly: '#a5aeb3', b: sides, nose: '#5f686e', art: 'check', a: ['#f0bd16', '#121314'] },
+  { id: 'glass', n: 'Dark glass', t: 'A dark coat with metal in it. It turns gold when the sun is low.', m: 'plain', c: ['#474c50'], metal: .55, e: '#2c3033', fin: .86, tip: .1, tail: .1 },
+  { id: 'wolf', n: 'Wolf pack', t: 'A white wolf on a black fin, and winter patches behind it.', m: 'facet', c: ['#7d878d', '#555e64', '#a4adb2'], p: [.72, .42, .30, 0], belly: '#a7afb3', b: low, nose: '#5b6469', e: '#131518', tip: .5, tail: .4, f: '#dfe4e6', art: 'wolf', a: ['#131518', '#e9eef0', '#8b979e', '#e2a31c'] },
+  { id: 'pirate', n: 'Black flag', t: 'Black fins, bones and no mercy.', m: 'plain', c: ['#83898b'], belly: '#d9dcd9', b: [-.12, .03, 0], nose: '#151617', e: '#151617', tip: .5, tail: .5, f: '#e8b41a', art: 'skull', a: ['#151617', '#f2efe6', '#e8b41a'] },
+  { id: 'wave', n: 'Great wave', t: 'The sea climbs up the fin. Painted for the anniversary of the fleet.', m: 'clouds', c: ['#8a99a3', '#6b7b87'], p: [1.0, .46, 0, 0], belly: '#b2bcc2', b: low, e: '#123a66', tip: .6, tail: .5, f: '#f1f4f3', art: 'wave', a: ['#123a66', '#f1f4f3', '#4f93bd', '#d8412b'] },
+  { id: 'show', n: 'Display team', t: 'White, red and blue in one long sweep. Smoke not included.', m: 'plain', c: ['#dfe1e0'], belly: '#16305f', b: [.10, .02, 0], nose: '#c4161c', e: '#c4161c', tip: .7, tail: .6, f: '#16305f', art: 'show', a: ['#c4161c', '#16305f', '#dfe1e0'] },
+  { id: 'eagle', n: 'Golden jubilee', t: 'Deep blue with a golden eagle across the back. One jet in the wing may wear it, for one year.', m: 'plain', c: ['#15233f'], belly: '#7f8b97', b: [.25, .05, 0], nose: '#15233f', e: '#c8952c', gold: 1, tip: .35, tail: .3, f: '#f2efe6', art: 'eagle', a: ['#c8952c', '#15233f', '#f2dc9a'] },
+  { id: 'flame', n: 'Hellrider', t: 'Black, and on fire from the nose to the wings.', m: 'plain', c: ['#141517'], belly: '#1d1f21', b: low, art: 'flame', a: ['#c2210f', '#f0760f', '#ffd23a'] },
+  { id: 'viper', n: 'Viper skin', t: 'Scales from nose to tail, with the diamonds of a real viper down the back.', m: 'scales', c: ['#5f6d42', '#20291a', '#b3ab66', '#10140d'], p: [.30, 0, 0, 0], belly: '#c4bf8e', b: [.30, .10, 0], art: 'viper', a: ['#e9b312', '#0d0f0a', '#a3141a', '#f4f1e8'] },
+  // ---- and these with medals
+  { id: 'sand', n: 'Sandstorm', t: 'Three browns for low flying over dry ground.', m: 'clouds', c: ['#b0905f', '#7d5b3a', '#c8b48a'], p: [1, .46, .30, 0], belly: '#b9bcb8', b: low },
+  { id: 'wood', n: 'Tree line', t: 'Dark greens and earth, made for hills and forest.', m: 'clouds', c: ['#44543a', '#2b3528', '#6d6242'], p: [1, .46, .30, 0], belly: '#8d9592', b: low },
+  { id: 'snow', n: 'First snow', t: 'White and ice blue in hard edges.', m: 'chips', c: ['#d4dade', '#7f97a8', '#a9bac4'], belly: '#c5ccd0', b: low },
+  { id: 'aggr', n: 'Blue aggressor', t: 'The colours of the pilots who play the enemy in training.', m: 'chips', c: ['#5f87a8', '#26405e', '#93aebf'], belly: '#9fb4c0', b: low },
+  { id: 'night', n: 'Midnight', t: 'Almost black, with a breath of blue.', m: 'plain', c: ['#20252b'], belly: '#2a2f35', b: low, e: '#2f4a66', fin: 0, tip: 0, tail: 0 },
+  { id: 'red', n: 'Red tail', t: 'Dark grey with a red fin and red wingtips. Everybody will know who it was.', m: 'plain', c: ['#4b5156'], belly: '#83898c', b: low, e: '#a81d17', fin: 0, tip: 0, tail: 0 },
   // the paints of one jet: they come with its proficiency
-  { id: 'dusk', jet: 'f16', n: 'Dusk raider', t: 'Slate and plum, for the last light of the day.', mode: 1, a: '#4a4f60', b: '#2f3140', c: '#6b5a68', d: '#7d838c', sw: 'linear-gradient(135deg,#4a4f60 34%,#2f3140 34% 67%,#6b5a68 67%)' },
-  { id: 'tiger', jet: 'f16', n: 'Tiger', t: 'Burnt orange and black in hard edges. Nobody hides in this.', mode: 2, a: '#b5631c', b: '#1b1a19', c: '#d99a3e', d: '#8c8780', sw: 'linear-gradient(135deg,#b5631c 34%,#1b1a19 34% 67%,#d99a3e 67%)' },
-  { id: 'deep', jet: 'f18', n: 'Deep water', t: 'Three blues of the open sea.', mode: 1, a: '#37566f', b: '#1f3448', c: '#5f8299', d: '#93a5ae', sw: 'linear-gradient(135deg,#37566f 34%,#1f3448 34% 67%,#5f8299 67%)' },
-  { id: 'dawn', jet: 'f18', n: 'First light', t: 'White with fins in the red of sunrise.', mode: 3, a: '#c9cdcf', b: '#c9cdcf', c: '#c2401f', d: '#dadddd', sw: 'linear-gradient(135deg,#c9cdcf 60%,#c2401f 60%)' },
-  { id: 'ghost', jet: 'f35', n: 'Ghost', t: 'Cold pale greys that melt into cloud.', mode: 1, a: '#8b949a', b: '#6d777e', c: '#a5adb2', d: '#99a1a6', sw: 'linear-gradient(135deg,#8b949a 34%,#6d777e 34% 67%,#a5adb2 67%)' },
-  { id: 'volt', jet: 'f35', n: 'Storm front', t: 'Near black with fins in electric blue.', mode: 3, a: '#23272c', b: '#23272c', c: '#1f6fb5', d: '#2c3137', sw: 'linear-gradient(135deg,#23272c 60%,#1f6fb5 60%)' },
-  { id: 'gold', n: 'Legend', t: 'Black and gold. There is only one way to get it.', mode: 3, a: '#17181a', b: '#17181a', c: '#c08a24', d: '#1f2022', gold: 1, sw: 'linear-gradient(135deg,#17181a 55%,#c08a24 55%)' },
+  { id: 'dusk', jet: 'f16', n: 'Dusk raider', t: 'Slate and plum, for the last light of the day.', m: 'clouds', c: ['#4a4f60', '#2f3140', '#6b5a68'], p: [1, .46, .30, 0], belly: '#7d838c', b: low },
+  { id: 'tiger', jet: 'f16', n: 'Tiger', t: 'Burnt orange with black stripes, nose to tail. Nobody hides in this.', m: 'stripes', c: ['#d0701a', '#141312', '#e9a548'], p: [1, 0, 0, 0], belly: '#e6dcc6', b: [.35, .10, .3], nose: '#141312' },
+  { id: 'deep', jet: 'f18', n: 'Deep water', t: 'Three blues of the open sea.', m: 'clouds', c: ['#37566f', '#1f3448', '#5f8299'], p: [1, .46, .30, 0], belly: '#93a5ae', b: low },
+  { id: 'dawn', jet: 'f18', n: 'First light', t: 'White with fins in the red of sunrise.', m: 'plain', c: ['#c9cdcf'], belly: '#dadddd', b: low, e: '#c2401f', fin: 0, tip: 0, tail: 0 },
+  { id: 'ghost', jet: 'f35', n: 'Ghost', t: 'Cold pale greys that melt into cloud.', m: 'clouds', c: ['#8b949a', '#6d777e', '#a5adb2'], p: [1, .46, .30, 0], belly: '#99a1a6', b: low },
+  { id: 'volt', jet: 'f35', n: 'Storm front', t: 'Near black with fins in electric blue.', m: 'plain', c: ['#23272c'], belly: '#2c3137', b: low, e: '#1f6fb5', fin: 0, tip: 0, tail: 0 },
+  { id: 'gold', n: 'Legend', t: 'Black and gold. There is only one way to get it.', m: 'plain', c: ['#17181a'], belly: '#1f2022', b: low, nose: '#c08a24', e: '#c08a24', fin: 0, tip: 0, tail: 0, gold: 1, art: 'pin', a: ['#c08a24'] },
 ];
+const sw = (q) => { const L = q.id === 'std' ? ['#5d6468', '#9aa2a6'] : [...q.c.slice(0, 3), ...(q.e ? [q.e] : [])]; return `linear-gradient(135deg,${L.map((c, i) => `${c} ${i * 100 / L.length}% ${(i + 1) * 100 / L.length}%`).join(',')})`; };
+for (const q of PAINTS) q.sw = sw(q);   // for the shop, where there is no small picture of it
 // T: where fin, wing tips, nose and tailplane begin on this aircraft (specs.js)
-export const paintU = (T) => ({ pnT: { value: new THREE.Vector4(T[0], T[1], T[2], T[3]) }, pnQ: { value: new THREE.Vector3(T[4], T[5], T[6]) }, pnM: { value: 0 }, pnA: { value: C('#fff') }, pnB: { value: C('#fff') }, pnC: { value: C('#fff') }, pnD: { value: C('#fff') }, pnG: { value: 0 } });
-export function setPaint(u, id) { const q = PAINTS.find((x) => x.id === id) || PAINTS[0]; u.pnM.value = q.mode; u.pnG.value = q.gold || 0; if (q.mode) { u.pnA.value.set(q.a); u.pnB.value.set(q.b); u.pnC.value.set(q.c); u.pnD.value.set(q.d); } }
-export const PAINT_VP = 'attribute vec3 rp; attribute vec3 rn_; varying vec3 vrp; varying vec3 vrn;', PAINT_V = 'vrp = rp; vrn = rn_;';
-export const PAINT_P = 'varying vec3 vrp; varying vec3 vrn; uniform float pnM, pnG; uniform vec4 pnT; uniform vec3 pnQ; uniform vec3 pnA, pnB, pnC, pnD;\nvec2 pnh(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }\n';
-// det: how much lighter or darker the print is here than around here. That is all the wear and all the lettering
-export const PAINT_S = `float pnGold = 0.; if (pnM > .5) { vec3 lm = vec3(.3, .59, .11); float near_ = dot(diffuseColor.rgb, lm), far_ = dot(texture2D(map, vMapUv, 5.).rgb, lm), det = clamp(near_ / max(far_, .012), .25, 1.9); vec3 q = vrp; vec3 col = pnA;
-  if (pnM < 1.5) { vec3 w = q * vec3(.17, .10, .155); float n = texture(noise3, w + .13).r + .45 * texture(noise3, w * 2.3 + .7).r, n2 = texture(noise3, w * .9 + .51).r + .45 * texture(noise3, w * 2.1 + .27).r; float e = .012; col = mix(col, pnB, smoothstep(.70 - e, .70 + e, n)); col = mix(col, pnC, smoothstep(.80 - e, .80 + e, n2)); }
-  else if (pnM < 2.5) { vec2 g = vec2(q.x * .95 + q.y * 1.3, q.z * .62 + q.x * .22) * .52, i = floor(g), f = fract(g); float d1 = 9., k = 0.; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 o = vec2(float(x), float(y)), h = pnh(i + o), r = o + h - f; float d = abs(r.x) + abs(r.y) * .8; if (d < d1) { d1 = d; k = fract(h.x * 7.3 + h.y * 3.1); } } col = k < .42 ? pnA : k < .72 ? pnB : pnC; }
-  else { float fin = step(pnT.x, q.y) * step(pnT.y, q.z), tip = step(pnT.z, abs(q.x)), tail = step(pnQ.x, abs(q.x)) * step(pnQ.y, q.z), line = step(abs(abs(q.x) - pnQ.z), .05) * step(.75, q.y) * step(-1.5, q.z) * (1. - fin), nose = step(q.z, pnT.w); float k = max(max(fin, tip), max(tail, max(line * pnG, nose * pnG))); col = mix(pnA, pnC, k); pnGold = k * pnG; }
-  col = mix(col, pnD, smoothstep(.25, .55, -normalize(vrn).y) * (1. - pnGold)); diffuseColor.rgb = col * mix(1., det, .85); }
-`;
+export const paintU = () => ({ pnM: { value: 0 } });
+export function setPaint(jet, id) { const q = PAINTS.find((x) => x.id === id) || PAINTS[0]; if (jet.painted === q.id) return; const t = q.m ? bake(jet, q) : null; if (!t) unbake(jet); jet.painted = t ? q.id : 'std'; jet.skin.map = t || jet.src.c; jet.coat.pnM.value = t ? 1 : 0; }
+// the picture's alpha says how much of the paint is metal
+export const PAINT_P = 'uniform float pnM;\n';
+export const PAINT_S = 'float pnGold = pnM * (1. - diffuseColor.a);\n';

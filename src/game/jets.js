@@ -1,5 +1,5 @@
 // The aircraft you can fly. Each has a hangar, a war, weapons, paint and a proficiency of its own: what you earn in one jet stays with that jet.
-// To add another one: a line in JETS, a model with the same names for its moving parts (models/jet.js), and two paints in models/paint.js.
+// To add another one: a line in JETS, a model with the same names for its moving parts (models/jet.js), two paints in models/paint.js, and node scripts/swatches.mjs for the small pictures in the paint shop.
 import { readHangar, readWar } from './war.js'; import { ARMS } from './arms.js';
 const int = (v) => Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
 // mod: how it differs from the first jet, on the same list of numbers the hangar uses (war.js, PLAIN). Whatever is better in one place is worse in another
@@ -13,6 +13,9 @@ export const JETS = [
     mod(u) { u.cold *= .88; u.lock *= 1.15; u.reach *= 1.12; u.speed *= .95; u.turn *= .97; u.more -= 1; u.gun *= .88; u.fill *= 1.06; },
     perks: { 5: ['Data link', 'Locks on 6% faster', (u) => { u.lock *= 1.06; }], 10: ['Cool skin', 'Enemy missiles turn 3% worse', (u) => { u.cold *= .97; }], 20: ['Clean release', 'Special weapon damage +6%', (u) => { u.spc *= 1.06; }] }, paints: { 8: 'ghost', 25: 'volt' } },
 ];
+// paints that every jet earns on its way up, on top of its own two
+const LADDER = { 2: 'jungle', 3: 'check', 4: 'polar', 6: 'pirate', 7: 'mirage', 9: 'glass', 11: 'wolf', 12: 'reef', 14: 'show', 16: 'wave', 18: 'flame', 22: 'viper', 28: 'eagle' };
+for (const j of JETS) j.paints = { ...LADDER, ...j.paints };
 export const JET = Object.fromEntries(JETS.map((j) => [j.id, j])), ready = () => JETS.filter((j) => !j.soon);
 // ---- proficiency. No last level; each one takes nine percent more than the one before
 export const need = (l) => Math.round(800 * Math.pow(1.09, l - 1) / 50) * 50;
