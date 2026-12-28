@@ -31,4 +31,5 @@ else app.whenReady().then(() => {
   powerMonitor.on('resume', () => tell('deck-awake', 1));   // the Deck slept: the game opens its sound again
   app.on('second-instance', () => w.focus());
 });
+app.on('before-quit', () => { session.defaultSession.flushStorageData(); setTimeout(() => app.exit(0), 2000); });   // the save is on disk; a page busy drawing must not hold Steam up
 app.on('window-all-closed', () => app.quit());
