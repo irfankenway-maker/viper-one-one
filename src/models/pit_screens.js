@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 const F = '"Saira Condensed"', G = '#5cf59a', AM = '#ffc454', RD = '#ff5a44', W = '#eef2f2', CY = '#46c4f0', PU = '#8a4fd8', P = 320;
 const make = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return { c, t, g: c.getContext('2d') }; };
+// the other jets from above, for the damage picture
+export const TOPS = { f35: new Path2D('M0-58 5-44 10-26 17-14 46 12 46 24 14 22 15 34 32 48 32 58 14 54 7 58-7 58-14 54-32 58-32 48-15 34-14 22-46 24-46 12-17-14-10-26-5-44Z') };
 export const jetTop = new Path2D('M0-58 6-40 9-14 46 18 46 26 10 22 8 40 24 52 24 58 0 54-24 58-24 52-8 40-10 22-46 26-46 18-9-14-6-40Z');
 export class Screens {
   constructor() { this.mfd = [make(P, P), make(P, P)]; this.small = make(512, 256); const q = (x, y, w, h) => [x / 512, 1 - (y + h) / 256, w / 512, h / 256]; this.cells = { rwr: q(0, 0, 192, 192), ded: q(200, 0, 312, 88), cm: q(200, 96, 234, 72), uhf: q(200, 176, 200, 64), ff: q(404, 176, 104, 50), comp: q(0, 194, 96, 62), alt: q(100, 194, 96, 36), mach: q(100, 232, 46, 22), fuel: q(148, 232, 48, 22) }; this.sweep = 0; }

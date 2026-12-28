@@ -1,0 +1,32 @@
+// What is different from one aircraft to the next: where things sit on it, and how its parts move. The class Jet (jet.js) does the rest.
+// Lengths in metres, nose toward -z. axis: the hinge; from: which control moves it (e pitch, a roll, r yaw, l droop and flaps, b brake), as [angle per unit]
+const H16 = { wingR_lef: [3.175, 0, 2.227], wingL_lef: [-3.175, 0, 2.227], wingR_flap: [2.54, 0, .419], wingL_flap: [2.54, 0, -.419], fin: [0, 1.925, 1.324] }, X = [1, 0, 0];
+export const SPEC = {
+  f16: {
+    file: 'f16', centre: true, paleTanks: true, flames: [[0, .255, 5.95, .44, 6.4]], tip: [4.62, .1, .8], mist: [1, 0],
+    red: [-4.72, .335, .45], green: [4.72, .335, .45], strobe: [[0, 3.60, 6.0]], tail: [0, 3.2, 6.35],
+    strips: [[.42, -5.6, .95, .10], [.75, 3.1, .95, .10], [2.35, 5.55, .10, .80]], gun: [-.62, .55, -3.4], pod: [0, -1.25, -2.6],
+    soot: [-4.35, 2.7, .28, .62], jacks: [[0, -4.9], [1.55, 1.9], [-1.55, 1.9]],
+    rail: { msl: [4.85, .2, 1.42], fall: [1.4, -1.1, .6], big: [3.2, -.9, .4], many: [2.6, -1, -.4] },
+    paint: [1.72, 2, 4.05, -7.1, 2.35, 5.3, .16],
+    move: {
+      stabR: [X, { e: -.36, a: -.20 }], stabL: [X, { e: -.36, a: .20 }], wingR_flap: [H16.wingR_flap, { a: -.30, l: .10 }], wingL_flap: [H16.wingL_flap, { a: .30, l: .10 }], rudder: [H16.fin, { r: .4 }],
+      wingR_lef: [H16.wingR_lef, { l: -.30 }], wingL_lef: [H16.wingL_lef, { l: .30 }], brakeRT: [X, { b: -.85 }], brakeLT: [X, { b: -.85 }], brakeRB: [X, { b: .85 }], brakeLB: [X, { b: .85 }],
+    },
+  },
+  // everything it carries is inside, behind doors that open for a second when it fires; only the two tanks hang outside
+  f35: {
+    file: 'f35', pale: 1.22, flames: [[0, .31, 5.78, .47, 6.8]], tip: [5.35, .33, 2.9], mist: [1.12, .6],
+    red: [-5.25, .33, 1.31], green: [5.25, .33, 1.31], strobe: [[-2.13, 2.44, 6.44], [2.13, 2.44, 6.44]],
+    strips: [[.42, -5.9, .8, .10], [.62, .4, .8, .10], [1.75, 6.05, .10, .60]], gun: [-1.36, .61, -3.5], pod: [0, -1.0, -2.2],
+    soot: [-4.2, 2.4, .42, .5], jacks: [[0, -6.65], [1.86, 1.35], [-1.86, 1.35]],
+    rail: { msl: [.62, -.85, -.6], fall: [1.05, -1.1, -.6], big: [1.05, -1.0, -.6], many: [.95, -1.0, -.6] }, push: 9,
+    paint: [1.15, 3.6, 4.75, -7.5, 3.0, 5.6, .20],
+    bays: { bayR_in: [[.024, -.075, 4.095], -1.50, 0], bayR_out: [[.207, .165, 4.092], 1.75, 0], bayL_in: [[-.024, -.075, 4.095], 1.50, 1], bayL_out: [[-.207, .165, 4.092], -1.75, 1] },
+    views: { msl: [.30, -.10, 9.2, .3, -.2, -1.2], spc: [-.34, -.10, 9.2, -.3, -.2, -1.2], gun: [-.85, .30, 7.4, -1.2, .6, -3], eng: [2.72, .13, 8.6, 0, .4, 4.2] },
+    move: {
+      stabR: [X, { e: -.36, a: -.20 }], stabL: [X, { e: -.36, a: .20 }], wingR_flap: [[2.83, -.012, -.671], { a: -.30, l: .16 }], wingL_flap: [[2.83, .012, .671], { a: .30, l: .16 }],
+      rudderR: [[.694, 1.825, .987], { r: .4, b: -.45 }], rudderL: [[-.694, 1.825, .987], { r: .4, b: .45 }], wingR_lef: [[2.93, -.012, 1.869], { l: -.30 }], wingL_lef: [[-2.93, -.012, 1.869], { l: .30 }],
+    },
+  },
+};
