@@ -49,7 +49,7 @@ export const ITEMS = {
 // the edge over the panel: straight cuts, as the panel itself, right half from the middle outwards and down
 export const LIP = [[0, -.1520, -.6980], [.1650, -.1520, -.6980], [.2420, -.1660, -.6930], [.3160, -.2500, -.6700], [.3260, -.3300, -.6450], [.3140, -.4000, -.6150]], INN = [[0, -.1680, -.7715], [.1800, -.1680, -.7715], [.2260, -.1710, -.7705], [.2810, -.2570, -.7480], [.2850, -.3100, -.7340], [.2800, -.4000, -.7090]];
 // the round front bow: slimmer and wider than the F/A-18E's, so that more of the sky is glass
-export const BOW = { x: .336, y: .272, c: -.105, zt: -.405, zb: -.510, foot: [.372, -.402], w: .032 };
+export const BOW = { x: .336, y: .246, c: -.105, zt: -.405, zb: -.510, foot: [.372, -.402], w: .032 };
 export function bow(a, r = 0, d = 0) { // a: 0 right leg's top, 90 the highest point; below 0 or above 180 down the legs (90 more is the foot). r: outwards, d: towards the pilot
   const s = a > 90 ? -1 : 1, b = a > 90 ? 180 - a : a; let x, y, nx, ny; if (b >= 0) { const c = Math.cos(b * D), q = Math.sin(b * D); x = BOW.x * c; y = BOW.c + BOW.y * q; nx = c; ny = q; } else { const t = Math.min(1, -b / 90), k = t * t * (3 - 2 * t); y = BOW.c + (BOW.foot[1] - BOW.c) * t; x = BOW.x + (BOW.foot[0] - BOW.x) * k; nx = 1; ny = 0; }
   const k = (y + ny * r - BOW.foot[1]) / (BOW.c + BOW.y - BOW.foot[1]); return [s * (x + nx * r), y + ny * r, BOW.zb + (BOW.zt - BOW.zb) * k + d]; }

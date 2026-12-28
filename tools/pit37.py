@@ -93,7 +93,7 @@ def mirror(a0,a1,r0,r1,d,h=.011,taper=0,n=26):                       # an oval g
         t=i/(n-1); a=a0+(a1-a0)*t; e=(1-abs(2*t-1)**3.2)**(1/2.6); m=(r0+r1)/2; w=(r1-r0)/2*e*(1-taper*t); G.append([bw(a,m+w*q,d+h+.0020*(1-q*q)*e) for q in np.linspace(-1,1,7)]); E0.append(bw(a,m-w,d+h)); E1.append(bw(a,m+w,d+h))
     sheet(G,MIR); e=E0+E1[::-1]; tube(e,.0027,((.030,.031,.034),.45,.1,0),8,closed=True); f=[p-Z*h for p in e]; k=len(e); W.add(e+f,[[i,(i+1)%k,k+(i+1)%k,k+i] for i in range(k)],BLK); W.add(f,[[i,i+1,k-2-i,k-1-i] for i in range(n-1)],BLK)
     for t in (.28,.72): beam(bw(a0+(a1-a0)*t,(r0+r1)/2,.006),bw(a0+(a1-a0)*t,(r0+r1)/2,d+.002),X,.014,.010,.014,.010,DKG)
-mirror(72,108,.000,.047,.018,taper=0); mirror(-5,37,-.004,.036,.020,taper=.12); mirror(185,143,-.004,.036,.020,taper=.12)
+mirror(75,105,-.006,.031,.018,taper=0); mirror(-5,37,-.004,.036,.020,taper=.12); mirror(185,143,-.004,.036,.020,taper=.12)
 for s in (0,1):
     f=(lambda a:180-a) if s else (lambda a:a); tube([bw(f(a),.0145,.0112) for a in np.arange(-70,72,4)],.0019,RUB,6); [lathe(bw(f(a),.0145,.0095),basis(Z),[(.0036,0),(.0033,.0040)],STL,8) for a in np.arange(-64,70,15)]
 # ---------- sills behind the bow, with their row of round holes, the rear hoop, the glass

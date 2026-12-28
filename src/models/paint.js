@@ -62,6 +62,7 @@ export const PAINTS = [
 const sw = (q) => { const L = q.id === 'std' ? ['#5d6468', '#9aa2a6'] : [...q.c.slice(0, 3), ...(q.e ? [q.e] : [])]; return `linear-gradient(135deg,${L.map((c, i) => `${c} ${i * 100 / L.length}% ${(i + 1) * 100 / L.length}%`).join(',')})`; };
 for (const q of PAINTS) q.sw = sw(q);   // for the shop, where there is no small picture of it
 // T: where fin, wing tips, nose and tailplane begin on this aircraft (specs.js)
+export const schemed = (id) => !!PAINTS.find((x) => x.id === id)?.m;
 export const paintU = () => ({ pnM: { value: 0 } });
 export function setPaint(jet, id) { const q = PAINTS.find((x) => x.id === id) || PAINTS[0]; if (jet.painted === q.id) return; const t = q.m ? bake(jet, q) : null; if (!t) unbake(jet); jet.painted = t ? q.id : 'std'; jet.skin.map = t || jet.src.c; jet.coat.pnM.value = t ? 1 : 0; }
 // the picture's alpha says how much of the paint is metal
