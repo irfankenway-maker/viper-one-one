@@ -75,7 +75,9 @@ export const kept = (x, z, p = 0) => KEEP.some((k) => x > k[0] - p && x < k[2] +
 export const GLADES = [[-1780, -330, 120], [-300, -640, 130], [330, -640, 120], [1290, -480, 130], [-1500, -1010, 110], [160, 1090, 110], [-60, 460, 100], [2260, -80, 90], [1420, -820, 110], [-2140, -1060, 100]];
 const glade = (x, z) => { let k = 1; for (const [X, Z, R] of GLADES) { const d = Math.hypot(x - X, z - Z) + 60 * (vnoise(x / 47, z / 47) - .5); if (d < R + 40) k = Math.min(k, ss(R * .72, R * 1.05, d)); } return k; };
 // how thick the forest stands, 0 to 1. The ground shader reads the same sum from a picture, so that the forest goes on where trees are no longer drawn
-export const beach = (x, z) => 8 + ss(30, 170, river(x, z)) * (-1 + 50 * ss(.36, .70, vnoise(x / 330 + 70, z / 330) * .8 + vnoise(x / 90, z / 90 + 31) * .2));
+// small islets have a narrow strip of sand, not a wide ring
+export const islet = (x, z) => { let m = 1; for (const [X, Z, rx, rz] of ISLES) if (rx < 180) m = Math.min(m, .22 + .78 * ss(1.5, 2.6, Math.hypot((x - X) / rx, (z - Z) / rz))); return m; };
+export const beach = (x, z) => 8 + islet(x, z) * ss(30, 170, river(x, z)) * (-1 + 50 * ss(.36, .70, vnoise(x / 330 + 70, z / 330) * .8 + vnoise(x / 90, z / 90 + 31) * .2));
 // metres to the sea, stretched so that the sand ends at 34 everywhere, whether the beach is wide or a mere strip
 export const shelf = (x, z, c = shoreAt(x, z)) => { if (c <= 0 || c > 200) return c; const b = beach(x, z); return c < b ? c * 34 / b : c - b + 34; };
 export function wood(x, z) { if (kept(x, z, 10 + 16 * vnoise(x / 26, z / 26))) return 0; const c = shelf(x, z); if (c < 30) return 0; if (in_(PORT, x, z, 14) || in_(STRIP, x, z, 6) || in_(SHELF, x, z, -14)) return 0; let k = ss(30, 62, c + 34 * (vnoise(x / 36, z / 36) - .5)) * ss(.10, .22, vnoise(x / 150 + 20, z / 150) * .7 + vnoise(x / 52, z / 52 + 3) * .3) * glade(x, z); if (k <= 0) return 0; return k * ss(6, 17, roadGap(x, z)) * (Math.hypot(x - FALL.x, (z + 1170) * .9) < 74 ? 0 : 1); }
