@@ -28,7 +28,7 @@ export class Replay {
   play() {
     const { c, fx } = this, k = this.clip; if (!k) return false; this.on = true; this.age = 0; this.boomed = false; this.pre = k.gun ? 2.1 : clamp(k.at - k.shot.first + .05, .7, 3.4); this.x = -this.pre; this.rate = 1; this.cut = 0; this.eye = null; this.fire = 0; this.tick = 0;
     for (const s of c.shots) c.end(s); for (const g of [...c.targets, ...c.falling]) if (g.u) g.u.root.visible = false; c.shots = []; c.rounds.length = 0; fx.puffs.live.length = 0; fx.streaks.live.length = 0; fx.burns.list.length = fx.burns.flash.length = 0; for (const t of fx.trails.list) t.alive = false; fx.trails.list.length = 0;
-    this.wrecks = c.ground.wrecks; c.ground.wrecks = []; if (!k.air) { fx.scars?.clear?.(); for (const f of c.ground.fires) f.until = fx.now; c.ground.extra = [k.look]; }
+    this.wrecks = c.ground.wrecks; c.ground.wrecks = []; if (!k.air) { fx.scars?.clear?.(); c.world?.repair?.(); for (const q of fx.cols) if (Math.hypot(q.p.x - k.p.x, q.p.z - k.p.z) < 260) { q.until = fx.now - 99; } for (const f of c.ground.fires) f.until = fx.now; c.ground.extra = [k.look]; }
     if (k.air) { this.u = c.unit(); this.u.root.scale.setScalar(1); this.u.power(.8); }
     if (k.shot) { const K = FLY[k.how], m = c.take(k.how === 'msl' ? 'msl' : c.shape[K.shape] ? K.shape : null); this.s = { mine: true, kind: k.how, p: new V(), v: new V(), q: new Q(), t: 1, mesh: m, fleet: m ? null : K.shape, big: 1, yaw: 0, pit: 0, tr: K.trail ? fx.trails.make({ w0: K.trail[0], w1: K.trail[1], life: K.trail[2], a: .9, step: K.trail[3] * .6 }) : null }; c.shots = [this.s]; if (m) m.visible = true; }
     // the second camera stands beside the target, on the side where nothing is in the way

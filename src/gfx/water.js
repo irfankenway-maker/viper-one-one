@@ -27,7 +27,7 @@ export class Water {
         if (mirOn > 0.) { vec4 q = mirM * vec4(wp, 1.); vec2 u = q.xy / q.w * .5 + .5; u += n.xz * vec2(.22, .5) * (.25 + .75 * near); vec4 m;
           if (air[5].g < .3) { // after dark every lamp draws a long broken line towards the eye: the mirror is read several times down the slope of the waves
             m = vec4(0.); float w = 0., ln = mix(.055, .20, near) * (.6 + .8 * wind), jt = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); for (int i = 0; i < 5; i++) { float k = (float(i) + jt) / 5.; float g = exp(-k * 2.2); m += texture2D(mirror, clamp(u + vec2(n.x * .10 * k, k * ln * (.7 + 6. * abs(n.z))), .002, .998)) * g; w += g; } m /= w; m.rgb *= 1.9; }
-          else m = texture2D(mirror, clamp(u, .002, .998)); sk = mix(sk, m.rgb, m.a * mirOn); }
+          else m = texture2D(mirror, clamp(u, .002, .998)); vec2 o_ = max(abs(u - .5) - .5, 0.); /* past the edge of the mirror there is nothing to see: right after a cut to another camera it is still the old picture */ sk = mix(sk, m.rgb, q.w > 0. ? m.a * mirOn * (1. - smoothstep(.02, .10, max(o_.x, o_.y))) : 0.); }
         float sh = 1.; vec4 q = sunMat * vec4(wp + vec3(0., 5., 0.), 1.); /* the shadow picture holds a flat plate at quay height here */ vec3 z = q.xyz * .5 + .5; if (z.x > .002 && z.y > .002 && z.x < .998 && z.y < .998 && z.z < 1.) sh = texture(sunMap, z - vec3(0., 0., .001));
         vec3 deep = air[6], shal = air[7]; float sd = 200.; ${coast ? 'sd = -(texture2D(coast, clamp(p, -4092., 4092.) / 8192. + .5).r - .5) * 512.;' : ''}
         vec3 body = mix(shal, deep, smoothstep(0., 90., sd)) * (.55 + 1.1 * sh * clamp(sunDir.y * 3., 0., 1.2)) * air[5]; 
