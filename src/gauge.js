@@ -4,7 +4,7 @@ export class Gauge {
   start() { if (!this.x || this.on || this.wait.length > 2 || this.n++ % 7) return; const gl = this.gl; this.on = gl.createQuery(); gl.beginQuery(this.x.TIME_ELAPSED_EXT, this.on); }
   stop() {
     if (!this.x) return; const gl = this.gl; if (this.on) { gl.endQuery(this.x.TIME_ELAPSED_EXT); this.wait.push(this.on); this.on = null; return; } const q = this.wait[0]; if (!q || !gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) return;
-    this.wait.shift(); if (!gl.getParameter(this.x.GPU_DISJOINT_EXT)) { this.L.push(gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6); if (this.L.length > 9) this.L.shift(); } gl.deleteQuery(q);
+    this.wait.shift(); if (!gl.getParameter(this.x.GPU_DISJOINT_EXT)) { this.L.push(gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6); if (this.L.length > 9) this.L.shift(); if (this.L.length > 3) this.tells = true; } gl.deleteQuery(q);
   }
   // What the dearer ones of the last few took, in ms: those are the ones that come late. 0: not known.
   get ms() { return this.L.length < 4 ? 0 : this.L.slice().sort((a, b) => a - b)[Math.floor(this.L.length * 0.8)]; }
