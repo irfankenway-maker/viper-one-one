@@ -9,7 +9,7 @@ export const PARTS = [
   { id: 'gun', n: 'Cannon', cost: 600, say: 'Every shell hits harder.', k: (l) => 1 + .05 * l, now: (l) => `${pct(PART.gun.k(l))} damage` },
   { id: 'msl', n: 'Missiles', cost: 700, say: 'Bigger warheads for the standard missiles, and the next pair is ready sooner.', k: (l) => 1 + .04 * l, now: (l) => `${pct(PART.msl.k(l))} damage` },
   { id: 'arm', n: 'Armour', cost: 700, say: 'The jet takes more before it falls, and repairs itself faster.', k: (l) => 1 + .04 * l, now: (l) => `${pct(PART.arm.k(l))} toughness` },
-  { id: 'spc', n: 'Special weapons', cost: 800, say: 'More damage from everything special, and the racks fill up again sooner.', k: (l) => 1 + .04 * l, now: (l) => `${pct(PART.spc.k(l))} damage and reload` },
+  { id: 'spc', n: 'Special weapons', cost: 800, say: 'More damage from everything special, and they reload sooner.', k: (l) => 1 + .04 * l, now: (l) => `${pct(PART.spc.k(l))} damage and reload` },
   { id: 'flr', n: 'Flares and radar', cost: 500, say: 'Flares are ready again sooner, and every weapon locks on faster.', g: 1.11, k: (l) => 1 + .085 * Math.log(1 + l), now: (l) => `${pct1(PART.flr.k(l))} faster` },
 ];
 export const PART = Object.fromEntries(PARTS.map((p) => [p.id, p]));
@@ -22,7 +22,7 @@ export const CARDS = [
   { id: 'rel', n: 'Fast hands', r: 0, ic: 'load', t: 'Missiles are ready again 12% sooner', max: 4, f: (u, n) => { u.rail *= Math.pow(.88, n); } },
   { id: 'arm', n: 'Armour plates', r: 0, ic: 'arm', t: 'You can take 10% more damage', f: (u, n) => { u.tough *= 1 + .10 * n; } },
   { id: 'spc', n: 'Special delivery', r: 0, ic: 'bomb', t: 'Special weapon damage +12%', f: (u, n) => { u.spc *= 1 + .12 * n; } },
-  { id: 'bay', n: 'Ground crew', r: 0, ic: 'load', t: 'Special weapons fill up again 15% sooner', max: 4, f: (u, n) => { u.fill *= Math.pow(.85, n); } },
+  { id: 'bay', n: 'Ground crew', r: 0, ic: 'load', t: 'Special weapons reload 10% sooner', max: 4, f: (u, n) => { u.fill *= Math.pow(.90, n); } },
   { id: 'eng', n: 'Hot section', r: 0, ic: 'eng', t: 'Speed and turning +4%', max: 4, f: (u, n) => { u.speed *= 1 + .04 * n; u.turn *= 1 + .04 * n; } },
   { id: 'lock', n: 'Sharp radar', r: 0, ic: 'eye', t: 'Lock on 20% faster, from 8% further away', max: 3, f: (u, n) => { u.lock *= 1 + .20 * n; u.reach *= 1 + .08 * n; } },
   { id: 'flr', n: 'Extra flares', r: 0, ic: 'flare', t: 'Flares are ready 12% sooner', max: 3, f: (u, n) => { u.flare *= Math.pow(.88, n); } },
@@ -41,7 +41,7 @@ export const CARDS = [
 ];
 export const CARD = Object.fromEntries(CARDS.map((c) => [c.id, c])), RARE = ['Standard', 'Advanced', 'Prototype'];
 
-const PLAIN = { gun: 1, msl: 1, rail: 1, tough: 1, spc: 1, fill: 1, speed: 1, turn: 1, lock: 1, reach: 1, flare: 1, heal: 0, wide: 1, burst: 0, chain: 0, cold: 1, streak: 0, pay: 1, twin: 0, bits: false, spare: 0, call: 0, ghost: 0, repair: 1, more: 0, slow: 0 };
+const PLAIN = { gun: 1, msl: 1, rail: 1, tough: 1, spc: 1, fill: 1, speed: 1, turn: 1, lock: 1, reach: 1, flare: 1, heal: 0, wide: 1, burst: 0, chain: 0, cold: 1, streak: 0, pay: 1, twin: 0, bits: false, spare: 0, call: 0, ghost: 0, repair: 1, slow: 0 };
 export function power(hangar, war, tune) {
   const u = { ...PLAIN }, k = (id) => PART[id].k(hangar?.lv?.[id] || 0); u.speed = 1 + (k('eng') - 1) * .7; u.turn = k('eng'); u.gun = k('gun'); u.msl = k('msl'); u.rail = 1 / Math.sqrt(k('msl')); u.tough = u.repair = k('arm'); u.spc = k('spc'); u.fill = 1 / k('spc'); u.flare = 1 / k('flr'); u.lock = k('flr');
   tune?.(u); if (war) for (const id in war.cards) CARD[id]?.f(u, war.cards[id]); return u; }
