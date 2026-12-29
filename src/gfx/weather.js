@@ -14,7 +14,7 @@ export const WX = {
   fog: { word: 'Fog', sky: 1, tint: V(1, 1, 1), grey: 0, deck: 0, wall: 0, sun: .85, warm: 0, haze: 1, low: [1 / 235, 1 / 48], lamps: .8, wet: 0, aim: .16 },
 };
 // which weather belongs to which map. A kind that stands twice comes twice as often
-const OF = { city: ['rain', 'rain', 'storm'], farm: ['rain', 'storm', 'fog'], jungle: ['rain', 'storm', 'fog'], desert: ['sand'], canyon: ['sand', 'sand', 'storm'], snow: ['snow'] };
+const OF = { city: ['rain', 'rain', 'storm'], farm: ['rain', 'storm', 'fog'], jungle: ['rain', 'storm', 'fog'], singapore: ['rain', 'rain', 'storm'], desert: ['sand'], canyon: ['sand', 'sand', 'storm'], snow: ['snow'] };
 const BASE = { canyon: 225, desert: 0, farm: 0 };   // where the low layer begins to thin out: dust lies on the plain and fills the canyon
 export const isWx = (k) => Object.hasOwn(WX, k);
 // may this weather be flown on this map at this hour, with this setting? hour: undefined while it is still open. Fog is a thing of the morning

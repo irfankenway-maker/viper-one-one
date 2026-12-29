@@ -33,7 +33,6 @@ const low = (X, Z) => { let y = 1e9; for (let k = 0; k < X.length; k++) y = Math
 export const tileOf = (i, j) => tiles.get(key(i, j)), allTiles = () => [...tiles.keys()].map((k) => { const i = Math.round(k / 4096); return [i, k - i * 4096]; });
 export const solids = new Solids(); solids.g = new Lazy(); export const stand = (b) => { FIX.push(b); };                               // stand: a box of a landmark made by hand
 // ---------- the front of a mission: everything stays close together round this point
-export const MID = { x: 0, z: 0, r: 9000 };
 const open = (x, z) => solids.at(x, z, 12) < 1;
 export const openAt = (x, z) => coast(x, z) > 45 && open(x, z) && [[46, 0], [-46, 0], [0, 46], [0, -46]].every(([a, b]) => Math.abs(ground(x + a, z + b) - ground(x, z)) < 7 && open(x + a, z + b));
 export const inCity = (x, z) => coast(x, z) > 0 && solids.at(x, z, 20) > 0;

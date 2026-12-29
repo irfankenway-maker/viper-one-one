@@ -1,5 +1,5 @@
 // How the jet flies. Quick and forgiving, but it has weight: hard turns eat speed, the nose lags a little, the burner kicks.
-import * as THREE from 'three'; import { top, solids, coast, ground, QUAY, HALF, BR, deckAt } from '../world/layout.js';
+import * as THREE from 'three'; import { top, solids, coast, ground, QUAY, BR, deckAt, hub } from '../world/layout.js';
 import { helo, over } from './helo.js';
 import { Sway } from '../models/sway.js';
 const V = THREE.Vector3, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), D = Math.PI / 180;
@@ -31,7 +31,7 @@ export class Flight {
       const k = clamp((need - .30) / .35, 0, 1); this.help = damp(this.help, k, k > this.help ? 14 : 3, dt); if (k > 0) { const vp = Math.min(1.75, need * 1.15) * k, c = Math.cos(bank), sn = Math.sin(bank), tn = side * .85 * k; pr = pr * (1 - k * .85) + vp * c + tn * sn; yr = yr * (1 - k * .85) + vp * sn - tn * c; rr = rr * (1 - k * .5) + clamp((side * .9 - bank * .5) * 3 * k, -2.4, 2.4); } }
     if (this.v < 120) { const k = (120 - this.v) / 40; pr -= k * .12 * u.y; this.stall = clamp(k, 0, 1); } else this.stall = 0;
     if (p.y > 3200) pr -= clamp((p.y - 3200) / 500, 0, 1) * .5 * u.y;
-    const far = Math.hypot(p.x, p.z); this.out = far > 5600; if (far > 6400) { const w = Math.atan2(p.x, p.z), e = Math.atan2(Math.sin(w - heading), Math.cos(w - heading)); yr += clamp(e, -1, 1) * .75 * Math.cos(bank); pr += clamp(e, -1, 1) * .75 * -Math.sin(bank) * -1; }
+    const far = Math.hypot(p.x - hub.x, p.z - hub.z); this.out = far > hub.r - 800; if (far > hub.r) { const w = Math.atan2(p.x - hub.x, p.z - hub.z), e = Math.atan2(Math.sin(w - heading), Math.cos(w - heading)); yr += clamp(e, -1, 1) * .75 * Math.cos(bank); pr += clamp(e, -1, 1) * .75 * -Math.sin(bank) * -1; }
     const w = this.w; w.x = damp(w.x, pr, 6.5, dt); w.y = damp(w.y, yr, 5, dt); w.z = damp(w.z, -rr, 8.5, dt); DQ.setFromEuler(E3.set(w.x * dt, w.y * dt, w.z * dt)); this.q.multiply(DQ).normalize(); this.axes();
     const load = Math.hypot(w.x, w.y) * this.v / 9.8 / 2.2; this.g = damp(this.g, 1 + 8.8 * (1 - Math.exp(-load / 7)), 5, dt); const L = clamp((this.g - 1.6) / 6.5, 0, 1.3); this.load = L; const kp = this.up.sk?.keep || 1; { const drag = L * L * (hard ? 44 * clamp((this.v - 150) / 60, 0, 1) : 15) * kp; acc -= coast_ && this.v < F.cruise ? drag * .25 : drag; /* an ordinary turn never leaves the jet slow */ } acc -= f.y * 17; if (this.brake > .1) acc -= this.brake * (hard ? 20 * kp : 8) * clamp((this.v - 120) / 100, 0, 1); this.v = clamp(this.v + acc * dt, F.min - 12, F.burner * this.up.speed + 60);
     this.mist = damp(this.mist, clamp((this.g - 4.6) / 3.6, 0, 1), 4, dt); this.dark = damp(this.dark, clamp((this.g - 7.7) / 2, 0, .82), this.g > 7.7 ? .9 : 1.8, dt); this.red = damp(this.red || 0, clamp((-w.x - .42) * 2.2, 0, .5), 1.2, dt);
