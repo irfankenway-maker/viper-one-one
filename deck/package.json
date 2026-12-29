@@ -2,7 +2,7 @@
   "name": "viper-one-one-deck",
   "productName": "Viper One-One",
   "desktopName": "viperoneone.desktop",
-  "version": "0.23.0",
+  "version": "0.23.1",
   "description": "Viper One-One for Steam Deck and Linux",
   "author": "Viper One-One",
   "main": "main.cjs",
