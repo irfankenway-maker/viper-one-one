@@ -11,7 +11,7 @@ export const helo = {
   crew(on) { this.heli = !!on; if (!on) { this.look = this.trick = this.aim = this.mag = null; return; } this.dock = null; this.want = H.rest; this.gl = null; this.lift = 0; this.trick = null; this.rest = 0; { const K = (this.kit = on.fly || {}); this.restMax = K.wait || H.wait; } this.sv = new V(); this.tilt = { x: 0, z: 0 }; this.aim = new V(); this.a = new V(0, 0, -1); this.k = 0; this.run = 0; this.runs = false; this.lean = 0; this.pace = 1; this.mag = null; this.sg = 1; this.setLook(Math.atan2(-this.f.x, -this.f.z), -6 * D); },
   setLook(y, p) { this.look = { y, p, wy: 0, wp: 0, t: 0 }; this.yaw = y; this.yw = 0; },
   // press: L1. The left stick says which one
-  stunt(s) { const x = s.x, y = -s.y, a = Math.hypot(x, y); if (this.rest > 0 || this.trick) return 'no'; let k = 'roll', dir = 1; if (a > .35) { if (Math.abs(x) >= Math.abs(y) * .9) dir = Math.sign(x); else k = y > 0 ? 'loop' : 'brake'; } else dir = this.sg *= -1; this.trick = { k, dir, t: 0, T: TRICKS[k].T / (this.quick || 1) }; this.rest = this.restMax; return k; },
+  stunt(s) { const x = s.x, y = -s.y, a = Math.hypot(x, y); if (this.rest > 0 || this.trick) return 'no'; let k = 'roll', dir = 1; if (a > .35) { if (Math.abs(x) >= Math.abs(y) * .9) dir = Math.sign(x); else k = y > 0 ? 'loop' : 'brake'; } else dir = this.sg *= -1; this.trick = { k, dir, t: 0, T: TRICKS[k].T / (this.quick || 1) }; this.rest = this.restMax = (this.kit.wait || H.wait) * (this.up?.stunt || 1); return k; },
   hover(dt, s) {
     const L = this.look, p = this.p, v = this.vel, tk = this.trick; this.rest = Math.max(0, this.rest - dt); this.k = damp(this.k, s.aim ? 1 : 0, 9, dt);
     // sprint: one press, nose down and go. It ends when the stick is let go or pulled back, and when aiming

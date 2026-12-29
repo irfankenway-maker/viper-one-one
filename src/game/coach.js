@@ -1,5 +1,5 @@
 // The first fight teaches the controls: one line at a time, with the buttons of what the player holds. Each is shown until it is done, once ever.
-import { say } from './buttons.js';
+import { say, hsay } from './buttons.js';
 const WORDS = {
   fly: { pad: 'Steer with the left stick. Pull back to climb', keys: 'Steer with W A S D or the arrow keys', touch: 'Steer with your left thumb, anywhere on this side' },
   gun: { pad: 'Close in, put the cross in the small circle and hold {gun}', keys: 'Close in, put the cross in the small circle and hold Space', touch: 'Close in: the cannon fires by itself' },
@@ -12,13 +12,13 @@ const WORDS = {
 // the helicopter is taught on its own
 const HELI = {
   h_fly: { pad: 'Left stick flies. Right stick looks and aims', keys: 'W A S D flies. The mouse looks and aims', touch: 'Left thumb flies. Right thumb looks and aims' },
-  h_gun: { pad: 'Hold R2 for the gun. It never runs out, but it gets hot', keys: 'Hold the left mouse button for the gun. It never runs out, but it gets hot', touch: 'Hold the round button for the gun. Drag on it to aim' },
-  h_aim: { pad: 'Hold L2 to aim closer', keys: 'Hold the right mouse button to aim closer', touch: 'Tap AIM to aim closer' },
-  h_rkt: { pad: 'Hold R1 for rockets', keys: 'Hold E for rockets', touch: 'Hold RKT for rockets' },
-  h_arm: { pad: 'D-pad left or right changes the weapon. Hellfire is for tanks', keys: 'Keys 1 2 3 change the weapon. Hellfire is for tanks', touch: 'The arrows change the weapon. Hellfire is for tanks' },
-  h_stunt: { pad: 'Missile! L1 with the left stick to roll away. X for flares', keys: 'Missile! Shift with A or D to roll away. C for flares', touch: 'Missile! STUNT rolls you out of the way' },
-  h_run: { pad: 'Press the left stick in to sprint', keys: 'Press Q to sprint', touch: 'Tap SPRINT to sprint' },
-  h_high: { pad: 'D-pad up or down flies higher or lower', keys: 'R flies higher, Z lower', touch: 'The two arrows on the left fly higher or lower' },
+  h_gun: { pad: 'Hold {gun} for the gun. It never runs out, but it gets hot', keys: 'Hold the left mouse button for the gun. It never runs out, but it gets hot', touch: 'Hold the round button for the gun. Drag on it to aim' },
+  h_aim: { pad: 'Hold {aim} to aim closer', keys: 'Hold the right mouse button to aim closer', touch: 'Tap AIM to aim closer' },
+  h_rkt: { pad: 'Hold {fire} for rockets', keys: 'Hold E for rockets', touch: 'Hold RKT for rockets' },
+  h_arm: { pad: '{prev} or {next} changes the weapon. Hellfire is for tanks', keys: 'Keys 1 2 3 change the weapon. Hellfire is for tanks', touch: 'The arrows change the weapon. Hellfire is for tanks' },
+  h_stunt: { pad: 'Missile! {stunt} with the left stick to roll away. {flare} for flares', keys: 'Missile! Shift with A or D to roll away. C for flares', touch: 'Missile! STUNT rolls you out of the way' },
+  h_run: { pad: '{sprint} to sprint', keys: 'Press Q to sprint', touch: 'Tap SPRINT to sprint' },
+  h_high: { pad: '{rise} or {sink} flies higher or lower', keys: 'R flies higher, Z lower', touch: 'The two arrows on the left fly higher or lower' },
 };
 export class Coach {
   constructor(read, write) { const old = read('taught', []); this.done = new Set(Array.isArray(old) ? old : []); if (this.done.has('msl')) { this.done.add('fly'); this.done.add('gun'); } this.seen = {}; this.write = write; this.k = null; this.t = 0; this.wait = 2; this.a = 0; }
@@ -26,7 +26,7 @@ export class Coach {
   ok(k) { if (!this.done.has(k)) { this.done.add(k); this.write('taught', [...this.done]); } if (this.k === k) { this.k = null; this.wait = 2.5; } }
   heli(dt, c, s, kind) {
     const add = (k, on, need = .8) => { if (on && !this.done.has(k) && ((this.n ||= {})[k] = (this.n[k] || 0) + dt) > need) this.ok(k); }; add('h_fly', Math.hypot(s.x, s.y) > .4 && (Math.hypot(s.lx, s.ly) > .1 || s.mx || s.my), 1.2); add('h_gun', s.gun, 1); add('h_aim', s.aim); add('h_rkt', s.fireHeld, .3); add('h_arm', s.sw || s.n1 || s.n2 || s.n3, 0); add('h_stunt', s.stunt, 0); add('h_high', s.rise, .3); add('h_run', c.fl.runs, .2);
-    if (this.k && !HELI[this.k]) this.k = null; if (this.k) { this.t += dt; if (this.t > 9 || this.k === 'h_stunt' && !(c.warn > 0) && this.t > 2.5) { const n = this.seen[this.k] = (this.seen[this.k] || 0) + 1; if (n > 1) this.ok(this.k); else { this.k = null; this.wait = 6; } return null; } return HELI[this.k][kind] || HELI[this.k].keys; }
+    if (this.k && !HELI[this.k]) this.k = null; if (this.k) { this.t += dt; if (this.t > 9 || this.k === 'h_stunt' && !(c.warn > 0) && this.t > 2.5) { const n = this.seen[this.k] = (this.seen[this.k] || 0) + 1; if (n > 1) this.ok(this.k); else { this.k = null; this.wait = 6; } return null; } return hsay(HELI[this.k][kind] || HELI[this.k].keys); }
     this.wait -= dt; const left = (k) => !this.done.has(k), near = c.cur && c.cur.p.distanceTo(c.fl.p) < 620; let k = null; if (c.warn > 0 && left('h_stunt')) k = 'h_stunt'; else if (this.wait <= 0) k = left('h_fly') ? 'h_fly' : left('h_gun') && near ? 'h_gun' : left('h_rkt') && near ? 'h_rkt' : left('h_aim') && near ? 'h_aim' : left('h_arm') && !left('h_rkt') && near ? 'h_arm' : left('h_run') && c.wayTo ? 'h_run' : left('h_high') && !left('h_arm') ? 'h_high' : null; if (k) { this.k = k; this.t = 0; } return null; }
   step(dt, c, s, kind) {
     if (c.heli) return this.heli(dt, c, s, kind); if (this.k && HELI[this.k]) this.k = null;

@@ -1,6 +1,6 @@
 // The aircraft you can fly. Each has a hangar, a war, weapons, paint and a proficiency of its own: what you earn in one jet stays with that jet.
 // To add another one: a line in JETS, a model with the same names for its moving parts (models/jet.js), two paints in models/paint.js, and node scripts/swatches.mjs for the small pictures in the paint shop.
-import { readHangar, readWar } from './war.js'; import { ARMS } from './arms.js';
+import { readHangar, readWar } from './war.js'; import { ARMS } from './arms.js'; import { HELIS } from '../data/helis.js';
 const int = (v) => Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
 // mod: how it differs from the first jet, on the same list of numbers the hangar uses (war.js, PLAIN). Whatever is better in one place is worse in another
 export const JETS = [
@@ -23,14 +23,16 @@ export const JETS = [
 const LADDER = { 2: 'jungle', 3: 'check', 4: 'polar', 6: 'pirate', 7: 'mirage', 9: 'glass', 11: 'wolf', 12: 'reef', 13: 'pine', 14: 'show', 15: 'dune', 16: 'wave', 17: 'cobalt', 18: 'flame', 19: 'fjord', 21: 'gull', 22: 'viper', 23: 'canal', 28: 'eagle' };
 for (const j of JETS) j.paints = { ...LADDER, ...j.paints };
 export const JET = Object.fromEntries(JETS.map((j) => [j.id, j])), ready = () => JETS.filter((j) => !j.soon);
+// a jet or a helicopter
+export const craftOf = (id) => JET[id] || HELIS[id];
 // ---- proficiency. No last level; each one takes nine percent more than the one before
 export const need = (l) => Math.round(800 * Math.pow(1.09, l - 1) / 50) * 50;
 export function rate(xp) { let l = 1, x = int(xp); while (x >= need(l) && l < 9999) { x -= need(l); l++; } return { l, x, of: need(l), k: x / need(l), name: title(l) }; }
 const NAMES = [[50, 'Legend'], [30, 'Master'], [20, 'Expert'], [10, 'Skilled'], [5, 'Qualified'], [1, 'Rookie']], title = (l) => NAMES.find((q) => l >= q[0])[1];
 // what a level brings: funds always, sometimes more. paint: id, perk: [name, what it does]
-export function gift(id, l) { const j = JET[id], p = j.perks[l]; return { funds: l % 10 === 0 ? 300 * l : 150 + 50 * l, perk: p ? { n: p[0], t: p[1] } : l === 30 ? { n: 'Head start', t: 'Every war begins with an upgrade of your choice' } : null, paint: j.paints[l] }; }
+export function gift(id, l) { const j = craftOf(id), p = j.perks[l]; return { funds: l % 10 === 0 ? 300 * l : 150 + 50 * l, perk: p ? { n: p[0], t: p[1] } : l === 30 ? { n: 'Head start', t: 'Every war begins with an upgrade of your choice' } : null, paint: j.paints?.[l] }; }
 // the next few levels that bring more than funds
 export function ahead(id, l, n = 3) { const out = []; for (let i = l + 1; i < l + 60 && out.length < n; i++) { const g = gift(id, i); if (g.perk || g.paint || (l >= 30 && i % 10 === 0)) out.push([i, g]); } return out; }
-export function tune(u, id, l) { const j = JET[id]; if (!j) return u; j.mod(u); for (const k in j.perks) if (l >= +k) j.perks[k][2](u); return u; }
+export function tune(u, id, l) { const j = craftOf(id); if (!j) return u; j.mod?.(u); for (const k in j.perks) if (l >= +k) j.perks[k][2](u); return u; }
 // ---- on disk: one drawer for every jet. total: points flown before there was a hangar; they belong to the F-16
-export function readFleet(o, total, paints) { o = o && typeof o === 'object' && !Array.isArray(o) ? o : {}; const f = { v: 1, cur: ready().some((j) => j.id === o.cur) ? o.cur : 'f16', at: {} }, W = ARMS.filter((a) => a.cost).map((a) => a.id); for (const j of JETS) { const q = o.at?.[j.id], first = j.id === 'f16' && !q; f.at[j.id] = { hangar: readHangar(q?.hangar ?? (first ? null : {}), first ? total : 0, W, paints), war: readWar(q?.war), top: int(q?.top), xp: int(q?.xp ?? (first ? Math.min(30000, total / 10) : 0)), kills: int(q?.kills), wins: int(q?.wins), mine: typeof q?.mine === 'string' ? q.mine : typeof q?.hangar?.paint === 'string' ? q.hangar.paint : '' /* the paint it wore when paints began to be earned (0.10.1) stays with it */ }; } return f; }
+export function readFleet(o, total, paints) { o = o && typeof o === 'object' && !Array.isArray(o) ? o : {}; const f = { v: 1, cur: ready().some((j) => j.id === o.cur) ? o.cur : 'f16', at: {} }, W = ARMS.filter((a) => a.cost).map((a) => a.id); for (const j of JETS) { const q = o.at?.[j.id], first = j.id === 'f16' && !q; f.at[j.id] = { hangar: readHangar(q?.hangar ?? (first ? null : {}), first ? total : 0, W, paints), war: readWar(q?.war), top: int(q?.top), xp: int(q?.xp ?? (first ? Math.min(30000, total / 10) : 0)), kills: int(q?.kills), wins: int(q?.wins), mine: typeof q?.mine === 'string' ? q.mine : typeof q?.hangar?.paint === 'string' ? q.hangar.paint : '' /* the paint it wore when paints began to be earned (0.10.1) stays with it */ }; } for (const id in HELIS) { const q = o.at?.[id]; f.at[id] = { hangar: readHangar(q?.hangar ?? {}, 0, [], [], true), war: readWar(q?.war && { ...q.war, heli: true }), top: int(q?.top), xp: int(q?.xp), kills: int(q?.kills), wins: int(q?.wins), mine: '' }; } return f; }
