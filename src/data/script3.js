@@ -4,6 +4,7 @@ export default `
 S: Viper One-One, Skywatch. Welcome to the ground floor. | V: Skywatch, Viper. One Apache, low and heavy, ten minutes of trouble on board. | S: Hammer Two-Six is pinned down at the ford with wounded. They are nearly out of ammunition.
 V: Skywatch, Viper One-One, one Apache, in the canyon. | S: Good to hear those blades, Viper. Hammer Two-Six is surrounded at the ford. You are the only one close enough. | V: Then tell them to keep their heads down.
 S: Viper One-One, Skywatch. Hammer Two-Six stopped answering for a minute. They are back, and they are asking for anyone at all. | V: They are getting me. Two minutes.
+S: Viper One-One, Skywatch. A helicopter this time. | V: Where is the rest of it? | S: That is all of it. Hammer is pinned at the ford, with wounded.
 # hx_1
 H: Any station, any station, this is Hammer Two-Six! They are all around the outpost! | V: Hammer, Viper One-One, Apache, coming in low behind you. Mark your position. | H: Green smoke is out! Everything past the smoke is hostile!
 H: Viper, Hammer! We have trucks and infantry in front, and we are down to our last magazines! | V: I see your smoke. Stay behind it. Guns are hot. | H: You are the best thing I have heard all day!
@@ -45,6 +46,7 @@ Q: Too slow.
 # win_apache
 S: Viper One-One, Hammer Two-Six is out, all of them. Come home. | H: Viper, there are eleven people here who want to know your real name. | V: Tell them it was the helicopter. | S: She did fly well.
 H: Skywatch, Hammer. Nobody left behind. Say again, nobody left behind. | S: Copy, Hammer. Viper, that one is going on the wall. | V: Put the outpost on it, not me.
+S: Hammer is out, all of them. How was the helicopter? | V: It is like riding a washing machine into a fight. | S: So you liked it. | V: I loved it.
 # loss_apache
 S: The outpost is gone. Viper, break off. There is nothing left to save down there. | V: Copy.
 S: Hammer Two-Six is off the air. Come home, Viper.
@@ -55,4 +57,7 @@ S: You are kicking up half the canyon, Viper. They cannot see to aim. Good.
 D: It is an Apache! Get under something!
 D: Rockets! Use the rockets! Bring that thing down!
 D: Where is it? I hear it, I cannot see it!
+V: Everything on this thing is shaking. Including me.
+S: How is the view down there, Viper? | V: Very detailed.
+D: That helicopter is telling jokes! Shoot it!
 `;
