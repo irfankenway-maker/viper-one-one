@@ -2,7 +2,7 @@
 import * as THREE from 'three'; import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'; import LOOPS from '../game/loops.json'; import { Bag } from './people.js'; import { change } from './sounds.js';
 const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, el = (t, c, h = '') => { const e = document.createElement(t); if (c) e.className = c; e.innerHTML = h; return e; };
 // where it stands on each dash: x, y, z, turn, size
-const PLACE = { f16: [.202, -.1255, -.700, -.22, .75], f18: [.204, -.1315, -.700, -.22, .75], f35: [.202, -.1300, -.700, -.22, .75], su37: [.262, -.1255, -.700, -.28, .75] };
+const PLACE = { f16: [.202, -.1255, -.700, -.22, .75], f18: [.204, -.1315, -.700, -.22, .75], f35: [.202, -.1300, -.700, -.22, .75], su37: [.262, -.1255, -.700, -.28, .75], ah64: [.202, -.1325, -.700, -.22, .75] };
 const WOUND = '#2a1710';
 export class Player {
   constructor({ music, tracks, audio, set, box, changed, radio }) { Object.assign(this, { music, tracks, audio, set, box, changed, radio }); this.p = 1; this.spin = 0; this.lv = [0, 0, 0, 0, 0]; this.left = 0; this.name = ''; this.on = new Map(); }

@@ -17,7 +17,7 @@ export const JETS = [
     perks: { 5: ['Heat seeker', 'Locks on 6% faster', (u) => { u.lock *= 1.06; }], 10: ['Loose nozzles', 'Turns 3% tighter', (u) => { u.turn *= 1.03; }], 20: ['Long reach', 'Locks on 8% further out', (u) => { u.reach *= 1.08; }] }, paints: { 8: 'lagoon', 25: 'ember' } },
 ];
 // paints that every jet earns on its way up, on top of its own two
-const LADDER = { 2: 'jungle', 3: 'check', 4: 'polar', 6: 'pirate', 7: 'mirage', 9: 'glass', 11: 'wolf', 12: 'reef', 13: 'pine', 14: 'show', 15: 'dune', 16: 'wave', 17: 'cobalt', 18: 'flame', 19: 'fjord', 21: 'gull', 22: 'viper', 23: 'canal', 28: 'eagle' };
+const LADDER = { 2: 'jungle', 3: 'check', 4: 'polar', 5: 'miami', 6: 'pirate', 7: 'mirage', 9: 'glass', 10: 'sunset', 11: 'wolf', 12: 'reef', 13: 'pine', 14: 'show', 15: 'dune', 16: 'wave', 17: 'cobalt', 18: 'flame', 19: 'fjord', 20: 'laser', 21: 'gull', 22: 'viper', 23: 'canal', 28: 'eagle' };
 for (const j of JETS) j.paints = { ...LADDER, ...j.paints };
 export const JET = Object.fromEntries(JETS.map((j) => [j.id, j])), ready = () => JETS.filter((j) => !j.soon);
 // ---- proficiency. No last level; each one takes nine percent more than the one before
