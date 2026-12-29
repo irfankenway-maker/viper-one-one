@@ -1,0 +1,7 @@
+/* faces beside the radio text: two frames side by side in one picture, moved and never repainted */
+.line.has { display: flex; justify-content: center; align-items: center; gap: .6em; } .line.has > .say { display: block; min-width: 0; text-align: left; }
+.face { flex: none; display: block; width: calc(58 * var(--u)); height: calc(58 * var(--u)); overflow: hidden; border: 2px solid var(--k); border-radius: 4px; box-shadow: 0 1px 8px #000a; contain: strict; } .touch .face { width: 42px; height: 42px; }
+.face img { display: block; width: 200%; height: 100%; animation: talk .26s steps(1) infinite; } .line.out .face img { animation: none; } @keyframes talk { 50% { transform: translateX(-50%); } }
+/* the Story page */
+.who { display: flex; gap: calc(22 * var(--u)); align-items: flex-start; margin: 0 0 calc(22 * var(--u)); } .who img { flex: none; width: min(34%, calc(230 * var(--u))); height: auto; image-rendering: auto; border: 2px solid #8fe3ff50; border-radius: 4px; animation: arrive .5s cubic-bezier(.2, .8, .2, 1) both; } .who h3 { margin-top: 0; font-size: 1.5em; } .who p { margin: .45em 0; } .who .tag { color: #fff; font-weight: 600; }
+@keyframes arrive { from { opacity: 0; transform: scale(.94); } } @media (prefers-reduced-motion: reduce) { .face img, .who img { animation: none; } }

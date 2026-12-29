@@ -8,46 +8,59 @@ export default `
 ?su37 V: Skywatch, Viper One-One, checking in. One Flanker, friendly. | S: Copy, Viper. I have told everybody down there twice that you are on our side. | V: Tell Hammer a third time. I am going to that bridge.
 V: Skywatch, Viper One-One, checking in as fragged. | S: Viper, Skywatch. Read you five by five. A convoy of ambulances is waiting at the bridge, and it cannot move. | V: Copy. Let us get them moving.
 S: Viper One-One, Skywatch. You are the only fast mover we have tonight. The bridge is yours. | V: Then I had better make it count.
+S: Viper One-One, Skywatch. The bridge at Merrin again. | V: They only just rebuilt it. | S: Then let us keep it a whole week. Hammer has ambulances waiting.
 # hi_port
 S: Viper One-One, Skywatch. Tonight is about fuel. Every tank in this city drinks from the docks. | V: So we close the bar. | S: That is the idea. Turn east.
 S: Viper, Skywatch. Two ships unloaded at the docks before dawn. Fuel and shells, parked close together. | V: Parked close together. I like it already.
 V: Skywatch, Viper One-One, inbound to the harbor. | S: Viper, the harbor post is still ours. Call sign Anchor. Do not let them be overrun.
+S: Viper, all their fuel is on one dock. | V: Who planned that? | S: Not somebody who had met you.
 # hi_power
 S: Viper One-One, Skywatch. Launchers have moved in around Northgate Power Station. The sky over there is closed. | V: Then I will open it. | S: Find the radar first. Without it, they are blind.
 V: Skywatch, Viper One-One. My warning receiver is already talking to me. | S: That is the battery at Northgate. If the station goes, the whole city goes dark. Hospitals too.
 S: Viper, Skywatch. We lost two drones over Northgate this morning. Come in fast and do not fly straight. | V: Fast and crooked. Copy.
+S: Viper, they want to switch the lights off at Northgate. | V: Not tonight. I am in the middle of a book. | S: You own a book? | V: It is mostly pictures. Which launcher first?
 # hi_stadium
 S: Viper One-One, Skywatch. There is a field hospital next to the Harbour Bowl. Two hundred wounded, and the enemy knows it is there. | V: Not while I am up here.
 V: Skywatch, Viper One-One, on station. Who am I working with? | S: Call sign Mercy. Doctors, drivers, and a handful of rifles. You are the rest of their army.
 S: Viper, Skywatch. Mercy has been asking for you by name. | V: Tell them I am two minutes out. | S: They said you would say that.
+S: Viper, a field hospital at the Harbour Bowl, and trouble on the road to it. | V: Then no jokes until they are safe. | S: That will be hard for you. | V: You have no idea.
 # hi_rail
 S: Viper One-One, Skywatch. The goods yard is full of ammunition trucks. Somebody parked them nose to tail. | V: Somebody is going to regret that.
 V: Skywatch, Viper One-One, checking in. | S: Viper, your target is the Central Goods Yard. One good hit and the whole yard should do the work for you.
 S: Viper, Skywatch. Be careful tonight. We have one unknown fighter on the edge of the picture. Only one, and very patient. | V: I will keep an eye out. Yard first.
+S: Viper, a whole yard of ammunition trucks, parked nose to tail. | V: Skywatch, it is not even my birthday.
 # hi_airport
 S: Viper One-One, Skywatch. One transport is still on the ground at Meridian Airport. Ninety people on board, more on the ramp. | V: And everybody wants to stop it. | S: Everybody but you.
 V: Skywatch, Viper One-One, turning for the airport. | S: The airfield is cut off on both sides. Sentry is holding the fence with one tank. | V: One tank and one Viper. Fine.
 T: Any aircraft, this is Atlas Nine on the ground at Meridian. We are loading as fast as we can. | V: Atlas, Viper One-One. Take your time. Not too much of it.
+S: One last flight out of Meridian, Viper. | V: That is what you said last month. | S: And there was one more last flight. Same as always.
 # war_new
-S: Viper One-One, this one will not end today. You fly until they stop you, or until you stop them. | V: Then let us get started.
-S: All stations, Viper One-One is starting a long day. Give this pilot everything you have. | V: Copy that, Skywatch. Keep the coffee warm.
-S: Viper, every hour you stay up, they send something worse. | V: Let them.
+S: Viper One-One, this one will not end today. | V: It did not end yesterday either. I am starting to see a pattern.
+S: All stations, Viper One-One is starting a long day. Give this pilot everything you have. | V: Start with breakfast.
+S: Good morning, Viper. Year thirty-one, same war. | V: Let us see if they fixed the ending.
+S: They have a new plan to finish this war, Viper. | V: What is it? | S: You. | V: Oh, that poor plan.
 # war_on
-S: Rearmed, refuelled, and straight back out. How are you holding up, Viper? | V: Jet is good. I am good. Next.
-S: They are pulling crews from the north to stop you, Viper. | V: That is a compliment.
-S: The ground crew says bring it back in one piece this time. | V: No promises.
-S: New sector, same pilot. They are getting nervous over there, Viper. | V: They should be.
-S: Turnaround was nine minutes. Somebody down there likes you. | V: I will buy the round.
+S: Rearmed, refuelled, and straight back out. How are you holding up, Viper? | V: Jet is good. I am good. The coffee fought back.
+S: They are pulling crews from the north to stop you, Viper. | V: That is a compliment. I will send flowers.
+S: The ground crew says bring it back in one piece this time. | V: Did they say how big a piece?
+S: New sector, same pilot. They are getting nervous over there, Viper. | V: They should be. I have not even had lunch.
+S: Turnaround was nine minutes. Somebody down there likes you. | V: They like it when I leave.
+S: We took that sector back, Viper. For the sixty-second time. | V: We should get a loyalty card.
+S: You were asleep for eleven minutes. | V: I dreamed I was filling in a form. Get me out of here.
+S: Command calls you an asset, Viper. | V: What did they call me yesterday? | S: Overdue.
 # war_deep
-S: Viper, nobody has stayed up this long. Nobody. | V: Then we are writing it down today.
-S: They have a price on your tail number now. | V: I hope it is a good one.
+S: Viper, nobody has stayed up this long. Nobody. | V: Then somebody write it down. Spell it right this time.
+S: They have a price on your tail number now. | V: How much? | S: More than the jet. | V: I am flattered. The jet is hurt.
 S: Every gun they have left is looking for one jet, Viper. | V: Makes it easy. I know where they are looking.
 S: I stopped counting your missions, One-One. | V: So did I. Point me at the next one.
+S: One-One, there used to be four of you on this frequency. | V: There still are. I just do all the talking.
+S: The glasses, Viper. Whose are they? | V: A friend's. I am giving them back when it is over. | S: Copy, One-One. Come home, then.
+S: Get some rest after this one. That is an order. | V: Yes, Captain. | S: You have never called me that. | V: I must be tired.
 # round
-S: Intelligence says they brought in better crews. Expect a harder fight, Viper.
-S: They have learned from last time, Viper. More guns, and quicker hands. | V: So have I.
+S: Intelligence says they brought in better crews. | V: Did we? | S: We brought you again.
+S: They have learned from last time, Viper. More guns, and quicker hands. | V: So have I. I learned nothing, but quicker.
 V: Skywatch, Viper is rearmed and back for another one. | S: Glad to have you. They have been busy while you were gone.
-S: Viper, same city, bad mood. They know your call sign now. | V: Good. Saves time.
+S: Viper, same place, bad mood. They know your call sign now. | V: Good. Saves on introductions.
 # br_1
 H: Any station, this is Hammer Two-Six. We are pinned at the bridge! | S: Hammer, Skywatch. Viper One-One is overhead. | H: Viper, armor and a gun on the north side. We are south, green smoke. | V: Visual your smoke. Viper is in hot. | H: Cleared hot! Heads down!
 H: Skywatch, Hammer Two-Six! They have the bridge covered and I have ambulances sitting behind me! | V: Hammer, Viper. I see them. Keep those ambulances back. | H: Anything north of the water is hostile. You are cleared hot!
@@ -172,21 +185,27 @@ S: Atlas is away and climbing. You did it, Viper. | J: Best thing I ever saw. No
 # win_bridge
 S: Viper One-One, Skywatch. Convoy delivered, road open, sky empty. Come home. | V: On my way. Keep the lights on.
 H: Viper, Hammer. Every ambulance made it. Drinks are on me until I am very old. | V: I will hold you to that.
+H: Viper, that is one more drink we owe you. | V: How many is that? | H: We stopped at two hundred. It was hurting morale. | S: Come home, Viper.
 # win_port
 N: Anchor to Viper. The harbor belongs to us. If you ever need a fishing boat, just ask. | V: I might take you up on that.
 S: That was their whole supply, Viper. Return to base, and enjoy the smoke on the way. | V: Viper, heading home.
+N: Viper, about that fishing boat. | V: Anchor, I have a jet. | N: Can you fish from it? | V: Let me think about it.
 # win_power
 J: Lights on in every window, Viper. Come and look some time. | V: I am looking right now.
 S: No radar, no launchers, full power. A perfect night. Come home, Viper.
+S: Lights on all over the city. | V: You are welcome, city. Now I can find the kitchen. | S: Come home, Viper.
 # win_stadium
 M: Viper, from everyone in the tents. We do not even know your name. | V: You know my call sign. That will do.
 S: Mercy is safe, Viper. Bring that jet home before something falls off it. | V: Something already did.
+M: Everyone is safe, Viper. What is your name? We want to thank you properly. | V: It is... oh, look at the time. | S: Come home, Viper.
 # win_rail
 S: The yard is gone, and so is their ace. That is a good night by any measure. Come home. | V: Viper is on the way.
 V: Skywatch, Viper. Yard destroyed, sky clear. | S: They will be sweeping that up until spring. Well done.
+S: They heard that yard go up in three countries, Viper. | V: Did they like it? | S: One of them applauded. Come home.
 # win_airport
 S: Viper One-One, a transport full of people is over the sea because of you. Return to base. | V: Best cargo there is.
 T: Viper, Atlas Nine. The kids want to know what kind of plane that was. | V: Tell them it was a loud one.
+T: Atlas Nine, wheels up, everyone aboard. That really was the last flight. | V: See you Thursday, Atlas. | T: See you Thursday.
 # win
 S: Viper One-One, Skywatch. All tasking complete. Return to base. | V: Copy. Coming home.
 # loss_bridge
@@ -207,6 +226,8 @@ S: Mission failed, Viper. Return to base.
 S: Viper, that lone contact is moving. Fast. Straight at you. | W: So you are the one who burns my friends. I am Wraith. Look at me. | V: I see you, Wraith.
 W: Viper One-One. I have waited all night for you to be alone. | S: That is Wraith. Eleven kills this month. | V: Then it ends at eleven.
 W: You fly well against trucks. Trucks do not turn. | V: Come a little closer and say that. | S: Viper, be careful. Nobody has beaten Wraith yet.
+S: Viper, one contact, alone, very fast. That is Wraith. | W: We meet again. | V: Wraith! You look terrible. Is that the same jet? | W: You are the reason it is not.
+W: Viper One-One. One of us does not go home. | V: You say that every time, and we both keep going home. | S: Heads up, Viper. That was not small talk.
 # ace_phase2
 W: You touched me. Good. Now I stop playing. | S: Wraith is breaking off. Watch for the turn!
 W: First blood is yours. Keep it. You will not get the second. | V: Coming back for more?
@@ -224,17 +245,19 @@ V: Three smoke trails. Turning hard!
 S: Head-on, multiple launch! Break, break!
 # ace_talk
 W: You are heavy on the left turn. I noticed.
-W: I taught half of the pilots you shot down tonight.
-W: This is my city from up here. You are only visiting.
-W: Is your hand shaking? Mine is not.
-W: You look behind you too often. Good. You should.
+W: I taught half of the pilots you shot down. | V: Which half? I want to send them a card.
+W: This is my sky. You are only visiting. | V: Lovely place. Bit smoky.
+W: Is your hand shaking? Mine is not. | V: That is the coffee.
+W: You look behind you too often. Good. You should. | V: I was admiring the paint.
 W: Eleven of you had better jets. They are all in the sea.
 V: Come on, Wraith. Show me something new.
 W: Closer. Closer. There you are.
 S: Do not follow Wraith low, Viper. That is where they all died.
-W: I can hear you breathing on the radio.
+W: I can hear you breathing on the radio. | V: I do that. It is a whole thing.
+W: Do you never stop talking? | V: I tried it once. Terrible silence.
 W: Turn harder. I am right here.
 V: For a ghost, you leave a lot of smoke.
+W: Take off those ridiculous glasses. | V: You can see them from there? | W: Everyone can see them.
 # ace_alone
 W: Alone at last. No friends, no excuses. | V: Fine by me.
 S: Wingmen are down. It is just you and Wraith. | V: That is what we both wanted.
@@ -242,6 +265,7 @@ S: Wingmen are down. It is just you and Wraith. | V: That is what we both wanted
 W: So this is how it feels. Fly well, Viper. | V: You too, Wraith. You too.
 S: Wraith is going down! Wraith is going down! | V: That was the best pilot I ever fought.
 W: Tell them. Tell them it took you a whole night. | V: I will tell them.
+S: Wraith is going down. I see a parachute. | V: Good. The next one would have been so dull.
 # ace_out
 S: Sky is empty, Viper. Truly empty. | V: Then I am coming down off the ceiling.
 V: Skywatch, Viper. Wraith is finished. | S: I have been listening. We all have.
@@ -276,25 +300,31 @@ S: Viper, everything they have left is going after Dagger. Cover the way out. | 
 # rd_outc
 K: Dagger is clear! All five, and everybody on board. | S: Skywatch copies. Beautifully done, Viper.
 # both
-?tank S: Fighters above and armor below, Viper. Both are yours. | V: I will take them together.
+?tank S: Fighters above and armor below, Viper. Both are yours. | V: The full menu. You spoil me.
 S: Viper, they are coming at you from the air and from the road. | V: Good. Saves me the trip.
-S: Bandits high, vehicles low. Weapons free on everything. | V: Copy. Everything.
+S: Bandits high, vehicles low. Weapons free on everything. | V: Everything is my favorite.
+S: Trouble upstairs and downstairs, Viper. | V: Sounds like my old apartment.
 # bandits
-S: Viper, bandits inbound, high and fast. Weapons free. | V: Copy. Turning into them.
+S: Viper, bandits inbound, high and fast. Weapons free. | V: Copy. I will be charming first.
 S: New contacts, Viper. Fighters, coming for you this time. | V: About time somebody noticed me.
-S: Heads up. Fighters climbing out of the north. | V: Tally. Viper is engaged.
-S: Bandits, bandits. They are between you and the next target. | V: Not for long.
-S: Fighters on the scope, closing at speed. You are cleared to engage. | V: Cleared hot. Fight's on.
+S: Heads up. Fighters climbing out of the north. | V: Tally. Do they know who I am? | S: That is why there are so many.
+S: Bandits, bandits. They are between you and the next target. | V: Then they are parked in my spot.
+S: Fighters on the scope, closing at speed. You are cleared to engage. | V: Finally, some conversation.
+S: Bandits inbound. They sound confident. | V: They always do, at the start.
 # air_clear
-S: Picture clear. No hostile aircraft. | V: Good. Back to the ground work.
-S: That was the last one. Sky is yours. | V: Copy, clear skies.
-V: Splash, last one. | S: Skywatch confirms. Clean scope.
-V: No more takers up here. | S: Scope is clean. Nicely flown.
+S: Picture clear. No hostile aircraft. | V: Shame. I was mid-sentence.
+S: That was the last one. Sky is yours. | V: I will take good care of it.
+V: Splash, last one. | S: Skywatch confirms. Clean scope. I might even dust it.
+V: No more takers up here. | S: Scope is clean. Nicely flown. Do not let it go to your head. | V: Too late.
 # ground_in
 S: Hostile ground forces ahead, Viper. You are cleared hot.
+S: Ground targets ahead, and lots of them. | V: That is a lot of paperwork for somebody. Going in.
+S: You are cleared hot, Viper. Try to leave the road. | V: Which part of it?
 # ground_clear
-S: Area is clear. Good work, Viper. | V: Copy. What is next?
-V: No more targets here. | S: Agreed. Stand by for the next one.
+S: Area is clear. Good work, Viper. | V: Frame that. What is next?
+V: No more targets here. | S: Agreed. I have looked twice. Stand by for the next one.
+S: Clear. You broke everything, Viper. | V: I am very thorough.
+V: All quiet. I could hear a pin drop. | S: You dropped considerably more than a pin.
 # hi_raid
 S: Viper One-One, Skywatch. We found one of their bases, and today it goes away. Dagger flight is inbound with an assault team. | V: Viper copies. I will keep the sky clean for them.
 K: Viper, this is Dagger Lead. Five helicopters, one enemy base, and you. | V: Dagger, Viper One-One. I like those odds.
@@ -407,10 +437,12 @@ S: Viper One-One, Skywatch. They will not turn those lights on again. Return hom
 S: Viper, radar shows something huge above the city. Six engines. Codename Colossus. | V: That is not a bomber. That is a building with wings.
 S: All stations, Colossus is overhead! Viper, take it apart before it empties its bay. | V: One piece at a time.
 S: Viper, heavy bomber on your scope, bigger than anything we have on file. Watch the turrets. | V: I see it. Hard not to.
+S: Viper, look up. That is their flying fortress. | V: I count more engines than friends. Taking it apart, one piece at a time.
 # boss_in_ship
 S: Viper, a battleship has entered the bay. Codename Leviathan. Those guns can reach every street we have. | V: Then I will start with the guns.
 S: Big ship in the bay, Viper! Launchers, flak, three main turrets. Do not fly straight at it. | V: I was not planning to knock.
 S: Leviathan is here. If it stays, the harbor is gone. Viper, sink it. | V: Rolling in.
+S: Viper, there is a battleship in the bay. | V: In this economy? | S: Guns first, Viper.
 # boss_half_bomber
 S: It is losing height, Viper! Keep cutting! | V: Half of it is already on the ground.
 V: Pieces coming off! It is still flying. How is it still flying? | S: Not for long. Stay on it.
@@ -435,6 +467,7 @@ S: Leviathan is under the waves. The harbor is cheering, Viper. | V: Tell them t
 S: Viper, that is not a cloud bank. It is one aircraft. Codename Broodwing, and it is full of drones. | V: Then I had better start with the nest.
 S: Contact over the city, wider than two bombers! It is letting something go. Drones, Viper, many drones! | V: I see them. Little ones first, then their mother.
 S: Broodwing is overhead. Break the launch cells on its back, or the swarm never ends. | V: Going in from above.
+S: That is Broodwing, Viper. It launches drones. | V: It is an airplane that has airplanes. I am jealous. | S: Thin out the drones, then hit the nest.
 # boss_half_carrier
 S: Half of its engines are cold, Viper. It is sinking toward the roofs! | V: It still has drones to spare. So do I. Missiles, I mean.
 V: Big pieces coming off the wing! | S: We see it from down here. Do not let up!
@@ -448,6 +481,7 @@ V: No more eggs from that one. | S: The whole sky just went quiet. Fine work, Vi
 S: Viper, the goods yard is shaking. That is no train. Codename Goliath, a battleship on tracks! | V: Somebody forgot the sea.
 S: Its big gun needs time to charge. When the barrel glows, turn away, and watch the shell come! | V: Glow means go. Understood.
 S: Goliath is rolling toward the station. Break its tracks and it stays where it is! | V: Then I start at its feet.
+S: Viper, there is a battleship in the goods yard. | V: You mean the bay. | S: I mean the yard. It has tracks. Aim for those.
 # boss_half_crawler
 S: It is dragging one side, Viper. Half of its guns are quiet! | V: And the other half are cross with me.
 V: Armour plates all over the yard. | S: We can hear them land from here. Keep hitting it!
@@ -461,6 +495,7 @@ V: Goliath has stopped. For good, I think. | S: The yard will need a very big to
 S: Viper, there is a fort in the bay, and it is pointing at you. Codename Skybreaker! | V: That is not a lighthouse, then.
 S: The dome stops everything we have. Three generators feed it. Take them out first! | V: Generators first. Then we talk to the gun.
 S: See the red line? That is where Skybreaker aims. When it stops moving, be somewhere else! | V: I like being somewhere else.
+S: Skybreaker is awake, Viper. That gun can reach the clouds. | V: Has anybody asked it to stop? | S: That is your job. Generators first.
 # boss_half_cannon
 S: Half the fort is burning. Watch the vents, they open after every shot! | V: So I let it shoot at me. Great plan.
 V: It fires, it opens up, I go in. | S: That is the rhythm, Viper. Keep to it!
@@ -474,6 +509,7 @@ V: Skybreaker is down. The bay is quiet. | S: Quiet looks good on it. Nice work,
 S: Viper, five fighters in formation, coming straight at you. Ember bands on the wings. That is Cinder Squadron! | R: Viper One-One. This is Regent. You have five minutes of fame left. | V: One minute each. Generous.
 R: Cinder flight, Regent. There is our legend, alone and low on friends. Lancet, Talon, go. | L: With pleasure. | S: Viper, those are aces, all five of them. Take them one at a time!
 S: Nobody has ever sent five aces after one jet, Viper. | V: I am flattered. | R: You should be. Cinder, break and hunt.
+S: Five aces, one of you. Cinder Squadron. | V: Did they book ahead? | S: Weapons free, Viper.
 # sq_go_regent
 R: I will take this one myself.
 R: Regent is in. Do not follow me too closely, Viper.
@@ -549,6 +585,7 @@ S: Cinder Squadron owns that sky tonight. Break off, Viper, and live. | V: Next 
 S: Viper One-One, Skywatch. Welcome to the Karsk Range. There is a depot cut into the mountain up here, and it is wide awake. | V: Then I will put it back to bed. | S: Mind the peaks on the way in.
 S: Viper, Skywatch. Every launcher on this front is loaded behind three steel doors in the east of the valley. | V: Doors can stay shut. | S: That is the plan.
 V: Skywatch, Viper One-One, entering the valley. Snow on both sides. | S: Copy, Viper. The depot is at the far end. They know you are coming.
+S: Viper, Skywatch. Steel doors in a mountain, and every launcher they own behind them. | V: Did we try knocking? | S: You are the knock.
 # cv_1
 H: Viper, Hammer. We are under the viaduct and they have the road covered! | V: Hammer, I see the arches. Stay under them. | H: Not planning to move!
 S: Viper, armor on the valley road, just past the railway bridge. | H: They are between us and the depot. | V: Not for long.
@@ -582,12 +619,14 @@ S: The depot is finished, Viper. The whole front will feel that.
 # win_coldvault
 S: Three doors, one very quiet mountain. Come home, Viper. | V: Climbing out. It is pretty up here, you know.
 H: Hammer is making coffee on something that is still burning. Thank you, Viper! | V: Save me a cup.
+S: The mountain is shut, Viper. | V: I left it as I found it. Louder. | S: Come home. Kettle is on.
 # loss_coldvault
 S: Hammer has pulled back. The depot is still open. Break off, Viper. | V: Copy. I know the way now.
 # hi_whiteroad
 S: Viper One-One, Skywatch. The village of Velm is cut off. One road in, one road out, and they hold both ends. | V: Then I will start with one of them.
 M: Viper, this is Mercy, in Velm. We have the wounded in the church, and the snow is not letting anyone leave. | V: Mercy, Viper. Stay warm. I am on my way.
 V: Skywatch, Viper One-One. I can see a church tower. | S: That is Velm. Mercy is in there, with everybody who could not walk.
+S: Viper, one road into Velm, and it is under snow, guns and tanks. | V: Snow I can forgive. | S: Mercy has wounded there. | V: Then I am already on my way.
 # wr_1
 M: Viper, they are coming across the meadow, straight at the houses! | V: Mercy, get away from the windows. I have them.
 S: Vehicles west of Velm, Viper, in the open snow. | M: There are people in every one of these cellars. | V: Nobody reaches the first house.
@@ -621,12 +660,14 @@ S: The road to Velm is open from end to end.
 # win_whiteroad
 M: Everybody is on the road, Viper. Everybody. | V: That is the best thing I have heard all day.
 S: The bell in Velm is ringing. Come home, Viper. | V: I hear it. Heading back.
+M: The road is open. The road is open, Viper. | V: Then drive, Mercy. I will carry the jokes. | S: Come home, Viper.
 # loss_whiteroad
 S: We have lost the people in Velm. Break off, Viper. | V: I was right there. I was right above them.
 # hi_thinair
 S: Viper One-One, Skywatch. Their eyes in these mountains are on a shelf above the valley. We want them closed. | V: Viper copies. How high? | S: High enough to see you now.
 S: Viper, a radar station, an airfield, and not much air. Take them in that order. | V: Keep it simple. I like it.
 V: Skywatch, Viper One-One. My warning receiver just lit up. | S: That is the station on the ridge. It has been waiting for you.
+S: Viper, there is a radar station up there that sees everything. | V: Does it know about the glasses? | S: Everybody knows about the glasses.
 # ta_1
 S: Launchers at the sawmill, Viper. They cover the way up to the ridge. | H: Hammer can see the smoke trails from here! | V: I will start there.
 H: Viper, Hammer. Launchers between the log piles! | V: Tally. Rolling in.
@@ -660,12 +701,14 @@ S: That was the last of them. The field is ours.
 # win_thinair
 S: No radar, no runway, no more surprises from the mountains. Come home, Viper. | V: Coming down for some thicker air.
 J: Sentry to Viper. You can see your trail from up here. All the way home. | V: Then wave.
+S: They are blind up there now. | V: Pity. They will miss my good side. | S: Come home, Viper.
 # loss_thinair
 S: The field is lost and they still see everything. Break off, Viper. | V: Copy. I will be back for that ridge.
 # hi_lowtide
 S: Viper One-One, Skywatch. Welcome to the Maravei Islands. Their gunboats are tied up in Port Selu, and tonight they were meant to go hunting. | V: Then I will cancel the trip. | S: Start with the strait.
 S: Viper, Skywatch. One harbour, one bridge, one strait. Everything they land on these islands comes through there. | V: Busy little place. | S: Make it a quiet one.
 V: Skywatch, Viper One-One, over the water. I can see the bottom from up here. | S: Enjoy it, Viper. The boats have seen you too.
+S: Port Selu, Viper. White sand, warm water, gunboats. | V: Two out of three. I will write a review.
 # lt_1
 S: Gunboats in the Narrows, Viper, and fighters coming down on top of them. | V: I will take the ones that float first.
 V: Skywatch, two boats in the strait, moving fast. | S: They are going for the landing beach. Do not let them reach it.
@@ -699,12 +742,14 @@ S: Port Selu is closed, Viper. Nothing sails from here tonight.
 # win_lowtide
 S: No boats, no fuel, no way in. Come home, Viper. | V: Climbing out. Save me a week here when it is over.
 H: Hammer is taking its boots off. There is a beach, Viper. | V: You have earned an hour of it.
+S: Port Selu is closed. | V: Three stars. Nice beach, terrible service. | S: Come home, Viper.
 # loss_lowtide
 S: They are putting to sea, Viper. Break off. We will find them again. | V: Copy. It is not that big an ocean.
 # hi_redearth
 S: Viper One-One, Skywatch. They have cut a runway out of the jungle, on the west side of the big island. | V: How long is it? | S: Long enough to be a problem.
 S: Viper, Skywatch. Korua Strip was forest three months ago. Now there are helicopters on it. | V: Then the forest can have it back.
 V: Skywatch, Viper One-One, over the islands. A lot of green down there. | S: Look for the red line in it. That is the strip.
+S: They built a runway in the jungle, Viper. | V: That sounds like a lot of work. | S: It was. | V: Now I feel bad. A little.
 # re_1
 H: Viper, Hammer. We are stuck in the old plantation, between the palm rows, and they have us in the open! | V: Hammer, stay low. I am right behind the ridge.
 S: Armor in the plantation on Tuamo, Viper. They want that island before we use it. | V: They picked a bad morning.
@@ -738,12 +783,14 @@ S: Korua is closed, Viper. In a year nobody will find it.
 # win_redearth
 S: One runway less on the map. Come home, Viper. | V: On my way. The trees will thank us.
 N: Anchor has the strip, Viper. We are planting something in the middle of it. | V: Make it a big one.
+S: Strip taken, Viper. That is number sixty-three on my list. | V: Does the list ever get shorter? | S: No. Come home anyway.
 # loss_redearth
 S: Another transport is down on Korua, Viper. They are too strong now. Break off. | V: Copy. The strip will still be there tomorrow. So will I.
 # hi_cloudline
 S: Viper One-One, Skywatch. There is a station up on Mount Ondar, above the clouds. It sees every ship for two hundred miles. | V: Then let us give it something to look at. | S: First, the launchers around it.
 S: Viper, Skywatch. The fleet cannot pass these islands while Ondar Station is looking. | V: How long have I got? | S: Until the mist lifts.
 V: Skywatch, Viper One-One. I have the mountain. Cloud halfway up. | S: The station sits on a shelf on the south side. Mind the peak behind it.
+S: Radar station on a mountain, above the mist. | V: It sounds romantic. | S: It has eleven launchers around it. | V: Most romances do.
 # cl_1
 S: Launchers on Kiri, Viper. They cover the whole east side of the mountain. | V: Then the east side is where I start.
 J: Viper, Sentry. We are in the reeds next to those tanks. The launchers are awake! | V: Sentry, stay in the reeds. I am coming in low.
@@ -777,11 +824,13 @@ S: Ondar Station is dark. The fleet is moving, Viper.
 # win_cloudline
 S: The islands are blind and the fleet is through. Come home, Viper. | V: Give my best to the fleet.
 H: Hammer is above the clouds for once, Viper. | V: Do not get used to it. That is my place.
+S: Ondar has gone dark. Nice flying, Viper. | V: Say that once more, for the tape. | S: The tape is full of you already. Come home.
 # loss_cloudline
 S: The mist is gone and the station is still looking. Break off, Viper. | V: Copy. There is always another cloud.
 # hi_furrow
 S: Viper One-One, Skywatch. That is Corrow Vale below you. Two lines of tanks, and neither one can move. | V: Then somebody had better push. | S: That is why you are here.
 S: Viper, Skywatch. They have been trading shells across that vale since breakfast. | V: Which side is ours? | S: The west side. Please remember that.
+S: Farmland today, Viper. Tanks in the wheat. | V: Does the farmer know? | S: He has written to both sides.
 # lf_1
 H: Viper, Hammer! They are coming up the west swell, straight through the wheat! | V: I see the dust. Hold your line, Hammer.
 S: Armour on the west swell, Viper. If Hammer loses that slope, we lose the vale. | V: Hammer is keeping the slope.
@@ -815,11 +864,13 @@ S: Their line is gone. The vale is open, Viper.
 # win_furrow
 S: Corrow Vale is quiet for the first time today. Come home, Viper. | V: Let the farmers know.
 H: Hammer is parked in a very nice wheat field, Viper. | V: Say sorry to whoever planted it.
+S: The farmer says thank you, and asks who pays for the wheat. | V: Tell him Hammer. | H: Hey! | S: Come home, Viper.
 # loss_furrow
 S: Hammer has lost the slope. Break off, Viper. | V: Copy. We will plough this field again.
 # hi_ninemile
 S: Viper One-One, Skywatch. Nine miles of motorway, and their reserves are on all of it. | V: Any speed limit? | S: Not for you.
 S: Viper, Skywatch. Fresh tanks are driving to the battle, nose to tail. | V: Then let us close the road.
+S: Nine miles of motorway, Viper, and traffic all the way. | V: I will use the horn.
 # nm_1
 N: Viper, Anchor. First vehicles are at the overpass. We cannot stop all of them! | V: Stop the ones I miss.
 S: The first column is on the motorway, Viper. Start at the front. | V: Traffic jam, coming up.
@@ -853,11 +904,13 @@ S: Nine miles, Viper. All of it closed.
 # win_ninemile
 S: The battle gets no reserves today. Come home, Viper. | V: Taking the short way. The road is full.
 N: Anchor is directing traffic, Viper. There is not much of it. | V: Best kind of traffic.
+S: Motorway is open, Viper. | V: Expect delays. For about a year. | S: Come home.
 # loss_ninemile
 S: The column got through. Break off, Viper. | V: Copy. We catch them on the way back.
 # hi_groundmist
 S: Viper One-One, Skywatch. There is mist in the low fields tonight, and launchers underneath it. | V: How do I find them? | S: They will find you first. Then you know.
 S: Viper, Skywatch. We want this plain clear before the sun is up. | V: Then I had better not oversleep.
+S: Mist on the ground until sunrise. They think nobody can see them. | V: Can we? | S: I can. You just look cool and listen.
 # gm_1
 J: Viper, Sentry. We are lying in a ditch outside Dornby. The launchers are across the field! | V: Stay in your ditch, Sentry.
 S: Launchers at Dornby, Viper, near the railway. Take those first. | V: Going down into the mist.
@@ -891,12 +944,14 @@ S: The plain is clear, and it is still dark. Well done, Viper.
 # win_groundmist
 S: There is some light in the east, Viper. Come home. | V: It is a beautiful morning down there.
 J: Sentry is out of the ditch, Viper. Thank you. | V: Go and find some dry socks.
+S: Sun is up, and so are we. | V: You are always up. | S: One of us has to be. Come home, Viper.
 # loss_groundmist
 S: The sun is up and their launchers are still there. Break off, Viper. | V: Copy. There will be mist tomorrow too.
 # hi_refinery
 S: Viper One-One, Skywatch. Welcome to the Hadar Basin. The refinery is still ours, and there is armor on three sides of it. | V: Copy. I will start with the closest side. | S: Mind your fires, Viper. Everything down there burns.
 S: Viper, Skywatch. If that refinery goes up, half the front runs dry by morning. | V: And if it stays up? | S: Then the other half does. Theirs.
 V: Skywatch, Viper One-One, over the basin. Sand from here to the end of the world. | S: Look for the tall flame, Viper. That is Hadar. Keep it the only one.
+S: They want the refinery, Viper. Please do not hit the refinery. | V: What does it look like? | S: Like the one thing you must not hit.
 # hr_1
 H: Viper, Hammer. Tanks at the refinery gate, and all we have is a fence! | V: Hammer, stay low behind it. I have the tanks.
 S: Armor at the main gate, Viper. The control house is right behind it. | V: So no long shots. Copy.
@@ -941,6 +996,7 @@ V: Roads are clear around the refinery. | S: All of them, Viper. That was the la
 S: The refinery is pumping, and it is pumping for us. Come home, Viper. | V: Coming home. Leave a light on. | S: We left a flare on.
 J: The night crew asks for your name, Viper. They want to put it on a tank. | V: Make it a full one.
 S: Three rings broken and not one storage tank lost. That will be hard to believe on paper. | V: Then do not write it down. Heading home.
+S: The refinery is still standing, Viper. I had money on that. | V: For or against? | S: Come home, Viper.
 # loss_refinery
 S: The refinery is lost, Viper. Break off and come home. | V: I can see it burning from here. Coming home.
 S: Hadar has gone dark. Get out of there, Viper. | V: Copy. I want another try at this one.
@@ -948,6 +1004,7 @@ S: Hadar has gone dark. Get out of there, Viper. | V: Copy. I want another try a
 S: Viper One-One, Skywatch. There is one road across this basin, and their whole supply column is on it. | V: One road. That makes it hard to miss. | S: Stop them before they reach Sabil.
 S: Viper, Skywatch. A town called Sabil sits at the end of that highway, and Mercy has an aid station in it. The column gets there in twenty minutes. | V: No, it does not.
 V: Skywatch, Viper One-One, following the highway. It is very straight and very empty. | S: Give it a minute, Viper. The next thing you see on it is yours.
+S: One road across the whole desert, Viper, and one very long column. | V: I will be the roadworks.
 # hw_1
 S: Head of the column is in front of you, Viper. Fuel in the middle, guns at both ends. | V: Front first. Then nobody goes anywhere.
 H: Viper, Hammer. We are beside the road and they keep on coming! | V: Stay off the asphalt, Hammer. It is about to get warm.
@@ -984,6 +1041,7 @@ V: The road is quiet. | S: Too quiet, Viper. New contacts, and they are coming f
 S: Column, relief and escort, all gone. Sabil will sleep tonight. Come home, Viper. | V: So will I. Heading home.
 M: The whole town is out on the roofs, waving. Can you see them, Viper? | V: I see them, Mercy. One pass, then I am gone.
 S: Not one truck crossed the basin today. | V: It is a long walk back. Coming home.
+S: Nothing left on the road. | V: Somebody has to sweep that up. Not me. I have an appointment with a chair. | S: Come home.
 # loss_highway
 S: The column is through, Viper. Break off. | V: Copy. They still have to come back this way.
 S: That is enough for today. Turn for home, Viper. | V: Turning home. The road is not going anywhere.
@@ -991,6 +1049,7 @@ S: That is enough for today. Turn for home, Viper. | V: Turning home. The road i
 S: Viper One-One, Skywatch. Everything they eat, drink and shoot lands on one strip in the sand. It is called Karan. | V: And we would like it to stop. | S: Before the evening transport.
 S: Viper, Skywatch. Karan has launchers around it, fuel beside it and fighters above it. Take them in that order. | V: Launchers, fuel, fighters. Got it.
 V: Skywatch, Viper One-One, inbound to the airstrip. | S: Stay low until those launchers are gone, Viper. There is nothing to hide behind out here.
+S: Karan Airstrip. It has changed hands sixty-one times. | V: Then somebody should leave the key under the mat. | S: Go and get it, Viper.
 # as_1
 J: Viper, Sentry. Launchers in the pump field, two that we can see! | V: And the ones you cannot see? | J: That is why we called you!
 S: Launchers at the pumps, Viper. They close the only way in to Karan. | V: I will open it.
@@ -1035,6 +1094,7 @@ V: Nothing moving on the runway but Anchor. | S: Then that runway has a new owne
 S: No fuel, no fighters, no strip. Their front will feel this by the weekend. Come home, Viper. | V: On my way. Mine still has a runway, I hope.
 N: Anchor has the tower, Viper. You are cleared to land any time you like. | V: Another day, Anchor. Save me a cup.
 S: Karan is locked. Fine flying, Viper. | V: Thank you, Skywatch. Sand in everything. Coming home.
+S: Karan is ours again. | V: How long do we keep it this time? | S: I give it a fortnight. Come home, Viper.
 # loss_airstrip
 S: The transport is landing, Viper. We are too late. Break off. | V: Copy. It will have to take off again some day.
 S: Anchor is pulling out of Karan. Come home, Viper. | V: Tell them I am sorry. Coming home.
@@ -1042,6 +1102,7 @@ S: Anchor is pulling out of Karan. Come home, Viper. | V: Tell them I am sorry. 
 S: Viper One-One, Skywatch. That is Caldrin Dam ahead of you. They hold it, and they say they will open every gate at once. | V: And the towns down the river? | S: That is why you are here.
 S: Viper, Skywatch. One dam, one canyon, one way in. Hammer comes along the rim, and you go first. | V: Copy. Show me the river.
 V: Skywatch, Viper One-One, over the red country. That is a lot of concrete. | S: You cannot hurt it, Viper. We checked. Aim at everything else.
+S: That dam is where it all began, Viper. | V: This? Thirty-one years, for this? | S: It was a very badly written treaty.
 # fg_1
 H: Viper, Hammer, on the rim highway! There is armor across both lanes and nothing up here to hide behind! | V: Hammer, get behind your vehicles. I have the road.
 S: Tanks on the highway south of the canyon, Viper. Hammer has to get past them. | V: Then I will clear the lane.
@@ -1075,6 +1136,7 @@ S: Caldrin Dam is ours. The river stays where it belongs.
 # win_floodgate
 S: Every gate is shut and every town down the river is dry. Come home, Viper. | V: Climbing out. That is one fine wall.
 H: Hammer is on top of the dam. You can see the whole world from here! | V: Look up. I will wave.
+S: The dam is safe, Viper. | V: So is the war over? | S: No. | V: Just checking. Coming home.
 # loss_floodgate
 S: They have the gates, Viper. We are moving the towns out. Break off. | V: Copy. Get them all out, Skywatch.
 S: Hammer is falling back along the rim. Come home, Viper. | V: Understood. The dam will still be there tomorrow.
@@ -1082,6 +1144,7 @@ S: Hammer is falling back along the rim. Come home, Viper. | V: Understood. The 
 S: Viper One-One, Skywatch. See the big hole in the ground, south of the canyon? Every wire in their army starts there. | V: Then let us cut the wire.
 S: Viper, Skywatch. The Caldrin mine feeds half of their factories. It goes out by road and by air. | V: Which one first? | S: By air.
 V: Skywatch, Viper One-One, over the plateau. You could lose a city in that pit. | S: Do not fly into it, Viper.
+S: They dig their whole war out of that one hole, Viper. | V: So we fill it in. | S: You always understand the big picture.
 # ck_1
 S: Helicopters lifting off from Redshelf Strip, Viper, and fighters covering them. | V: Not a pound of copper gets out. I have them.
 V: Movement on the mesa strip, Skywatch. | S: They have seen you. They want to be gone before you arrive.
@@ -1115,6 +1178,7 @@ S: The mine is closed. They will be short of everything by the end of the month.
 # win_copperking
 S: No copper, no strip, no road. A good morning's work, Viper. Come home. | V: On my way. Left the hole where it was.
 H: Hammer found the canteen. It is taco day, Viper! | V: Save me two.
+S: The mine is closed. They will need a new hole. | V: I can make holes. | S: We know, Viper. Come home.
 # loss_copperking
 S: The trucks are moving again, Viper. Break off. | V: Copy. We will be back before that pit gets much deeper.
 S: Hammer is pulling out of the mine. Come home, Viper. | V: Bring them back safe. Coming home.
@@ -1122,6 +1186,7 @@ S: Hammer is pulling out of the mine. Come home, Viper. | V: Bring them back saf
 S: Viper One-One, Skywatch. Launchers all along the rim, and one radar on a mesa that runs them all. | V: And between the walls? | S: Between the walls it cannot see you.
 S: Viper, Skywatch. Stay low and stay in the canyon. Every time you climb over the rim, somebody will shoot at you. | V: Then I had better enjoy the river.
 V: Skywatch, Viper One-One, dropping into the canyon. | S: We are losing you behind the rock, Viper. That means it works.
+S: Launchers on the rim, Viper. Fly low, between the walls. | V: How low? | S: If you see fish, climb.
 # rw_1
 S: Two launchers on the canyon floor, Viper, one radar between them. | V: They brought launchers to the one place I can hide. Rude.
 J: Viper, Sentry. We see the launchers, right by the river. They are turning towards you! | V: Thank you, Sentry. Keep talking.
@@ -1155,6 +1220,7 @@ S: Their screens just went black, from here to the coast.
 # win_redwall
 S: The whole rim is dark. You can fly home at any height you like, Viper. | V: Then I am taking the high road.
 J: Sentry here. We watched all of it from the ledge. Best seats in the house. | V: Next time I will sell tickets.
+S: Every launcher on that rim is scrap. | V: And I only touched one wall. | S: You touched a wall? | V: Coming home.
 # loss_redwall
 S: Too many launchers on that rim, Viper. Drop into the canyon and get out. | V: Copy. Going out the way I came.
 S: Hammer is climbing down from the mesa. Come home, Viper. | V: Tell them to mind the last step. Coming home.
