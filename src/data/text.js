@@ -28,8 +28,8 @@ export const TOD = { k: 'tod', n: 'Time of day', opts: [['random', 'Random'], ['
 // Free Play
 export const FREE = [
   { k: 'fmap', n: 'Map', opts: Object.entries(MAPS), t: 'Where you fly.' },
-  { k: 'fair', n: 'Fighters', opts: [['none', 'None'], ['few', 'Two at a time'], ['many', 'Five at a time'], ['swarm', 'Eight at a time']], t: 'New ones come a few seconds after the last ones fell.' },
-  { k: 'fgnd', n: 'Ground targets', opts: [['none', 'None'], ['few', 'One group'], ['many', 'Three groups']], t: 'When a place is cleared, the enemy turns up at another one.' },
+  { k: 'fair', n: 'Fighters', opts: [['none', 'None'], ['few', 'Two at a time'], ['many', 'Five at a time'], ['swarm', 'Eight at a time']], t: 'New ones come a few seconds after the last ones fell. How many hunt you at once depends on the difficulty.' },
+  { k: 'fgnd', n: 'Ground targets', opts: [['none', 'None'], ['few', 'One group'], ['many', 'Five groups']], t: 'When a place is cleared, the enemy turns up at another one.' },
   { k: 'fhurt', n: 'Damage', opts: [[true, 'On'], [false, 'Off']], t: 'Off: nothing the enemy fires can hurt you. The ground still can.' },
 ];
 const K = [
