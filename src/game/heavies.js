@@ -10,10 +10,10 @@ const V = THREE.Vector3, Q = THREE.Quaternion, clamp = (v, a, b) => Math.max(a, 
 // box: half the span, the height and the length, to fly into. n: how many there can be
 const KIND = {
   raider: { name: 'BOMBER', hp: 165, r: 13, pts: 700, per: RAIDER.per, n: RAIDERS, box: [25, 4, 23], v: 95, fire: 2, boom: 2.4, jets: RAIDER.pods.map(([x, y, z]) => [x, y, z + 5.6]) },
-  seer: { name: 'RADAR PLANE', hp: 300, r: 13, pts: 900, per: SEER.per, n: 1, box: [20, 6, 19], v: 118, fire: 2, boom: 2.2, jets: SEER.pods.map(([x, y, z]) => [x, y, z + 4.4]) },
-  mastiff: { name: 'GUNSHIP', hp: 320, r: 13, pts: 1000, per: MASTIFF.per, n: 1, box: [20, 5, 16], v: 74, fire: 2, boom: 2.4 },
+  seer: { name: 'RADAR PLANE', hp: 430, r: 13, pts: 900, per: SEER.per, n: 1, box: [20, 6, 19], v: 118, fire: 2, boom: 2.2, jets: SEER.pods.map(([x, y, z]) => [x, y, z + 4.4]) },
+  mastiff: { name: 'GUNSHIP', hp: 480, r: 13, pts: 1000, per: MASTIFF.per, n: 1, box: [20, 5, 16], v: 74, fire: 2, boom: 2.4 },
 };
-const SOFT = { far: .62, lng: .6, agm: .8, crz: .55, hnt: .62 };
+const SOFT = { gun: .6, far: .62, lng: .6, agm: .8, crz: .55, hnt: .62 };
 // how steeply a formation is spread: right and back of the leader, metres. Nobody is nearer than 150 m to another
 const FORM = [[0, 0], [-128, 92], [128, 92], [-256, 184]];
 const RAIDN = (lv) => clamp(1 + (lv.hunt || 2), 2, 4);
