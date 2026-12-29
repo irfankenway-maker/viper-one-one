@@ -7,7 +7,7 @@ export async function loadJet(id = 'f16', half = false) { const F = SPEC[id].fil
   return { id, half, scene: g.scene, c, n, ao };
 }
 // where every point of the skin sits on the whole jet at rest, so a paint pattern runs on over flaps, rudder and tanks (read by paintshop.js only)
-function rest(o) { const G = o.geometry; if (G.attributes.rp) return; const P = G.attributes.position, n = P.count, a = new Float32Array(n * 3), b = new Float32Array(n * 3), v = new THREE.Vector3(), M = new THREE.Matrix3().getNormalMatrix(o.matrixWorld); for (let i = 0; i < n; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).toArray(a, i * 3); v.fromBufferAttribute(G.attributes.normal, i).applyMatrix3(M).normalize().toArray(b, i * 3); } G.setAttribute('rp', new THREE.BufferAttribute(a, 3)); G.setAttribute('rn_', new THREE.BufferAttribute(b, 3)); }
+export function rest(o) { const G = o.geometry; if (G.attributes.rp) return; const P = G.attributes.position, n = P.count, a = new Float32Array(n * 3), b = new Float32Array(n * 3), v = new THREE.Vector3(), M = new THREE.Matrix3().getNormalMatrix(o.matrixWorld); for (let i = 0; i < n; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).toArray(a, i * 3); v.fromBufferAttribute(G.attributes.normal, i).applyMatrix3(M).normalize().toArray(b, i * 3); } G.setAttribute('rp', new THREE.BufferAttribute(a, 3)); G.setAttribute('rn_', new THREE.BufferAttribute(b, 3)); }
 export class Jet {
   constructor(src) {
     const Z = this.spec = SPEC[src.id]; this.id = src.id; this.jacks = Z.jacks; this.door = [0, 0]; this.want = [0, 0]; this.show = false;
