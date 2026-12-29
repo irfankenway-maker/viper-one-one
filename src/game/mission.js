@@ -16,7 +16,7 @@ export class Mission {
   get left() { return this.sortie.free ? 1e9 : Math.max(0, Math.max(this.limit, this.c.lv.time) - this.total); }
   room(n) { if (this.left < n) this.limit = this.total + n; if (this.left > 62) this.told = 0; }
   // 100 is a perfect sortie. Each entry: what cost points, and how many
-  marks_() { const g = Math.max(0, this.guardMin); return [[this.guardName ? 'hits on the ' + this.guardName.toLowerCase() : 'hits on your people', (100 - g) * .3], ['friendly units lost', Math.min(24, this.lostN * 3)], ['hits on your jet', Math.min(24, this.pain * .12)], ['time', Math.min(20, Math.max(0, this.total - 560 - 25 * this.extra) * .08)], ['starting a fight again', Math.min(30, this.tries * 9)]]; }
+  marks_() { const g = Math.max(0, this.guardMin); return [[this.guardName ? 'hits on the ' + this.guardName.toLowerCase() : 'hits on your people', (100 - g) * .3], ['friendly units lost', Math.min(24, this.lostN * 3)], ['hits on your jet', Math.min(24, this.pain * .12)], ['time', Math.min(20, Math.max(0, this.total - 620 - 25 * this.extra) * .08)], ['starting a fight again', Math.min(30, this.tries * 9)]]; }
   get marksum() { return Math.max(0, Math.round(this.marks_().reduce((s, q) => s - q[1], 100))); }
   get grade() { const s = this.marksum; return GRADES.find((q) => s >= q[1])[0]; }
   // those who fight back: everybody but the buildings of a base

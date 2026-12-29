@@ -9,7 +9,7 @@ export const PARTS = [
   { id: 'gun', n: 'Cannon', cost: 600, say: 'Every shell hits harder.', k: (l) => 1 + .05 * l, now: (l) => `${pct(PART.gun.k(l))} damage` },
   { id: 'msl', n: 'Missiles', cost: 700, say: 'Bigger warheads for the standard missiles, and the next pair is ready sooner.', k: (l) => 1 + .04 * l, now: (l) => `${pct(PART.msl.k(l))} damage` },
   { id: 'arm', n: 'Armour', cost: 700, say: 'The jet takes more before it falls, and repairs itself faster.', k: (l) => 1 + .04 * l, now: (l) => `${pct(PART.arm.k(l))} toughness` },
-  { id: 'spc', n: 'Special weapons', cost: 800, say: 'More damage from everything special, and they reload sooner.', k: (l) => 1 + .04 * l, now: (l) => `${pct(PART.spc.k(l))} damage and reload` },
+  { id: 'spc', n: 'Special weapons', cost: 800, say: 'More damage from everything special, and they reload sooner.', k: (l) => 1 + .04 * l, now: (l) => `${pct(PART.spc.k(l))} damage, ${pct1(Math.sqrt(PART.spc.k(l)))} reload` },
   { id: 'flr', n: 'Flares and radar', cost: 500, say: 'Flares are ready again sooner, and every weapon locks on faster.', g: 1.11, k: (l) => 1 + .085 * Math.log(1 + l), now: (l) => `${pct1(PART.flr.k(l))} faster` },
 ];
 export const PART = { ...Object.fromEntries(PARTS.map((p) => [p.id, p])), ...HPART }, partsOf = (h) => h?.heli ? HPARTS : PARTS;
@@ -43,7 +43,7 @@ export const CARD = Object.fromEntries([...CARDS, ...HCARDS].map((c) => [c.id, c
 
 const PLAIN = { gun: 1, msl: 1, rail: 1, tough: 1, spc: 1, fill: 1, speed: 1, turn: 1, lock: 1, reach: 1, flare: 1, heal: 0, wide: 1, burst: 0, chain: 0, cold: 1, streak: 0, pay: 1, twin: 0, bits: false, spare: 0, call: 0, ghost: 0, repair: 1, slow: 0, ...HPLAIN };
 export function power(hangar, war, tune) {
-  const u = { ...PLAIN }, k = (id) => PART[id].k(hangar?.lv?.[id] || 0); if (hangar?.heli) hpower(u, hangar.lv); else { u.speed = 1 + (k('eng') - 1) * .7; u.turn = k('eng'); u.gun = k('gun'); u.msl = k('msl'); u.rail = 1 / Math.sqrt(k('msl')); u.tough = u.repair = k('arm'); u.spc = k('spc'); u.fill = 1 / k('spc'); u.flare = 1 / k('flr'); u.lock = k('flr'); }
+  const u = { ...PLAIN }, k = (id) => PART[id].k(hangar?.lv?.[id] || 0); if (hangar?.heli) hpower(u, hangar.lv); else { u.speed = 1 + (k('eng') - 1) * .7; u.turn = k('eng'); u.gun = k('gun'); u.msl = k('msl'); u.rail = 1 / Math.sqrt(k('msl')); u.tough = u.repair = k('arm'); u.spc = k('spc'); u.fill = 1 / Math.sqrt(k('spc')); /* half as much as the damage: no level may bring back the days of one weapon only */ u.flare = 1 / k('flr'); u.lock = k('flr'); }
   tune?.(u); if (war) for (const id in war.cards) CARD[id]?.f(u, war.cards[id]); return u; }
 
 // ---- the enemy grows with every mission of a war, and never stops growing
