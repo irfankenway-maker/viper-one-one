@@ -44,10 +44,10 @@ export const battle = {
     const add = (o, f, q) => { L.push({ o, f, ...q }); n += sum(o); }; for (const [, w] of s.foes.slice(1)) { const o = remix(w); while (sum(o) < 3) { const k = pick(SWAP); o[k] = (o[k] || 0) + 1; } add(o, FORM()); } const odd = Math.random() < .75 ? ODD() : null; if (odd) add({ ...odd.o }, odd.f, { say: odd.say, own: odd.own }); while (n < all) add({ ...THEME() }, FORM());
     const jets = this.jets_().reduce((q, [, k]) => q + k, 0); this.plan = { g: [{ o: main, f: 'scatter', m: 1 }, ...mix(L)], max, air: Math.max(sky ? 2 : 1, jets - 1) + (e > 1 ? 1 : 0) }; },
   // everybody takes their places. The main group is there at once, the others within half a second, one in every picture, so that nothing jerks
-  muster() { const P = this.plan; let n = 0; while (P.g.length && (!n || n + sum(P.g[0].o) <= P.max + 1)) n += this.send(P.g.shift()); for (let i = 0; i < 6; i++) this.feed_(); this.c.bandits(this.step_.sky ? 6 : 5, { ahead: true }); this.addT = 6; this.airT = 14; this.newsT = 0; this.few = 0; this.odd = this.jobs.odd ? 7 : 0; },
-  // a group on its way: finds it a place and lines it up. far: well away from the player
-  send(q, far) {
-    const G = this.c.ground, n = sum(q.o), f = G.f; let F = null; if (!q.m) { F = G.area({ far, smoke: G.areas.filter((A) => A.col && A.left > 0).length < 2 }); if (!F) q = { ...q, m: 1 }; else if (q.f === 'convoy') F.run = 520; }
+  muster() { const P = this.plan; let n = 0, i = 0; while (P.g.length && (!n || n + sum(P.g[0].o) <= P.max + 1)) n += this.send(P.g.shift(), false, i++ < 4); for (let i = 0; i < 6; i++) this.feed_(); this.c.bandits(this.step_.sky ? 6 : 5, { ahead: true }); this.addT = 6; this.airT = 14; this.newsT = 0; this.few = 0; this.odd = this.jobs.odd ? 7 : 0; },
+  // a group on its way: finds it a place and lines it up. far: well away from the player. ahead: where the player is looking, so that a fight opens with a view of most of them
+  send(q, far, ahead) {
+    const G = this.c.ground, n = sum(q.o), f = G.f; let F = null; if (!q.m) { F = G.area({ far, ahead, smoke: G.areas.filter((A) => A.col && A.left > 0).length < 2 }); if (!F) q = { ...q, m: 1 }; else if (q.f === 'convoy') F.run = 520; }
     const S = q.m ? null : shape(q.f, n), units = mix(Object.entries(q.o).flatMap(([k, m]) => Array(m).fill(k))); units.forEach((k, i) => this.jobs.push({ k, F, own: q.own, move: q.f === 'column' || q.f === 'convoy', far, at: S ? S[i] : null })); if (F) F.left = 0; if (q.say) this.jobs.odd = q.say; return n; },
   // one of them takes the field
   feed_() {

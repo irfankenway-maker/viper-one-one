@@ -2,7 +2,7 @@
 import { SORTIES } from './sorties.js'; import { LANDMARKS, FIELDS } from './places.js'; import { battle } from './field.js';
 export { SORTIES };
 // a big fight has more to hit than the ones the points were made for
-const WORTH = .8;
+const WORTH = .7;
 const PAY = { S: 1500, A: 1000, B: 600, C: 250, D: 100 }, GRADES = [['S', 88], ['A', 75], ['B', 60], ['C', 42], ['D', -1e9]], mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 // who holds a street of their own
 const PACKS = [{ tank: 1, tech: 2, aa: 1 }, { fuel: 1, apc: 1, tech: 2 }, { tank: 2, apc: 1 }, { ammo: 1, tech: 2, apc: 1 }];
@@ -52,9 +52,9 @@ export class Mission {
   fight(dt) {
     const { c, r } = this, s = this.step_, g = c.guard; if (s.k === 'boss') { this.giant(dt); return; } if (s.k === 'free') { this.freely(dt); return; } let n = c.alive.length; this.wt += dt;
     if (this.kind === 'ground') { if (g) this.guardMin = Math.min(this.guardMin, g.hp); if (this.plan) { this.big_(dt, s, g); return; }
-      const nx = s.foes[this.w], G = c.alive.filter((q) => !q.u), gn = G.length, fly = n - gn, w0 = this.w, j0 = this.jet, J = this.jets_(), nj = J[this.jet], full = this.sortie.base && new Set(G.map((q) => q.wv || 0)).size > 1; /* on a raid never more than two waves at a time */ if (s.veil && !this.veiled && this.t > 7 && gn > 2) { this.veiled = true; c.ground.veil(); r.say('rd_smoke', { force: true }); this.show('ENEMY SMOKE: LOCK-ON IS SLOWER'); }
+      const nx = s.foes[this.w], G = c.alive.filter((q) => !q.u), gn = G.length, fly = n - gn, w0 = this.w, j0 = this.jet, J = this.jets_(), nj = J[this.jet], full = this.sortie.base && new Set(G.map((q) => q.wv || 0)).size > 2; /* on a raid never more than three groups at a time */ if (s.veil && !this.veiled && this.t > 7 && gn > 2) { this.veiled = true; c.ground.veil(); r.say('rd_smoke', { force: true }); this.show('ENEMY SMOKE: LOCK-ON IS SLOWER'); }
       // the next vehicles come when it is time, or when the road is nearly empty, whatever is still in the sky; the next fighters likewise
-      if (nx && !full && gn < 12 && (this.t > nx[0] || (gn <= 1 && this.wt > 1.5) || (gn === 2 && this.wt > 5 && G.some((q) => q.hp < q.max * .5)))) this.group(); if (nj && fly < 3 && (this.t > nj[0] || !fly && (!gn || this.jet && this.t > nj[0] * .7))) this.scramble(); if (this.w !== w0 || this.jet !== j0) n = c.alive.length; /* those who just came count */
+      if (nx && !full && gn < 18 && (this.t > nx[0] * .45 || (gn <= 1 && this.wt > 1.5) || (gn === 2 && this.wt > 5 && G.some((q) => q.hp < q.max * .5)))) this.group(); if (nj && fly < 3 && (this.t > nj[0] || !fly && (!gn || this.jet && this.t > nj[0] * .7))) this.scramble(); if (this.w !== w0 || this.jet !== j0) n = c.alive.length; /* those who just came count */
       if (this.t > 16 && !this.talked && this.t < 50 && n) { this.talked = true; r.say('foe_ground'); }
       if (s.k === 'last') { if (g && g.state === 'wait' && this.t > s.hold) { g.state = 'go'; this.say('plane_go'); } if (g?.state === 'go' && g.t > 13) { g.state = 'away'; c.emit('friendsaved', g); this.clear(); } else if (!s.foes[this.w] && !J[this.jet] && !n && g?.state === 'wait' && this.t < s.hold - 2) this.t = Math.max(this.t, s.hold - 2); return; }
       // nobody waits for the last truck: tired crews give up after a while, and our own people finish what is left. Fighters are the player's, for much longer
