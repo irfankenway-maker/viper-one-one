@@ -46,5 +46,5 @@ export const gunner = {
   loose(W, target) { const { fl, audio, jet } = this, n = this.nth++, K = HFLY[W.id], kind = { hyd: 'rkt', hlf: 'agm', stg: 'aam' }[W.id], p = jet.at(kind, W.id === 'hyd' ? n : this.ammo[W.id], fl, new V()), to = T2.copy(fl.aim), h = this.hot; if (target) to.copy(target.p); else if (h) { this.meet(h, p, 430, T3); to.lerp(T3, .85); } const dir = T1.subVectors(to, p).normalize(); if (W.id === 'hyd') { dir.x += rnd(-1, 1) * .006; dir.y += rnd(-1, 1) * .005 + .004; dir.z += rnd(-1, 1) * .006; dir.normalize(); } else if (W.id === 'hlf') dir.y += .10;
     const s = { mine: true, kind: W.id, target, p, v: dir.clone().multiplyScalar(W.id === 'hyd' ? 170 : 95).addScaledVector(fl.vel, .35), t: 0, mesh: this.take(this.shape[K.shape] ? K.shape : null), fleet: this.shape[K.shape] ? null : K.shape, life: K.life, tr: null, q: fl.q.clone(), side: n % 2 ? -1 : 1, n, big: 1, near: 1, big_: 1 }; this.shots.push(s); audio.fire(W.id === 'hyd' ? 'rkt' : W.id === 'hlf' ? 'agm' : 'hnt', n % 2 ? -.4 : .4, 0, W.id === 'hyd' ? 4 : 1); this.pad?.rumble(W.id === 'hyd' ? .45 : .9, .5, W.id === 'hyd' ? 90 : 260); this.emit('shot', W.id); return s; },
   // a round of the gun meets something
-  bite(t) { return HARD[t.kind] ?? 1; },
+  bite(t) { this.tick = 1; return HARD[t.kind] ?? 1; },
 };
