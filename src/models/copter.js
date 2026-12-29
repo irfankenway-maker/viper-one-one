@@ -1,7 +1,13 @@
 // Our helicopter, dressed so that the rest of the game can treat it like one of the jets (see Jet in jet.js). The model itself is in heli.js.
 import * as THREE from 'three'; import { loadHeli, Heli } from './heli.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-export async function loadCopter(half) { const src = await loadHeli('apache', half); return { id: 'ah64', make: () => new Heli(src) }; }
+export async function loadCopter(half) { const [src, foe] = await Promise.all([loadHeli('apache', half), loadHeli('gunship', half).catch(() => null)]); return { id: 'ah64', make: () => new Heli(src), foe: foe && (() => new Rival(foe)) }; }
+// the other gunship, for the duel. Without its model the small one of the enemy's fleet takes its place
+export class Rival {
+  constructor(src) { this.h = new Heli(src); this.root = this.h.root; this.root.visible = false; this.root.scale.setScalar(1.22); this.t = null; }
+  place(t, dt, eye) { this.t = t; const R = this.root, h = this.h; R.position.copy(t.p); R.quaternion.setFromEuler(E1.set(t.pitch, t.yaw, t.roll + (t.rollK || 0), 'YXZ')); const v = V1.subVectors(eye, t.p).applyQuaternion(Q1.copy(R.quaternion).invert()).normalize(); h.hurt(t.burnt ? 1 : 1 - Math.min(1, t.hp / t.max)); h.pose(dt, { e: t.pitch * 2, a: -t.roll, rotor: t.burnt ? Math.max(.25, 1 - t.dead * .5) : 1, aim: [Math.atan2(v.x, -v.z), Math.asin(clamp(v.y, -1, 1))] }); }
+  show(G) { const t = this.t; this.root.visible = !!t && (G.foes.includes(t) || G.wrecks.includes(t)); if (!this.root.visible) this.t = null; }
+}
 const NO = { set() {}, visible: false }, none = () => { const o = new THREE.Object3D(); o.set = () => {}; return o; };
 export class Copter {
   constructor(src) {
