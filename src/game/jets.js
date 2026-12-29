@@ -15,6 +15,9 @@ export const JETS = [
   { id: 'su37', n: 'Su-37 Terminator', short: 'Su-37', std: 'Yellow wingtips', one: 'Two engines whose nozzles swing', say: 'The dancer. Small front wings and swinging nozzles throw it around where others stall, and it reloads special weapons a little sooner. It is a big target and easy to see.', plus: ['Tightest turns when slow', 'Special weapons reload 6% sooner'], minus: ['Enemy missiles turn better', 'Lighter skin', '4% slower'],
     mod(u) { u.turn *= .97; u.slow = .34; u.fill *= .94; u.speed *= .96; u.cold *= 1.08; u.tough *= .94; },
     perks: { 5: ['Heat seeker', 'Locks on 6% faster', (u) => { u.lock *= 1.06; }], 10: ['Loose nozzles', 'Turns 3% tighter', (u) => { u.turn *= 1.03; }], 20: ['Long reach', 'Locks on 8% further out', (u) => { u.reach *= 1.08; }] }, paints: { 8: 'lagoon', 25: 'ember' } },
+  { id: 'f14', n: 'F-14A Tomcat', short: 'F-14A', std: 'Sunset fins', one: 'Two engines, wings that sweep', say: 'The movie star. Its wings fold back as it speeds up, and the back seat picks out targets from very far away.', plus: ['Locks 22% further', 'Locks 10% faster', 'Turns well when slow'], minus: ['Widest turns at speed', 'Slower reload', 'Easier to hit'],
+    mod(u) { u.reach *= 1.22; u.lock *= 1.10; u.slow = .24; u.turn *= .93; u.rail *= 1.10; u.cold *= 1.06; },
+    perks: { 5: ['Back seat eyes', 'Locks on 6% faster', (u) => { u.lock *= 1.06; }], 10: ['Wings back', '3% faster', (u) => { u.speed *= 1.03; }], 20: ['Long arm', 'Special weapon damage +6%', (u) => { u.spc *= 1.06; }] }, paints: { 8: 'vice', 25: 'chrome' } },
 ];
 // paints that every jet earns on its way up, on top of its own two
 const LADDER = { 2: 'jungle', 3: 'check', 4: 'polar', 5: 'miami', 6: 'pirate', 7: 'mirage', 9: 'glass', 10: 'sunset', 11: 'wolf', 12: 'reef', 13: 'pine', 14: 'show', 15: 'dune', 16: 'wave', 17: 'cobalt', 18: 'flame', 19: 'fjord', 20: 'laser', 21: 'gull', 22: 'viper', 23: 'canal', 28: 'eagle' };

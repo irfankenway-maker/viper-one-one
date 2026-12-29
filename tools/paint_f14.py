@@ -20,7 +20,7 @@ shared('def lay(', '# splinters')
 # ---- the big colours
 lf = 10.83 + (ax - 3.34) * .318; hi = 12.80 + (ax - 4.2) * .134; spo = 12.33 + (ax - 4.2) * .138; lead = np.interp(ax, [2.33, 2.75, 3.34, 8.92, 9.25, 9.56], [10.6, 10.22, 10.40, 12.44, 12.65, 13.5]); trail = np.interp(ax, [2.33, 2.62, 3.34, 9, 9.56], [13.17, 13.46, 13.51, 13.90, 13.93])
 FL = 14.90 + (z + .4) * 1.155; FT = 17.89 + (z + .58) * .336; FH = 17.02 + (z + .58) * .561; sl = 14.58 + (ax - 2.35) * 1.23; stt = np.interp(ax, [2.18, 2.39, 4.43, 4.99], [17.74, 18.22, 18.68, 18.06])
-split = np.interp(s, [0, 1.5, 3, 6, 18], [-.99, -.99, -.985, -.96, -.96]); low = np.clip(.5 - (z - split) / .05, 0, 1); lay((F | NC) * low, WHITE); lay(WB | GB | K | SB & ~SU | AB & (xx > .88) | TK, WHITE); lay(WT & (s > hi) & (ax > 4.2) & (ax < 8.85), WHITE); lay(SU & (s > sl + .24), WHITE); lay(WT & (s < lf) & (ax > 3.34) & (ax < 8.92) & (s < lead + .10), srgb(196, 198, 196))
+split = np.interp(s, [0, 1.5, 3, 6, 18], [-.99, -.99, -.985, -.96, -.96]); low = np.clip(.5 - (z - split) / .05, 0, 1); lay((F * (s < 16.35) | NC) * low, WHITE); lay(WB | GB | K | SB & ~SU | AB & (xx > .88) | TK, WHITE); lay(WT & (s > hi) & (ax > 4.2) & (ax < 8.85), WHITE); lay(SU & (s > sl + .24), WHITE); lay(WT & (s < lf) & (ax > 3.34) & (ax < 8.92) & (s < lead + .10), srgb(196, 198, 196))
 lay(F & (s < 2.88) & (z > split), srgb(150, 152, 149)); lay(F & (s < .30), srgb(150, 148, 142))
 # black in front of the windscreen and round the cockpit rim, coming to a point on the radome
 glare = F & (z > -.33) & ((s > 1.1) & (s < 3.0) & (ax < .06 + (s - 1.1) * .165) | (s >= 3.0) & (s < 7.42) & (z > np.interp(s, [3.0, 3.5, 5, 7.0, 7.42], [-.16, -.10, -.04, .03, .10]))); lay(glare, BLACK)

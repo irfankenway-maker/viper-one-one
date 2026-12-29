@@ -62,6 +62,8 @@ export const PAINTS = [
   { id: 'miami', n: 'Coast highway', t: 'White, with pink, peach and teal racing past. The surf shop wants its van back.', m: 'plain', c: ['#eceae4'], belly: '#dfe3e3', b: low, nose: '#19b1b8', f: '#19b1b8', art: 'miami', a: ['#ff3f97', '#ff9d52', '#19b1b8', '#5a2a86'] },
   { id: 'sunset', n: 'Endless summer', t: 'A whole evening from nose to tail, with the sun going down on the fin. Best flown towards the west.', m: 'plain', c: ['#5a1e6e'], belly: '#2a1246', b: low, nose: '#ffc45a', f: '#ffe3a0', art: 'sunset', a: ['#ffc45a', '#ff7a45', '#e8357f', '#5a1e78', '#241048'] },
   { id: 'laser', n: 'Laser grid', t: 'Midnight blue, with a grid from the inside of a computer. Nobody knows what it calculates.', m: 'plain', c: ['#0e0c22'], belly: '#100e26', b: low, nose: '#ff3fb4', f: '#38e4ff', art: 'laser', a: ['#ff3fb4', '#2fdcf6', '#0e0c22', '#8a3df0'] },
+  { id: 'vice', jet: 'f14', n: 'Neon night', t: 'Midnight blue, hot pink ends and a line of turquoise. Best worn after sunset.', m: 'plain', c: ['#1c2340'], belly: '#2d3560', b: low, nose: '#11152a', e: '#e0357f', fin: .55, tip: .9, tail: .6, f: '#2fd0c8', lineW: .10 },
+  { id: 'chrome', jet: 'f14', n: 'Silver screen', t: 'Bare polished metal with orange ends. The camera loves it.', m: 'plain', c: ['#b4b9bd'], metal: .8, belly: '#a2a8ad', b: low, nose: '#1a1c1f', e: '#e8641c', fin: .55, tip: .9, tail: .6, f: '#1a1c1f', lineW: .10 },
 ];
 const sw = (q) => { const L = q.id === 'std' ? ['#5d6468', '#9aa2a6'] : [...q.c.slice(0, 3), ...(q.e ? [q.e] : [])]; return `linear-gradient(135deg,${L.map((c, i) => `${c} ${i * 100 / L.length}% ${(i + 1) * 100 / L.length}%`).join(',')})`; };
 for (const q of PAINTS) q.sw = sw(q);   // for the shop, where there is no small picture of it
