@@ -58,6 +58,8 @@ export const PAINTS = [
   { id: 'gold', n: 'Legend', t: 'Black and gold. There is only one way to get it.', m: 'plain', c: ['#17181a'], belly: '#1f2022', b: low, nose: '#c08a24', e: '#c08a24', fin: 0, tip: 0, tail: 0, gold: 1, art: 'pin', a: ['#c08a24'] },
   { id: 'lagoon', jet: 'su37', n: 'Cold lagoon', t: 'Long splinters in the blues of a northern sea, right up to the fins.', m: 'shards', c: ['#7fa8bd', '#3d6580', '#b9d3dc', '#24435a'], p: [1.8, .32, .24, .16], belly: '#b4cad4', b: low, nose: '#dfe6e8' },
   { id: 'ember', jet: 'su37', n: 'Embers', t: 'Burnt black in hard splinters, still glowing at every edge.', m: 'shards', c: ['#26282b', '#141517', '#3a3d41', '#4a2a1e'], p: [1.8, .34, .22, .10], belly: '#1d1f21', b: low, nose: '#141517', e: '#e2571a', fin: .70, tip: 1.0, tail: .55, f: '#f2b23a' },
+  { id: 'vice', jet: 'f14', n: 'Neon night', t: 'Midnight blue, hot pink ends and a line of turquoise. Best worn after sunset.', m: 'plain', c: ['#1c2340'], belly: '#2d3560', b: low, nose: '#11152a', e: '#e0357f', fin: .55, tip: .9, tail: .6, f: '#2fd0c8', lineW: .10 },
+  { id: 'chrome', jet: 'f14', n: 'Silver screen', t: 'Bare polished metal with orange ends. The camera loves it.', m: 'plain', c: ['#b4b9bd'], metal: .8, belly: '#a2a8ad', b: low, nose: '#1a1c1f', e: '#e8641c', fin: .55, tip: .9, tail: .6, f: '#1a1c1f', lineW: .10 },
 ];
 const sw = (q) => { const L = q.id === 'std' ? ['#5d6468', '#9aa2a6'] : [...q.c.slice(0, 3), ...(q.e ? [q.e] : [])]; return `linear-gradient(135deg,${L.map((c, i) => `${c} ${i * 100 / L.length}% ${(i + 1) * 100 / L.length}%`).join(',')})`; };
 for (const q of PAINTS) q.sw = sw(q);   // for the shop, where there is no small picture of it

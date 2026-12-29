@@ -6,6 +6,8 @@ export default `
 ?f35 S: Viper One-One, Skywatch. Radar contact. You are cleared into the box. | V: Skywatch, Viper One-One. One F-35, on station. | S: Hammer Two-Six is stuck at the Strait Bridge with wounded behind them. Go and open that road.
 ?su37 S: Viper One-One, Skywatch. Radar contact. That is a Flanker, and it is one of ours. You are cleared into the box. | V: Skywatch, Viper One-One. One Flanker, on station. | S: Hammer Two-Six is stuck at the Strait Bridge with wounded behind them. Go and open that road.
 ?su37 V: Skywatch, Viper One-One, checking in. One Flanker, friendly. | S: Copy, Viper. I have told everybody down there twice that you are on our side. | V: Tell Hammer a third time. I am going to that bridge.
+?f14 S: Viper One-One, Skywatch. Radar contact. Is that a Tomcat? My mother had a poster of that. | V: Skywatch, Viper One-One. One Tomcat, on station. Tell your mother I sign posters. | S: Hammer Two-Six is stuck at the Strait Bridge with wounded behind them. Go and open that road.
+?f14 V: Skywatch, Viper One-One, checking in. One Tomcat, wings out, sunglasses on. | S: Copy, Tomcat. You do know what year it is? | V: Nobody has complained yet. I am going to that bridge.
 V: Skywatch, Viper One-One, checking in as fragged. | S: Viper, Skywatch. Read you five by five. A convoy of ambulances is waiting at the bridge, and it cannot move. | V: Copy. Let us get them moving.
 S: Viper One-One, Skywatch. You are the only fast mover we have tonight. The bridge is yours. | V: Then I had better make it count.
 S: Viper One-One, Skywatch. The bridge at Merrin again. | V: They only just rebuilt it. | S: Then let us keep it a whole week. Hammer has ambulances waiting.
