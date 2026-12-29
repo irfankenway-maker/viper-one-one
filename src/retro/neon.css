@@ -40,3 +40,4 @@ body:has(#ui .pg[data-page=pause], #ui .pg[data-page=end], #ui .pg[data-page=dow
 
 /* the colour of the flight display, shown in that colour, with a drop of its second one */
 .val .hcol { font-weight: inherit; } .val .hcol i { display: inline-block; width: .55em; height: .55em; margin-left: .45em; border-radius: 50%; vertical-align: .06em; }
+.val .byneon { font-weight: inherit; opacity: .5; }
