@@ -23,7 +23,8 @@ export class Bag {                                                              
 }
 //             bay, floor, half window w, h (share)       recess, mirror, lit rooms, wall texture
 export const STYLES = [[1.6, 3.9, .47, .40, .05, .34, .30, 1], [1.5, 3.8, .46, .44, .04, .42, .22, 1], [3.2, 3.6, .5, .29, .22, .16, .34, 2], [3.4, 3.1, .27, .30, .24, .10, .30, 3], [5.2, 3.0, .43, .40, 1.15, .10, .36, 3], [3.0, 3.3, .26, .31, .20, .10, .30, 4], [2.4, 3.8, .33, .47, .42, .28, .26, 2], [6.0, 5.0, .0, .0, .0, .05, .0, 1],
-  [2.6, 3.0, .20, .29, .18, .08, .34, 3], [2.9, 3.2, .20, .35, .24, .10, .34, 3], [1.8, 3.9, .34, .46, .40, .36, .24, 2], [4.2, 3.7, .40, .36, .50, .26, .30, 1]];   // old houses, apartment rows, fins, deep grid
+  [2.6, 3.0, .20, .29, .18, .08, .34, 3], [2.9, 3.2, .20, .35, .24, .10, .34, 3], [1.8, 3.9, .34, .46, .40, .36, .24, 2], [4.2, 3.7, .40, .36, .50, .26, .30, 1],
+  [3.2, 2.8, .31, .27, .16, .10, .44, 3], [3.2, 2.8, .5, .31, 1.3, .10, .40, 3], [1.7, 3.8, .30, .36, .22, .08, .30, 3], [8.0, 3.0, .48, .26, 2.6, .05, .10, 1]];   // Singapore: public housing, its open corridors, shophouses, car parks   // old houses, apartment rows, fins, deep grid
 const f3 = (v) => v.toFixed(3);
 export const FACADE = {
   key: 'facade', vpars: 'attribute vec4 aB, aC; varying vec4 vB, vC; varying vec2 vU; varying vec3 vN;', vert: 'vB = aB; vC = aC; vU = uv; vN = normal;',
@@ -43,6 +44,8 @@ vec3 roomCol(vec2 cell, float sd, out float on, float lp) { float a = h2(vec3(ce
     vec4 tw = texture(tilesC, vec3(vU / 4.2, B.w)); vec3 wall = tint * (.55 + .9 * dot(tw.rgb, vec3(.4)));
     // rain and soot run down from every sill, more at the bottom
     float st1 = texture(tilesC, vec3(vU.x / 7.3, vU.y / 61., 2.)).r; wall *= .80 + .34 * st1; 
+    if (st == 12 || st == 13) { // painted bands, another pair of colours for every block
+      float k = fract(seed * 43.7), b = step(.78, fract((cell.x + .5) / 9. + seed * 3.)); vec3 ac = k < .2 ? vec3(.52, .13, .08) : k < .4 ? vec3(.10, .24, .38) : k < .55 ? vec3(.62, .36, .10) : k < .7 ? vec3(.16, .34, .20) : k < .85 ? vec3(.36, .14, .20) : vec3(.14, .34, .38); b = max(b, step(.5, h1(vec2(seed * 31., 7.))) * step(.86, fract((cell.y + .5) / 11. + seed))); wall = mix(wall, wall * ac * 2.1, b * .85 * step(.12, seed)); }
     if (far) { // every window is smaller than a point: the same sums, without what is too small to be seen (frames, rooms, crooked panes, relief)
       float glass = win, sd2 = B.x > .1 ? .55 : 1.; diffuseColor.rgb = wall; roughnessFactor = .62 + .3 * textureLod(tilesN, vec3(vU / 4.2, B.w), 9.).b; metalnessFactor = 0.;
       if (st < 2) { diffuseColor.rgb = tint * .5; glass *= 1. - .62 * mix(.22, smoothstep(.36 - aa.y * .5, .42 + aa.y * .5, abs(f.y)), det2.y); }
@@ -61,7 +64,7 @@ vec3 roomCol(vec2 cell, float sd, out float on, float lp) { float a = h2(vec3(ce
     float sd2 = 1.; if (rec > .1) { vec3 sL = vec3(dot(sunDir, T), sunDir.y, dot(sunDir, vN)); if (sL.z > .02) { vec2 s2 = p2 + sL.xy / sL.z * rec; vec2 os = abs(s2) - lim; sd2 = 1. - step(0., max(os.x, os.y)); } else sd2 = 0.; sd2 = mix(.55, sd2, det); }
     diffuseColor.rgb = mix(wall, wall * .62, reveal); roughnessFactor = mix(.62 + .3 * tn.b, .5, reveal); occ *= 1. - .35 * reveal; metalnessFactor = 0.;
     // close by: window frames with a cross bar, a stone sill, the joints of the wall panels, lintels
-    if (rec > .1 && st != 4 && !ground && dist < 700.) { vec2 m = abs(f * A.xy), ew = m - lim, px = fw * .6 + .004; float nd = det * (1. - smoothstep(350., 700., dist)); float inn_ = win;
+    if (rec > .1 && st != 4 && st != 13 && st != 15 && !ground && dist < 700.) { vec2 m = abs(f * A.xy), ew = m - lim, px = fw * .6 + .004; float nd = det * (1. - smoothstep(350., 700., dist)); float inn_ = win;
       float fr = max(smoothstep(-.085 - px.x, -.085 + px.x, ew.x), smoothstep(-.085 - px.y, -.085 + px.y, ew.y)); fr = max(fr, 1. - smoothstep(.032, .032 + px.x * 2., m.x)); fr = max(fr, 1. - smoothstep(.026, .026 + px.y * 2., abs(f.y * A.y - lim.y * .42))); fr *= inn_ * nd; vec3 fc = mix(vec3(.62, .60, .56), vec3(.10, .11, .12), step(.5, fract(seed * 13.7)));
       float yb = -f.y * A.y - lim.y, inx = 1. - smoothstep(lim.x + .14, lim.x + .14 + px.x * 2., m.x); float sill = smoothstep(-px.y, px.y, yb) * (1. - smoothstep(.13 - px.y, .13 + px.y, yb)) * inx, shd = smoothstep(.13, .15, yb) * (1. - smoothstep(.15, .62, yb)) * inx; float yt = f.y * A.y - lim.y, lin_ = smoothstep(-px.y, px.y, yt) * (1. - smoothstep(.24 - px.y, .24 + px.y, yt)) * inx;
       vec2 jd = (.5 - abs(f)) * A.xy; float jt = max(1. - smoothstep(.012, .012 + px.x * 2., jd.x), 1. - smoothstep(.018, .018 + px.y * 2., jd.y)) * (1. - win); float ph = h1(cell + seed * 5.);
@@ -87,7 +90,7 @@ vec3 roomCol(vec2 cell, float sd, out float on, float lp) { float a = h2(vec3(ce
       float az = atan(r.z, r.x) * 9.; float sk = .06 + .20 * mix(.5, h1(vec2(floor(az), seed * 40.)), det) * (1. - smoothstep(60., 260., up)); vec3 rs = r.y > 0. ? skyAt(r, 1.5 + 3. * (1. - det)) : hazeCol(r) * .5; float cityR = 1. - smoothstep(sk - .012, sk + .012 + (1. - det) * .16, r.y); rs = mix(rs, hazeCol(r) * vec3(.34, .33, .36) + night * vec3(.10, .07, .04) * mix(.4, step(.6, h1(floor(vec2(az * 14., r.y * 160.)))), det), cityR * .92);
       float sg = pow(max(dot(r, sunDir), 0.), 2400.) * 420. * sd2 * (1. - cityR); vec3 gl = room * (1. - F) * mix(vec3(1.), gt, .6) + rs * F * gt; totalEmissiveRadiance += gl * glass; glassy = sg * glass * F * 6.; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.012), glass); roughnessFactor = mix(roughnessFactor, .5, glass); occS *= 1. - glass; }
     if (rec > .1) sunVis *= mix(1., sd2, win);
-    if (st == 4) { float rail = win * step(f.y * A.y, -A.y * .5 + 1.05 + .3) * det; vec2 fr = abs(fract(vU * vec2(8., 1.)) - .5); float bars = smoothstep(.30, .34, fr.x); diffuseColor.rgb = mix(diffuseColor.rgb, tint * .75, rail * .35 * bars); totalEmissiveRadiance *= 1. - rail * .35 * bars; float slab = smoothstep(.41, .44, abs(f.y)) * det; diffuseColor.rgb = mix(diffuseColor.rgb, wall * 1.12, slab); }
+    if (st == 4 || st == 13 || st == 15) { float rail = win * step(f.y * A.y, -A.y * .5 + 1.05 + .3) * det; vec2 fr = abs(fract(vU * vec2(8., 1.)) - .5); float bars = smoothstep(.30, .34, fr.x); diffuseColor.rgb = mix(diffuseColor.rgb, tint * .75, rail * .35 * bars); totalEmissiveRadiance *= 1. - rail * .35 * bars; float slab = smoothstep(.41, .44, abs(f.y)) * det; diffuseColor.rgb = mix(diffuseColor.rgb, wall * 1.12, slab); }
     // relief of the wall itself, near by only
     vec3 bn = tn.xyz * 2. - 1.; vec3 nn = normalize(vN + (T * bn.x + vec3(0., 1., 0.) * bn.y) * .55 * (1. - glass) * det); normal = normalize((viewMatrix * vec4(nn, 0.)).xyz); }
     if (night > .3 && vB.z > .5) { float ns = fract(seed * 91.7); if (ns < .27) { float hh; vec2 w = max(fw, vec2(.02)); bool rise = ns < .13; float p = rise ? A.x * 5. : A.y * 13., x = rise ? vU.x : vU.y + seed * 91. * A.y, v = rise ? w.x : w.y, d = abs(fract(x / p) - .5) * p; hh = max(.22, v * .7); float l = (1. - smoothstep(hh, hh + v, d)) * min(1., .5 / v + .22) * (1. - smoothstep(.25, .6, v / p)); l *= smoothstep(6., 12., up); l += .10 * exp(-d * .55) * (1. - smoothstep(.3, 1.5, v)); totalEmissiveRadiance += neonOf(seed) * l * 4.6 * smoothstep(.3, 1.1, night) * step(fract(seed * 23.1), .93); } }
