@@ -9,6 +9,25 @@ export const HELI = {
     rail: { agm: quad(1.42, .20, -1.25, .34, -.6), aam: [-1, 1].flatMap((s) => [-.12, -.38].map((y) => [s * 2.775, y, -.58])), rkt: two(2.18, -.95, -.56) },
     exhaust: two(1.05, .47, 3.16), red: [-2.71, -.16, .15], green: [2.71, -.16, .15], strobe: [[0, 2.72, 9.62], [0, -1.2, 1.7]], back: [.02, 2.57, 10.02],
   },
+  // the AH-1Z: four blades on two crossed yokes, on skids. Its sight is the ball on the tip of the nose
+  ah1z: {
+    file: 'ah1z', size: 1.05, reach: 9.6, tip: [2.24, -.15, .30], eye: { pilot: [0, .47, -1.35], gunner: [0, .09, -2.77] },
+    main: { at: [0, 1.91, 0], r: 7.315, hub: 1.42, blades: 4, chord: .60, turn: 1, cone: .035 }, tail: { at: [.41, 1.60, 8.95], r: 1.475, hub: .24, blades: 4, chord: .28, turn: 1 },
+    gun: { pivot: [0, -1.25, -3.18], muzzle: [0, 0, -1.48], yaw: [-110 * D, 110 * D], pitch: [-50 * D, 18 * D], rate: 2.6 }, sight: { yaw: [-110 * D, 110 * D], pitch: [-60 * D, 40 * D], rate: 4 },
+    rail: { agm: quad(1.74, .17, -.95, .31, -.5), aam: [-1, 1].flatMap((s) => [.005, -.305].map((y) => [s * 2.24, y, -1.24])), rkt: two(1.12, -.72, -.55) },
+    exhaust: two(1.02, .70, 2.60), red: [-2.24, -.15, -.27], green: [2.24, -.15, -.27], strobe: [[0, .58, 4.60], [0, -1.26, -1.2]], back: [0, 1.95, 9.42], ground: -1.95,
+  },
+  // the Mi-24: five blades that turn the other way, a cabin with doors in two halves on each side, wheels that fold away (see move). No sight on the nose that turns
+  mi24: {
+    file: 'mi24', size: 1.3, reach: 12, tip: [3.27, -.30, .65], eye: { pilot: [0, .30, -3.38], gunner: [0, -.32, -4.70] },
+    main: { at: [0, 1.96, 0], r: 8.65, hub: 1.25, blades: 5, chord: .58, turn: -1, cone: .012 }, tail: { at: [-.64, 2.18, 10.74], r: 1.955, hub: .30, blades: 3, chord: .27, turn: 1 },
+    gun: { pivot: [0, -1.48, -5.30], muzzle: [0, 0, -1.27], yaw: [-60 * D, 60 * D], pitch: [-60 * D, 20 * D], rate: 2.4 }, sight: { yaw: [-60 * D, 60 * D], pitch: [-60 * D, 20 * D], rate: 4 },
+    rail: { agm: quad(3.17, .14, -1.10, .33, .26), aam: [[-2.59, -.79, -.02], [-2.29, -.79, -.02], [2.59, -.79, -.02], [2.29, -.79, -.02]], rkt: two(1.66, -.685, .04) },
+    exhaust: two(.95, .91, .43), red: [-3.27, -.30, .62], green: [3.27, -.30, .62], strobe: [[0, 1.10, 6.50], [0, -1.66, -1.25]], back: [0, 2.52, 11.70],
+    // axis and angle of each part that opens or folds, and how far it slides meanwhile; seats: where soldiers sit and stand in the cabin, door: where they climb in
+    moves: { doors: { doorUR: [[0, 0, 1], 1.75], doorUL: [[0, 0, 1], -1.75], doorDR: [[0, 0, 1], -2.35], doorDL: [[0, 0, 1], 2.35] }, gear: { gearN: [[1, 0, 0], 1.45, [0, .16, 0]], gearR: [[1, 0, 0], 1.60, [-.88, .22, 0]], gearL: [[1, 0, 0], 1.60, [.88, .22, 0]] } },
+    cabin: { door: two(.94, -1.12, -1.17), floor: -1.145, seats: [-1, 1].flatMap((s) => [0, 1, 2, 3].map((i) => [s * .20, -.68, -1.45 + i * .6])) }, ground: -2.10,
+  },
   // the enemy's heavy gunship: our own design, five blades, two stepped bubbles; no missiles against aircraft, so no aam
   gunship: {
     file: 'gunship', size: 1.3, reach: 12, tip: [3.10, -.10, 0], eye: { pilot: [0, .38, -2.35], gunner: [0, .02, -3.80] },
@@ -48,12 +67,23 @@ export class Heli {
         fragmentShader: SKY_GLSL + 'varying vec3 wn, wp; void main() { vec3 v = normalize(cameraPosition - wp), n = normalize(wn); if (dot(n, v) < 0.) n = -n; float c = max(dot(n, v), 0.), F = .06 + .94 * pow(1. - c, 5.); vec3 r = reflect(-v, n), s = r.y > 0. ? skyAt(r, 1.) : hazeCol(r) * .30, h = normalize(sunDir + v); float sp = pow(max(dot(n, h), 0.), 900.) * 160. + pow(max(dot(n, h), 0.), 60.) * .3, a = min(.26 + .30 * pow(1. - c, 1.6) + F * .6, .95); vec3 q = (s * F * 1.2 + vec3(.020, .026, .022) + sunCol * sp * (F + .03)) / a; gl_FragColor = vec4(applyHaze(q, cameraPosition, wp), a); }' }),
     };
     m.updateMatrixWorld(true); const st = [], inv = m.matrixWorld.clone().invert(); m.traverse((o) => { if (!o.isMesh) return; const k = o.material.name; o.material = mats[k] || mats.kit; o.frustumCulled = false; if (k === 'glass') { o.renderOrder = 40; this.glass = o; } if (/^(agm|aam|rkt)\d$/.test(o.name)) st.push(o); else parts[o.name] = o; });
+    this.want = { doors: 0, gear: 0 }; this.now = {}; this.sets = {}; for (const [k, L] of Object.entries(Z.moves || {})) this.gather(k, L, m, inv); if (parts.cabin) parts.cabin.visible = false; /* 0: shut and folded away, 1: open and down */
     // every missile in one mesh: what has been fired is simply left out of the list of triangles
     st.sort((a, b) => a.name < b.name ? -1 : 1); const G = st.map((o) => { const q = o.geometry.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld)); for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'color'].includes(k)) q.deleteAttribute(k); return q; });
     if (G.length) { let i0 = 0; this.runs = st.map((o, i) => { const n = G[i].index.count, r = { kind: o.name.slice(0, 3), i: +o.name.slice(3), a: i0, n }; i0 += n; return r; }); const q = mergeGeometries(G); this.all = q.index.array.slice(); this.stores = new THREE.Mesh(q, mats.kit); this.stores.frustumCulled = false; for (const o of st) o.removeFromParent(); m.add(this.stores); }
     this.main = new THREE.Group(); this.main.position.set(...Z.main.at); this.fan = disc(Z.main); this.main.add(this.fan); g.add(this.main); for (const k of ['rotor', 'blades']) if (parts[k]) this.main.attach(parts[k]);
     this.back = new THREE.Group(); this.back.position.set(...Z.tail.at); this.back.rotation.z = Math.PI / 2; this.fin = disc(Z.tail, 1); this.back.add(this.fin); g.add(this.back); this.a = { main: 0, tail: 0 }; if (parts.tail) this.tail = parts.tail;
     this.lamps = jetLights([[...Z.red, RED, 3.2], [...Z.green, GREEN, 2.2], ...Z.strobe.map((p) => [...p, WHITE, 1.2, 1]), [...Z.back, WHITE, .22]]); g.add(this.lamps.mesh); this.lamps.mesh.visible = false; this.carry({}); this.rotor(1, 0);
+  }
+  // parts that swing on a hinge, all of one kind in one mesh: they cost one draw call, and none once folded away. Their points are only worked out while they move
+  gather(kind, L, m, inv) {
+    const os = Object.keys(L).map((n) => this.parts[n]).filter(Boolean), gs = os.map((o) => { const q = o.geometry.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld)); if (kind === 'gear') q.deleteAttribute('uv'); return q; }); if (!os.length) return; const q = mergeGeometries(gs), mesh = new THREE.Mesh(q, os[0].material); mesh.frustumCulled = false; let a = 0;
+    this.sets[kind] = { mesh, p0: q.attributes.position.array.slice(), n0: q.attributes.normal.array.slice(), L: os.map((o, i) => { const n = gs[i].attributes.position.count, [ax, an, sl] = L[o.name], r = { a, n, at: new THREE.Vector3().setFromMatrixPosition(o.matrixWorld).applyMatrix4(inv), ax: new THREE.Vector3(...ax), left: /L$/.test(o.name), an, sl: new THREE.Vector3(...(sl || [0, 0, 0])) }; a += n; return r; }) }; for (const o of os) { o.removeFromParent(); delete this.parts[o.name]; } m.add(mesh); this.move(kind, 0);
+  }
+  // kind: 'doors' or 'gear'; k, q: 0 shut or folded away, 1 open or down, on the right and on the left. Set h.want.doors (a number, or [right, left]) and h.want.gear to have pose() do it at the real speed
+  move(kind, k, q = k) {
+    const S = this.sets[kind], o = this.now[kind]; if (!S || o && o[0] === k && o[1] === q) return; this.now[kind] = [k, q]; const P = S.mesh.geometry.attributes.position, N = S.mesh.geometry.attributes.normal; S.mesh.visible = kind === 'doors' || k > .01; if (kind === 'doors' && this.parts.cabin) this.parts.cabin.visible = k > 0 || q > 0;
+    for (const r of S.L) { const v = r.left ? q : k, w = v * v * (3 - 2 * v), f = kind === 'gear' ? 1 - w : w; HQ.setFromAxisAngle(r.ax, r.an * f); for (let i = r.a; i < r.a + r.n; i++) { HV.fromArray(S.p0, i * 3).sub(r.at).applyQuaternion(HQ).add(r.at).addScaledVector(r.sl, f); P.setXYZ(i, HV.x, HV.y, HV.z); HV.fromArray(S.n0, i * 3).applyQuaternion(HQ); N.setXYZ(i, HV.x, HV.y, HV.z); } } P.needsUpdate = N.needsUpdate = true;
   }
   // how fast the rotors turn, 0 .. 1. Slow: solid blades. Fast: the eye only sees them as a disc.
   rotor(k, dt) {
@@ -79,6 +109,7 @@ export class Heli {
   night(on) { this.lamps.mesh.visible = on; }
   // e: nose up, a: bank right, -1 .. 1: the whole rotor leans the way the pilot pulls it
   pose(dt, { e = 0, a = 0, rotor = this.spin, aim = null } = {}) {
-    const s = this.s; s.e = damp(s.e, e, 6, dt); s.a = damp(s.a, a, 6, dt); this.main.rotation.set(s.e * .07, 0, -s.a * .07); this.rotor(rotor, dt); if (aim) this.aim(aim[0], aim[1], dt); const on = (U.time.value * 1.1) % 1 < .06; this.lamps.u.flash.value = on ? 1 : 0;
+    const s = this.s; s.e = damp(s.e, e, 6, dt); s.a = damp(s.a, a, 6, dt); this.main.rotation.set(s.e * .07, 0, -s.a * .07); this.rotor(rotor, dt); for (const k in this.sets) { const [n, q] = this.now[k], w = this.want[k], R = w[0] ?? w, L = w[1] ?? w, go = (v, to) => v + clamp(to - v, -dt / 1.3, dt / 1.3); if (n !== R || q !== L) this.move(k, go(n, R), go(q, L)); } if (aim) this.aim(aim[0], aim[1], dt); const on = (U.time.value * 1.1) % 1 < .06; this.lamps.u.flash.value = on ? 1 : 0;
   }
 }
+const HV = new THREE.Vector3(), HQ = new THREE.Quaternion();
