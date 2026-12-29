@@ -154,6 +154,7 @@ const d = this.far(x, y, z); if (d > 3600 || !this.see(x, z)) return; const q = 
   // ---- fighters in pairs, far off: one chases, the other turns. They leave when there is nobody left to fight
   leave(P, wait) { P.on = false; P.wait = wait; for (const j of P.jets) { j.was = false; if (j.tr) { j.tr.alive = false; j.tr = null; } } }
   jets(dt) {
+    if (this.c.heli) { for (const P of this.pairs) if (P.on) this.leave(P, 9); return; }      // over a helicopter's fight there are no jets
     const { c } = this, { fx, fl } = c; for (const P of this.pairs) {
       if (!P.on) { if (!((P.wait -= dt) < 0 && this.hot && this.home && (P.i === 0 || this.am > .6))) continue; const a = Math.atan2(this.fw.x, this.fw.z) + (P.i ? -1 : 1) * rnd(.15, .6), d = rnd(1900, 2500); P.on = true; P.cx = fl.p.x + Math.sin(a) * d; P.cz = fl.p.z + Math.cos(a) * d; P.cy = clamp(fl.p.y + rnd(60, 260), 520, 950); P.R = rnd(520, 760); P.tilt = rnd(0, 6.28); P.a = rnd(0, 6.28); P.life = rnd(26, 48); P.foe = Math.random() < .7; P.gun = 2; P.msl = rnd(6, 12); }
       P.life -= dt; const dx = P.cx - fl.p.x, dz = P.cz - fl.p.z, D = Math.sqrt(dx * dx + dz * dz) || 1, go = !this.hot ? 330 : D < 1700 ? 260 : 0; P.cx += dx / D * go * dt; P.cz += dz / D * go * dt; if (!this.hot && D > 4200) { this.leave(P, 8); continue; }      // never close enough to be taken for a target
