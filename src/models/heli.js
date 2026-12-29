@@ -9,6 +9,14 @@ export const HELI = {
     rail: { agm: quad(1.42, .20, -1.25, .34, -.6), aam: [-1, 1].flatMap((s) => [-.12, -.38].map((y) => [s * 2.775, y, -.58])), rkt: two(2.18, -.95, -.56) },
     exhaust: two(1.05, .47, 3.16), red: [-2.71, -.16, .15], green: [2.71, -.16, .15], strobe: [[0, 2.72, 9.62], [0, -1.2, 1.7]], back: [.02, 2.57, 10.02],
   },
+  // the enemy's heavy gunship: our own design, five blades, two stepped bubbles; no missiles against aircraft, so no aam
+  gunship: {
+    file: 'gunship', size: 1.3, reach: 12, tip: [3.10, -.10, 0], eye: { pilot: [0, .38, -2.35], gunner: [0, .02, -3.80] },
+    main: { at: [0, 2.12, 0], r: 8.6, hub: 1.30, blades: 5, chord: .58, turn: 1, cone: .005 }, tail: { at: [-.69, 1.88, 10.20], r: 1.75, hub: .30, blades: 3, chord: .30, turn: 1 },
+    gun: { pivot: [0, -1.70, -4.15], muzzle: [0, 0, -1.50], yaw: [-80 * D, 80 * D], pitch: [-55 * D, 2 * D], rate: 1.8 }, sight: { yaw: [-110 * D, 110 * D], pitch: [-60 * D, 20 * D], rate: 3 },
+    rail: { agm: quad(3.33, .09, -.85, .35, .15), aam: [], rkt: two(2.30, -1.026, -.75) },
+    exhaust: two(.95, .77, 1.51), red: [-3.10, -.01, 0], green: [3.10, -.01, 0], strobe: [[0, 2.50, 10.0], [0, -1.52, 1.0]], back: [0, 2.42, 10.18],
+  },
 };
 const tex = (l, u, srgb) => l.loadAsync(u).then((t) => { t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; return t; });
 export async function loadHeli(id = 'apache', half = false) { const F = HELI[id].file, L = new THREE.TextureLoader(), q = half ? '_s' : '', [g, c, n, ao] = await Promise.all([new GLTFLoader().loadAsync(`models/${F}.glb`), tex(L, `tex/${F}_c${q}.webp`, true), tex(L, `tex/${F}_n${q}.webp`), tex(L, `tex/${F}_ao.webp`)]); return { id, half, scene: g.scene, c, n, ao }; }
