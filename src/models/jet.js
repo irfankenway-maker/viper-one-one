@@ -1,6 +1,6 @@
 // One of our aircraft: loads the model, dresses it, and moves everything that moves on the real one. What differs between them stands in specs.js.
 import { cast } from '../gfx/cast.js'; import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { lit, U, SKY_GLSL } from '../gfx/common.js'; import { flameSet, vapour } from '../fx/plume.js'; import { paintU, setPaint, schemed, PAINT_P, PAINT_S } from './paint.js'; import { SPEC } from './specs.js'; import { jetLights, RED, GREEN, WHITE } from '../world/lights.js';
-const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), UP = new THREE.Vector3(0, 1, 0), SW = new THREE.Vector3();
 const tex = (l, u, srgb) => l.loadAsync(u).then((t) => { t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; return t; });
 export async function loadJet(id = 'f16', half = false) { const F = SPEC[id].file;
   const L = new THREE.TextureLoader(), [g, c, n, ao] = await Promise.all([new GLTFLoader().loadAsync(`models/${F}.glb`), tex(L, `tex/${F}_c${half ? '_s' : ''}.webp`, true), tex(L, `tex/${F}_n${half ? '_s' : ''}.webp`), tex(L, `tex/${F}_ao.webp`)]);
@@ -11,7 +11,7 @@ function rest(o) { const G = o.geometry; if (G.attributes.rp) return; const P = 
 export class Jet {
   constructor(src) {
     const Z = this.spec = SPEC[src.id]; this.id = src.id; this.jacks = Z.jacks; this.door = [0, 0]; this.want = [0, 0]; this.show = false;
-    const g = this.root = new THREE.Group(), m = src.scene.clone(true); g.add(m); this.ab = 0; this.heat = 0; this.s = { e: 0, a: 0, r: 0, f: 0, b: 0, l: 0 }; const parts = this.parts = {};
+    const g = this.root = new THREE.Group(), m = src.scene.clone(true); g.add(m); this.ab = 0; this.heat = 0; this.s = { e: 0, a: 0, r: 0, f: 0, b: 0, l: 0, w: 0, o: 0, ur: 0, ul: 0 }; this.tip = [...Z.tip]; const parts = this.parts = {};
     this.noz = []; this.wear = { value: 0 }; this.glowU = { value: 0 };
     const vc = (o, side = THREE.FrontSide) => lit(new THREE.MeshStandardMaterial({ vertexColors: true, side, ...o }), { jet: true, key: 'vcj' });
     const mats = {
@@ -36,7 +36,11 @@ export class Jet {
     this.red = add(0xff2010, ...Z.red); this.green = add(0x10ff60, ...Z.green); this.strobes = Z.strobe.map((p) => add(0xffffff, p[0], p[1] - .03, p[2])); this.red.material.color.multiplyScalar(6); this.green.material.color.multiplyScalar(4); for (const q of this.strobes) q.material.color.setScalar(5);
     this.lamps = jetLights([[...Z.red, RED, 5], [...Z.green, GREEN, 3.2], ...Z.strobe.map((p) => [...p, WHITE, 1.7 / Z.strobe.length, 1]), ...(Z.tail ? [[...Z.tail, WHITE, .22]] : [])]); g.add(this.lamps.mesh); this.lamps.mesh.visible = false; this.model.updateMatrixWorld(true); this.strips(); this.root.updateMatrixWorld(true); g.traverse((o) => { if (o.isMesh && o.material === mats.skin) { rest(o); this.coats.push(o); } });
     this.move = Object.entries(Z.move).map(([n, [a, by]]) => [parts[n], new THREE.Vector3(...a).normalize(), Object.entries(by)]).filter((q) => q[0]); this.doors = Object.entries(Z.bays || {}).map(([n, [a, k, i]]) => [parts[n], new THREE.Vector3(...a).normalize(), k, i]).filter((q) => q[0]);
+    if (Z.sweep) this.hang(Z.sweep);
   }
+  // wings that turn about a bolt: what sits on them goes along, and so do the lights and the place where the tips leave their trails
+  hang({ wings, ride }) { const p = this.parts, Z = this.spec; this.root.updateMatrixWorld(true); this.arms = wings.filter((n) => p[n]).map((n) => { const W = p[n]; for (const k of ride) if (p[n + k]) W.attach(p[n + k]); const at = W.getWorldPosition(new THREE.Vector3()), sd = Math.sign(at.x), i = sd < 0 ? 0 : 1; /* the red lamp is the first of the lamps, the green one the second */ return { W, at, sd, i, lamp: i ? this.green : this.red, L: new THREE.Vector3(...(i ? Z.green : Z.red)).sub(at) }; }); this.tip0 = this.arms.length && new THREE.Vector3(...Z.tip).sub(this.arms.find((q) => q.sd > 0).at); this.mist0 = this.mist.scale.x; this.swept = -1; }
+  sweep(k) { if (Math.abs(k - this.swept) < 5e-4) return; this.swept = k; const v = SW, P = this.lamps.mesh.geometry.attributes.position; for (const { W, at, sd, i, lamp, L } of this.arms) { W.quaternion.setFromAxisAngle(UP, -sd * k * this.spec.sweep.rad); lamp.position.copy(v.copy(L).applyQuaternion(W.quaternion).add(at)); P.setXYZ(i, v.x, v.y, v.z); if (sd > 0) v.copy(this.tip0).applyQuaternion(W.quaternion).add(at).toArray(this.tip); } P.needsUpdate = true; this.mist.scale.x = this.mist0 * (1 - .38 * k); }
   // formation lights: strips of pale yellow-green that glow on nose, spine and fin, laid on the skin where a ray from the side meets it
   strips() { const P = [], I = [], skin = []; this.model.traverse((o) => { if (o.isMesh && o !== this.glass) skin.push(o); });
     for (const s of [-1, 1]) { const H = cast(skin, this.spec.strips.flatMap(([y, z, len, up]) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => new THREE.Vector3(s * 7, y + b * up / 2, z + a * len / 2))), new THREE.Vector3(-s, 0, 0)); for (let i = 0; i < this.spec.strips.length; i++) { const c = H.slice(i * 4, i * 4 + 4).map((h) => { return h && [h.point.x + s * .012, h.point.y, h.point.z]; }); if (c.some((q) => !q)) continue; const k = P.length / 3; P.push(...c.flat()); I.push(k, k + 1, k + 2, k, k + 2, k + 3); } }
@@ -50,9 +54,10 @@ export class Jet {
   carry(rail, bay, two = [0, 0]) { if (this.doors.length) for (let i = 0; i < 2; i++) this.want[i] = Math.max(0, this.want[i] - 1 / 60); const p = this.parts, show = (n, v) => { if (p[n]) p[n].visible = v; }; show('aam1', rail[0] <= 0); show('aam0', rail[1] <= 0); show('agm1', !(bay.agm > 0)); for (const n of (this.bombs ||= Object.keys(p).filter((n) => /^bomb\d\d$/.test(n)))) show(n, two[n[4] === '0' ? 1 : 0] <= 0); /* bomb0x hangs on the right */ }
   open(side, t = 1.1) { if (!this.doors.length) return; if (side <= 0) { this.want[1] = t; this.door[1] = Math.max(this.door[1], .72); } if (side >= 0) { this.want[0] = t; this.door[0] = Math.max(this.door[0], .72); } }
   // 0 solid .. 1 mostly see-through (three tenths of the pixels are left). Only a number changes, so it may be called every frame; shadows are drawn elsewhere and stay whole
-  // e, a, r: pitch, roll, yaw asked for (-1..1); ab: burner 0..1; brake 0..1; load: how hard the turn is
-  pose(dt, { e = 0, a = 0, r = 0, ab = 0, brake = 0, load = 0, slow = 0 } = {}) {
+  // e, a, r: pitch, roll, yaw asked for (-1..1); ab: burner 0..1; brake 0..1; load: how hard the turn is; slow, fast: 0..1, for flaps and for wings that sweep
+  pose(dt, { e = 0, a = 0, r = 0, ab = 0, brake = 0, load = 0, slow = 0, fast = 0 } = {}) {
     const s = this.s, q = (o, ax, v) => o.quaternion.setFromAxisAngle(ax, v), k = 11; s.e = damp(s.e, e, k, dt); s.a = damp(s.a, a, k, dt); s.r = damp(s.r, r, 7, dt); s.b = damp(s.b, brake, 5, dt); s.l = damp(s.l, clamp(load * .9 + slow * .6, 0, 1), 3, dt); this.ab = damp(this.ab, ab, ab > this.ab ? 5 : 3.5, dt);
+    if (this.arms) { s.w += clamp(damp(s.w, clamp(fast, 0, 1), 2.2, dt) - s.w, -.42 * dt, .42 * dt); /* the wings take a few seconds */ const out = clamp(1 - s.w * 1.6, 0, 1); s.o = clamp(slow * .9 + load * .35, 0, 1) * out; s.o = this.o_ = damp(this.o_ || 0, s.o, 2.5, dt); s.ur = (Math.max(0, s.a) + s.b * .7) * out; s.ul = (Math.max(0, -s.a) + s.b * .7) * out; this.sweep(s.w); }
     for (const [o, ax, by] of this.move) { let v = 0; for (const [n, m] of by) v += s[n] * m; q(o, ax, v); }
     for (const [F, N, off] of this.swing) { F.quaternion.copy(N.quaternion); F.position.copy(off).applyQuaternion(N.quaternion).add(N.position); } // the flame leaves along a nozzle that swings
     if (this.doors.length) { for (let i = 0; i < 2; i++) this.door[i] = damp(this.door[i], this.show || this.want[i] > 0 ? 1 : 0, this.want[i] > 0 ? 16 : 4.5, dt); for (const [o, ax, m, i] of this.doors) q(o, ax, m * this.door[i]); }
