@@ -4,7 +4,7 @@ const INK = [.02, .021, .023], STEEL = [.16, .155, .15], AMBER = [1, .46, .06];
 const ringAt = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * 2 * PI));
 // a turret: a ring, a dome of armour, two pairs of barrels on a hinge. up is -1 when it hangs from a belly
 export const hinge = (r, up) => up * (.28 + r * .42);
-function turret(m, part, gun, [x, y, z], up, r, col, mark) {
+export function turret(m, part, gun, [x, y, z], up, r, col, mark) {
   m.on(part).use(M.metal, STEEL).rod([x, y - .7 * up, z], [x, y + .35 * up, z], r + .5, r + .3, 22); m.use(M.paint, col).skin((a, t) => [x + cos(t) * cos(a) * r, y + up * (.25 + sin(a) * r * .8), z + sin(t) * cos(a) * r], -.2, PI / 2, 6, 0, 2 * PI, 20, () => [x, y, z]);
   m.use(M.dark, INK).box(x - r * .74, y + up * hinge(r, 1) - r * .2, z - r * .99, x + r * .74, y + up * hinge(r, 1) + r * .2, z - r * .55, { bottom: true }); m.use(M.mark, mark).box(x - .5, y + up * (.6 + r * .5) - .4, z + r * .5, x + .5, y + up * (.6 + r * .5) + .4, z + r * .86, { bottom: true });
   const h = y + hinge(r, up); m.on(gun).use(M.metal, STEEL); for (const s of [-1, 1]) for (const k of [-.3, .3]) { m.rod([x + s * r * .4, h + k, z - r * .4], [x + s * r * .4, h + k, z - r - 4.2], .19, .13, 8); m.rod([x + s * r * .4, h + k, z - r - 3.6], [x + s * r * .4, h + k, z - r - 4.6], .25, .25, 8); } }

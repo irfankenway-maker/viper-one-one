@@ -8,7 +8,7 @@ const V = THREE.Vector3, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), damp 
 export function track(dt, mounts, r) {
   const { c, turn } = this, { fl } = c; Q1.copy(this.q).invert(); T1.copy(fl.p).addScaledVector(fl.vel, clamp(fl.p.distanceTo(this.p) / 900, 0, 1.6)).sub(this.p).applyQuaternion(Q1); const X = T1.x, Y = T1.y, Z = T1.z;
   for (const t of this.parts) { const d = t.d; if (d.i === undefined || this.loose[d.part]) continue; const [x, y, z, up] = mounts[d.i], a = Math.atan2(-(X - x), -(Z - z)), e = Math.atan2(Y - y, Math.hypot(X - x, Z - z)); if (t.hp > 0 && !this.done) { t.can = e * up > -.12 && e * up < 1.45; t.turret += clamp(wrap(a - t.turret), -1, 1) * Math.min(1, dt * 3.8); t.el = damp(t.el, up > 0 ? clamp(e, -.1, 1.35) : clamp(e, -1.35, .1), 5, dt); t.aim = Math.abs(wrap(a - t.turret)); } else t.el = damp(t.el, -.16 * up, 1.6, dt); turn[d.part] = [x, y, z, t.turret, 0]; turn[d.gun] = [x, y + hinge(r, up), z, 0, t.el]; } }
-const gun = (n, i, m, r, hp, p, g) => ({ id: 'gun' + i, name: n, k: 'gun', kind: 'aa', hp, r: r * 2.6, at: [m[0], m[1] + m[3] * r * .6, m[2]], part: p + i, gun: g + i, i });
+export const gun = (n, i, m, r, hp, p, g) => ({ id: 'gun' + i, name: n, k: 'gun', kind: 'aa', hp, r: r * 2.6, at: [m[0], m[1] + m[3] * r * .6, m[2]], part: p + i, gun: g + i, i });
 // ---- BROODWING: a flying wing that lets go of drones. The drones are ordinary enemies of the air: they can be locked, shot and counted
 const SIDE = (t) => t.d.at[0] < 0 ? -1 : 1;
 const carrier = {

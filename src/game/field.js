@@ -11,6 +11,8 @@ const FORM = deck(['column', 'line', 'ring', 'pairs', 'arc', 'scatter', 'wedge',
 const ODD = deck([{ o: { fuel: 3, apc: 1 }, f: 'convoy', say: 'FUEL CONVOY ON THE MOVE' }, { o: { heli: 2, tech: 1 }, f: 'pairs', say: 'PAIR OF GUNSHIPS ON THE MAP' }, { o: { sam: 1, tech: 1 }, f: 'scatter', own: 1, say: 'HIDDEN LAUNCHER ON THE MAP' }, { o: { ammo: 3, aa: 1 }, f: 'ring', say: 'AMMUNITION DUMP ON THE MAP' }]);
 // never more of a kind at a time than this: what is drawn is set aside beforehand, and too many guns or launchers would not be fair
 const LIM = { tank: 9, apc: 9, tech: 9, aa: 5, sam: 3, radar: 2, heli: 4, fuel: 5, ammo: 5, inf: 3, boat: 6 }, SWAP = ['tank', 'apc', 'tech', 'apc', 'tech', 'tank', 'aa'], FORMS = ['column', 'line', 'ring', 'pairs', 'arc', 'scatter', 'wedge', 'convoy'];
+// who drops in from above (heavies.js). The raid comes twice as often as the others: that is the one to stop for our people
+const GUESTS = ['raid', 'gnat', 'seer', 'dog', 'wisp'], BIGS = ['sovereign', 'moonliner'], GUEST = deck(['raid', 'gnat', 'seer', 'raid', 'dog', 'wisp']), BIG = deck(BIGS);
 // the same strength, other vehicles
 const remix = (o) => { const q = {}, put = (k) => { q[k] = (q[k] || 0) + 1; }; for (const [k, n] of Object.entries(o)) for (let i = 0; i < n; i++) put(/tank|apc|tech|aa/.test(k) && Math.random() < .45 ? pick(SWAP) : k); return q; };
 // where the members of a group stand: [right, ahead], about 145 m from each other
@@ -44,7 +46,7 @@ export const battle = {
     const add = (o, f, q) => { L.push({ o, f, ...q }); n += sum(o); }; for (const [, w] of s.foes.slice(1)) { const o = remix(w); while (sum(o) < 3) { const k = pick(SWAP); o[k] = (o[k] || 0) + 1; } add(o, FORM()); } const odd = Math.random() < .75 ? ODD() : null; if (odd) add({ ...odd.o }, odd.f, { say: odd.say, own: odd.own }); while (n < all) add({ ...THEME() }, FORM());
     const jets = this.jets_().reduce((q, [, k]) => q + k, 0); this.plan = { g: [{ o: main, f: 'scatter', m: 1 }, ...mix(L)], max, air: Math.max(sky ? 2 : 1, jets - 1) + (e > 1 ? 1 : 0) }; },
   // everybody takes their places. The main group is there at once, the others within half a second, one in every picture, so that nothing jerks
-  muster() { const P = this.plan; let n = 0, i = 0; while (P.g.length && (!n || n + sum(P.g[0].o) <= P.max + 1)) n += this.send(P.g.shift(), false, i++ < 4); for (let i = 0; i < 6; i++) this.feed_(); this.c.bandits(this.step_.sky ? 6 : 5, { ahead: true }); this.addT = 6; this.airT = 14; this.newsT = 0; this.few = 0; this.odd = this.jobs.odd ? 7 : 0; },
+  muster() { const P = this.plan; let n = 0, i = 0; while (P.g.length && (!n || n + sum(P.g[0].o) <= P.max + 1)) n += this.send(P.g.shift(), false, i++ < 4); for (let i = 0; i < 6; i++) this.feed_(); this.c.bandits((this.step_.sky ? 6 : 5) - (this.gst ? 2 : 0), { ahead: true }); this.addT = 6; this.airT = 14; this.newsT = 0; this.few = 0; this.odd = this.jobs.odd ? 7 : 0; },
   // a group on its way: finds it a place and lines it up. far: well away from the player. ahead: where the player is looking, so that a fight opens with a view of most of them
   send(q, far, ahead) {
     const G = this.c.ground, n = sum(q.o), f = G.f; let F = null; if (!q.m) { F = G.area({ far, ahead, smoke: G.areas.filter((A) => A.col && A.left > 0).length < 2 }); if (!F) q = { ...q, m: 1 }; else if (q.f === 'convoy') F.run = 520; }
@@ -56,18 +58,34 @@ export const battle = {
     const o = p[2] === null || p[2] === undefined || J.move ? {} : { yaw: p[2] + rnd(-.12, .12) }; if (J.move) o.move = true; if (J.own) o.own = true; G.stand(k, p[0], p[1], F, o); },
   // in every step of the fight: those on their way arrive, and gaps are filled from far away
   feed(dt) {
-    const P = this.plan, { c, r } = this; this.addT -= dt; this.airT -= dt; this.newsT -= dt; this.feed_(); if (this.jobs.odd && !this.jobs.length && (this.odd -= dt) <= 0) { this.show(this.jobs.odd); this.jobs.odd = null; } if (!P) return; let gnd = this.jobs.length, fly = 0; for (const t of c.targets) if (t.hp > 0) { if (t.u) fly++; else gnd++; }
+    const P = this.plan, { c, r } = this; this.addT -= dt; this.airT -= dt; this.newsT -= dt; this.feed_(); if (this.jobs.odd && !this.jobs.length && (this.odd -= dt) <= 0) { this.show(this.jobs.odd); this.jobs.odd = null; } if (!P) return; let gnd = this.jobs.length, fly = 0; for (const t of c.targets) if (t.hp > 0) { if (t.u) fly++; else if (!t.hv) gnd++; }
     if (P.g.length && gnd <= P.max - 4 && this.addT <= 0) { const q = P.g.shift(); this.send(q, true); this.addT = 6; if (q.say) this.odd = 2; if (this.newsT <= 0) { this.newsT = 14; r.say(q.o.heli ? 'gunship' : q.o.sam ? 'sam_new' : 'more_ground'); } }
     if (P.air > 0 && fly <= 2 && this.airT <= 0) { const n = Math.min(P.air, 2 + (Math.random() < .4 ? 1 : 0)); P.air -= n; this.airT = 14; c.bandits(n, { far: true }); if (this.newsT <= 0) { this.newsT = 14; r.say('bandits'); } } },
-  more() { return this.jobs.length + (this.plan ? this.plan.g.length + this.plan.air : 0); },
+  more() { return this.jobs.length + (this.plan ? this.plan.g.length + this.plan.air : 0) + (this.gst ? 1 : 0); },
   // is it over? Nobody has to look for the last truck, and nobody has to chase the last fighter home
   ending_(dt) {
-    const { c } = this, P = this.plan, s = this.step_, L = c.alive, G = L.filter((t) => !t.u), A = L.filter((t) => t.u), end = (this.cut ? 95 : 120) - (s.sky ? 10 : 0) + this.extra * 6 + (s.wait || 0); if (s.k === 'last') return;
+    const { c } = this, P = this.plan, s = this.step_, L = c.alive, G = L.filter((t) => !t.u && !t.hv), A = L.filter((t) => t.u), end = (this.cut ? 95 : 120) - (s.sky ? 10 : 0) + this.extra * 6 + (s.wait || 0); if (s.k === 'last') return;
     if (this.t > end && !this.tired) { this.tired = true; P.g = []; P.air = 0; for (const t of G) t.hp = Math.min(t.hp, t.max * .5); for (const t of A) if (t.idle) t.leave = 9; }
     if (this.t > end + 12 && G.length) { this.t -= 3; const t = G.reduce((a, b) => a.p.distanceToSquared(c.fl.p) > b.p.distanceToSquared(c.fl.p) ? a : b); if (!t.run) c.kill(t, 'friend'); }
-    if (P.g.length || this.jobs.length) { this.few = 0; return; } if (G.length !== this.had_) { this.had_ = G.length; this.few = Math.max(0, (this.few || 0) - 5); } if (G.length > 3) return; this.few += dt;
+    this.guests(dt, G.length); if (P.g.length || this.jobs.length) { this.few = 0; return; } if (G.length !== this.had_) { this.had_ = G.length; this.few = Math.max(0, (this.few || 0) - 5); } if (G.length > 3) return; this.few += dt;
     if (G.length && this.few > 14 && !G.some((t) => t.run)) { this.show('THE LAST OF THEM ARE FALLING BACK'); for (const t of G) c.ground.flee(t); }
     if (!G.length && A.length) { if (this.few > 9 && !s.sky) { P.air = 0; for (const t of A) if (t.idle && !t.leave) t.leave = 9; } if (this.few > (s.sky ? 60 : 32)) { P.air = 0; for (const t of A) if (!t.leave) t.leave = 9; } } },
+  // ---- somebody big comes to most fights: bombers, a gunship, a radar plane, jets no radar sees, a swarm, or a giant. Every kind turns up before one comes again.
+  // They take the place of a few vehicles and fighters, so that there is not more to draw than before
+  guestOk(k) { return GUESTS.includes(k) || BIGS.includes(k); },
+  guest_() {
+    const s = this.step_, P = this.plan; if (this.sortie.heli || this.sortie.base) return; const big = s.k !== 'last' && !s.sky && this.i > 0 && !this.giants && Math.random() < (this.cut ? .4 : .5); let k; if (big) { k = BIG(); this.giants++; } else { k = GUEST(); if (this.i === 0 && this.round < 2 && !this.gN && k === 'wisp') k = GUEST(); }
+    this.gN++; this.gst = { k, at: rnd(9, 16) }; P.max -= 4; P.air = Math.max(0, P.air - (big ? 2 : 1)); let n = P.g.reduce((q, g) => q + sum(g.o), 0); while (P.g.length > 3 && n > P.max + 5) n -= sum(P.g.pop().o); },
+  // when they come, and when they have had enough. gnd: how much is left on the ground
+  guests(dt, gnd) {
+    const { c } = this, S = c.sky; if (this.gst) { if (this.t > this.gst.at || this.t > 5 && gnd < 4) { const { k } = this.gst; this.gst = null; S.send(k); } return; } if (!S.busy || gnd || this.more()) { this.hvT = 0; return; }
+    const big = S.big.on; if (!c.alive.some((t) => t.u && !t.leave && !t.idle)) this.hvT += dt; if (this.hvT > (big ? 70 : 45) && !this.tame) { this.tame = 1; S.tire(); } if (this.hvT > (big ? 130 : 80)) { this.hvT = 0; this.tame = 0; this.show('THEY ARE TURNING BACK'); S.recall(); } },
+  // Free Play: one after the other, as often as the setting says
+  visitors(dt, how = 'few') { const S = this.c.sky; if (how === 'none') return; if (S.busy || S.wispN) { this.fBig = Math.max(this.fBig ?? 0, how === 'many' ? 7 : 24); if (how !== 'many' || !(S.since > 40)) return; } if ((this.fBig = (this.fBig ?? 14) - dt) > 0) return; this.fBig = how === 'many' ? 10 : 34; S.send(Math.random() < .28 ? BIG() : GUEST()); },
+  // what the radio and the screen say about them
+  sky_(k, what) {
+    const { r } = this; if (BIGS.includes(k)) return; const say = { in: { raid: 'ENEMY BOMBERS INBOUND', seer: 'RADAR PLANE ON THE MAP', dog: 'GUNSHIP OVER OUR PEOPLE', wisp: 'STEALTH JETS: NO LOCK FROM FAR AWAY', gnat: 'DRONE SWARM INBOUND' }, out: { raid: 'THE RAID IS BROKEN', seer: 'RADAR PLANE DOWN: THEIR AIM IS GONE', dog: 'GUNSHIP DOWN', wisp: 'NO MORE STEALTH JETS', gnat: 'SWARM DESTROYED' }, hit: { raid: 'BOMBS ON OUR PEOPLE', dog: 'THE GUNSHIP IS HITTING OUR PEOPLE' } }[what]?.[k];
+    if (say) this.show(say); if (what === 'out') r.drop('sky_'); r.say('sky_' + k + '_' + what, { force: what !== 'hit' }); },
   // what has to be kept over a pause: those on their way are counted as one more group. x: from a file, so nothing in it is trusted
   planSave() { const P = this.plan; if (!P) return null; const o = {}; for (const J of this.jobs) o[J.k] = (o[J.k] || 0) + 1; return { g: [...(this.jobs.length ? [{ o, f: 'scatter' }] : []), ...P.g], air: P.air, max: P.max }; },
   planLoad(x) {
