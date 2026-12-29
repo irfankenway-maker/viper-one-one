@@ -120,14 +120,14 @@ for k,items in L['ITEMS'].items():
         if t=='dial': CUT[k].append(('o',a[0],a[1],a[2],0,.0085)); bezel(k,*a[:3])
         elif t=='adi': CUT[k].append(('o',a[0],a[1],a[2],0,.020)); U,V_,N=fr(k); tube([at(k,a[0]+cos(t)*a[2]*1.32,a[1]+sin(t)*a[2]*1.32,.0035) for t in (np.arange(8)+.5)*pi/4],.0036,KNB,6,closed=True); bezel(k,*a[:3])
         elif t=='mfd':
-            u,v=a[:2]; CUT[k].append(('s',u,v,.106,.106,.007)); U,V_,N=fr(k)
-            for s in (-1,1): box(at(k,u+s*.0635,v),fr(k),.021,.148,.0100,DKG,.0022); box(at(k,u,v+s*.0635),fr(k),.108,.021,.0100,DKG,.0022)
+            u,v=a[:2]; z=a[3] if len(a)>3 else 1; CUT[k].append(('s',u,v,.106*z,.106*z,.007)); U,V_,N=fr(k)
+            for s in (-1,1): box(at(k,u+s*.0635*z,v),fr(k),.021*z,.148*z,.0100,DKG,.0022); box(at(k,u,v+s*.0635*z),fr(k),.108*z,.021*z,.0100,DKG,.0022)
             for i in range(5):
-                q=-.036+i*.018
+                q=(-.036+i*.018)*z
                 for s in (-1,1): 
-                    for (x,y) in ((q,s*.0635),(s*.0635,q)): box(at(k,u+x,v+y,.0098),fr(k),.0128,.0128,.0044,KEY,.0016)
+                    for (x,y) in ((q,s*.0635*z),(s*.0635*z,q)): box(at(k,u+x,v+y,.0098),fr(k),.0128*z,.0128*z,.0044,KEY,.0016)
             for sx in (-1,1):
-                for sy in (-1,1): box(at(k,u+sx*.0635,v+sy*.0635,.0098),fr(k),.0100,.0150,.0042,KEY,.0014)
+                for sy in (-1,1): box(at(k,u+sx*.0635*z,v+sy*.0635*z,.0098),fr(k),.0100*z,.0150*z,.0042,KEY,.0014)
         elif t=='tape': CUT[k].append(('s',a[0],a[1],a[2]-.006,a[3]-.006,.006)); U,V_,N=fr(k); [box(at(k,a[0]+s*(a[2]/2),a[1]),fr(k),.004,a[3]+.004,.004,DKG,.001) for s in (-1,1)]; [box(at(k,a[0],a[1]+s*(a[3]/2)),fr(k),a[2]+.004,.004,.004,DKG,.001) for s in (-1,1)]
         elif t=='hole': CUT[k].append(('s',a[0],a[1],a[2],a[3],.006)); [box(at(k,a[0]+s*(a[2]/2+.002),a[1]),fr(k),.004,a[3]+.008,.003,DKG,.001) for s in (-1,1)]; [box(at(k,a[0],a[1]+s*(a[3]/2+.002)),fr(k),a[2]+.008,.004,.003,DKG,.001) for s in (-1,1)]
         elif t=='vent': o=at(k,a[0],a[1]); lathe(o,fr(k),[(a[2]*1.2,0),(a[2]*1.2,.004),(a[2],.012),(a[2]*.8,.013),(a[2]*.62,.004),(.00001,.0)],RUB,28)
