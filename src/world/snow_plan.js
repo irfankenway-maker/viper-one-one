@@ -2,7 +2,7 @@
 import { QUAY, rand, vnoise } from './layout.js';
 import { STRIP, VILLAGE, DEPOT, SAW, SHELF, RAIL, HWY, ROADS, LANDMARKS, solids, ground, wood, roadGap, ice, kept } from './snow_layout.js';
 const r = rand(8848), rr = (a, b) => a + (b - a) * r();
-export const HOUSES = [], SHEDS = [], DOMES = [], PIERS = [], PINES = [], POSTS = [], LOGS = [], BANKS = [], CHURCH = { x: 648, z: 436, h: 41 }, MASTS = [], PORTALS = [], WRECKS = [], BUNKERS = [], FENCE = [], LIFT = [];
+export const HOUSES = [], SHEDS = [], DOMES = [], PIERS = [], POSTS = [], LOGS = [], BANKS = [], CHURCH = { x: 648, z: 436, h: 41 }, MASTS = [], PORTALS = [], WRECKS = [], BUNKERS = [], FENCE = [], LIFT = [];
 const put = (x, z, hx, hz, h, o = {}) => { solids.add({ x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz, h: QUAY + h, ...o }); };
 const shed = (x, z, w, d, h, o = {}) => { SHEDS.push({ x, z, w, d, h, s: r(), ...o }); put(x, z, w / 2, d / 2, h, o.arch ? { big: 1 } : {}); };
 // ---------- the village: chalets along two streets, a church on the square
@@ -31,7 +31,8 @@ for (const R of [[HWY.x0 + 60, 0, HWY.x1 - 60, 0, HWY.half, 1], ...ROADS.filter(
 for (let i = 0; i < 400 && WRECKS.length < 44; i++) { const x = rr(VILLAGE.x0, VILLAGE.x1), z = rr(VILLAGE.z0, VILLAGE.z1), g = roadGap(x, z); if (g > .8 && g < 3 && !solids.at(x, z, 2.5) && !WRECKS.some((w) => Math.hypot(w[0] - x, w[1] - z) < 7)) WRECKS.push([x, z, r() * 6.28, r()]); }
 // ---------- the forest: thick on the slopes, in clumps on the valley floor
 // it is planted in clumps of five: far away a clump is one shape, near by every tree is its own
-export const CLUMP = [[0, 0, 1.1], [7.2, 2.1, .84], [-3.4, 6.6, .95], [-6.3, -3.2, .78], [2.6, -7.1, .9]], CLUMPS = [];
+export const CLUMP = [[0, 0, 1.1], [7.2, 2.1, .84], [-3.4, 6.6, .95], [-6.3, -3.2, .78], [2.6, -7.1, .9]], CLUMPS = [], LONE = [];
 { const S = 23; for (let j = Math.floor(-2500 / S); j < 2700 / S; j++) for (let i = Math.floor(-3700 / S); i < 3700 / S; i++) { const x = (i + r()) * S, z = (j + r()) * S, k = wood(x, z); if (k < .25 || r() > k * .92) continue; const y = ground(x, z); if (y > 400 + 120 * vnoise(x / 200, z / 200)) continue; const e = Math.abs(ground(x + 6, z) - y) + Math.abs(ground(x, z + 6) - y); if (e > 9 || solids.at(x, z, 11)) continue; CLUMPS.push([x, y, z, r() * 6.28, 1.35 + .55 * r(), r()]); }
-  for (const [x, y, z, t, s, q] of CLUMPS) CLUMP.forEach(([a, b, h], n) => { const c = Math.cos(t), d = Math.sin(t), u = x + (a * c + b * d) * s, v = z + (b * c - a * d) * s; if (roadGap(u, v) > 3) PINES.push([u, n ? ground(u, v) : y, v, t + n * 1.7, s * h, (q + n * .21) % 1]); }); }
+  // a group stands as one piece, tilted with the ground; where it would stand on a road only its other trees are left, one by one
+  for (let i = CLUMPS.length - 1; i >= 0; i--) { const C = CLUMPS[i], [x, y, z, t, s, q] = C, c = Math.cos(t), d = Math.sin(t), P = CLUMP.map(([a, b, h], n) => [x + (a * c + b * d) * s, z + (b * c - a * d) * s, h, n]), ok = P.filter(([u, v]) => roadGap(u, v) > 3); if (ok.length < P.length) { for (const [u, v, h, n] of ok) LONE.push([u, ground(u, v), v, t + n * 1.7, s * h, (q + n * .21) % 1]); CLUMPS.splice(i, 1); } else C.push((ground(x + 9, z) - ground(x - 9, z)) / 18, (ground(x, z + 9) - ground(x, z - 9)) / 18); } }
 LANDMARKS.push({ id: 'church', x: CHURCH.x, z: CHURCH.z, r: 260 }, { id: 'viaduct', x: RAIL.x, z: 0, r: 300 });

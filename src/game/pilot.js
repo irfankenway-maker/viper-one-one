@@ -11,7 +11,7 @@ export const SKILLS = [
   { id: 'hand', b: 1, ic: 'gun', n: 'Steady hands', v: [1.15, 1.22, 1.30], t: (v) => `The cannon hits ground targets ${pc(v)} harder` },
   { id: 'first', b: 1, ic: 'bomb', n: 'First strike', v: [1.15, 1.22, 1.30], t: (v) => `After twelve seconds without a special weapon, the next one hits ${pc(v)} harder` },
   { id: 'back', b: 1, ic: 'plus', n: 'Waste nothing', v: [7, 6, 5], t: (v) => `Every ${v === 7 ? 'seventh' : v === 6 ? 'sixth' : 'fifth'} ground target you destroy brings back one special weapon` },
-  { id: 'cold', b: 2, ic: 'star', n: 'Cold blood', v: [45, 36, 28], t: (v) => `When a missile is about to reach you, time slows down for a moment. Ready again after ${v} seconds` },
+  { id: 'cold', b: 2, ic: 'star', n: 'Cold blood', v: [45, 36, 28], t: (v) => `When a missile is about to reach you, flares go out on their own, on top of the ones you fire yourself. Ready again after ${v} seconds` },
   { id: 'wind', b: 2, ic: 'heart', n: 'Second wind', v: [5, 4, 3], t: (v) => `Below 40% health, the jet starts to repair itself ${v} seconds after the last hit instead of 7` },
   { id: 'dodge', b: 2, ic: 'flare', n: 'Shake it off', v: [2, 3, 4], t: (v) => `Every missile that misses you repairs ${v}% of the jet` },
   { id: 'keep', b: 2, ic: 'eng', n: 'Energy fighter', v: [.88, .80, .72], t: (v) => `Hard turns cost you ${Math.round((1 - v) * 100)}% less speed` },

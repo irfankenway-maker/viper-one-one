@@ -17,6 +17,7 @@ export const SETS = [
   { k: 'cine', n: 'Kill camera and replay', opts: [[true, 'On'], [false, 'Off']] },
   { k: 'mb', n: 'Motion blur', slide: true, opts: [[0, 'Off'], [.25, '25%'], [.5, '50%'], [.75, '75%'], [1, '100%']] },
   { k: 'cam', n: 'Camera distance', opts: [[0, 'Near'], [.55, 'Normal'], [1, 'Far']] },
+  { k: 'hside', n: 'Helicopter stands', opts: [[1, 'On the right'], [-1, 'On the left']] },
   { k: 'shake', n: 'Camera shake', opts: [[1, 'On'], [0, 'Off']] },
   { k: 'rum', n: 'Controller rumble', opts: [[true, 'On'], [false, 'Off']] },
   { k: 'nv', n: 'Night vision colour', opts: [['green', 'Green'], ['white', 'White']] },

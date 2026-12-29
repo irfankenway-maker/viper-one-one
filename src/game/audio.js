@@ -5,7 +5,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math
 const LOUD = 330;   // metres at which an explosion of size 1 is as loud as its recording; twice as far is half as loud
 const SOUND = 343, OLD = 20, FRONTS = 64, VOICES = 26;   // m/s, seconds a sound may be under way, sounds under way, sounds heard at once
 // how many takes there are of each sound
-const TAKES = { mid: 3, huge: 3, far: 3, small: 3, msl: 2, gun: 1, gunend: 1, hit: 1, ping: 2, drop: 2, agm: 2, rkt: 3, sam: 2, flare: 2, cannon: 2, flak: 2, debris: 2, gbu: 1, cbu: 1, open: 1, swm: 2, arm: 1, thunder: 1, roll: 2 };
+const TAKES = { mid: 3, huge: 3, far: 3, small: 3, msl: 2, gun: 1, gunend: 1, hit: 1, ping: 2, drop: 2, agm: 2, rkt: 3, sam: 2, flare: 2, cannon: 2, flak: 2, debris: 2, gbu: 1, cbu: 1, open: 1, swm: 2, arm: 1, thunder: 1, roll: 2, heli: 1 };
 const OWN = { msl: ['msl', 1, .80], far: ['agm', 1.12, .85], agm: ['agm', 1, .9], lng: ['arm', 1, .95], rkt: ['rkt', 1, .62], cbu: ['cbu', 1, .7], hnt: ['msl', 1.22, .85], crz: ['agm', .74, 1] };   // our arms: sound, speed, level
 export class Audio3 {
   constructor() { this.ok = false; this.vol = .8; this.vvol = 1; this.clips = new Map(); this.muted = new URLSearchParams(location.search).has('mute'); this.fronts = []; this.near = []; this.time = 0; this.live = new Set(); this.sfx = {}; this.last = {}; }
