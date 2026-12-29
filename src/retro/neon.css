@@ -37,3 +37,6 @@ body:has(#ui .pg[data-page=pause], #ui .pg[data-page=end], #ui .pg[data-page=dow
 #ui h1 b { font-weight: 400; display: inline-block; } #load h1 b { font-weight: 400; }
 /* held upright the aircraft stands above and the menu below */
 @media (orientation: portrait) { #ui .pg.shop { background: linear-gradient(0deg, #100726f6 0, #170a34ec 58%, #1d0b3a00 78%); } #ui .pg.hgpg { background: linear-gradient(0deg, #100726f8 0, #170a34f0 66%, #1d0b3a00 84%); } }
+
+/* the colour of the flight display, shown in that colour, with a drop of its second one */
+.val .hcol { font-weight: inherit; } .val .hcol i { display: inline-block; width: .55em; height: .55em; margin-left: .45em; border-radius: 50%; vertical-align: .06em; }

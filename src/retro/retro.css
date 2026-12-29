@@ -25,3 +25,18 @@
 @keyframes mixIn { 0% { transform: translateX(-120%) rotate(-8deg); } 12%, 88% { transform: none; opacity: 1; } 100% { transform: translateX(-60%); opacity: 0; } } @keyframes reel { to { transform: rotate(-360deg); } }
 .tapebtn { width: 44px; height: 44px; right: calc(10px + env(safe-area-inset-right)); top: 100px; border: 0; background: none; opacity: .85; } .dark .tapebtn { top: 146px; } @media (orientation: portrait) { #mix { top: calc(120px + env(safe-area-inset-top)); } }
 @media (prefers-reduced-motion: reduce) { #mix, #mix .cas i { animation: none; } }
+/* the title as you arrive over the target */
+#card { position: fixed; left: calc(3vw + env(safe-area-inset-left, 0px)); top: 21vh; z-index: 6; pointer-events: none; animation: cardout .55s 3.6s ease-in both; }
+#card[hidden] { display: none; }
+#card h3 { margin: 0; font: 400 min(6.4vw, 11vh)/.88 'Saira Stencil One', sans-serif; letter-spacing: .01em; transform: skewX(-7deg); transform-origin: 0 100%; }
+#card h3 span { display: block; animation: cardin .5s .30s cubic-bezier(.1, .9, .2, 1) both; background: inherit; -webkit-background-clip: text; background-clip: text; }
+#card h3 span + span { animation-delay: .42s; }
+#card p { margin: -.12em 0 0 .5em; font: 400 min(3.6vw, 6.4vh)/1.2 Yellowtail, cursive; color: #ffd3ec; text-shadow: 0 0 .12em #ff3fa4, 0 0 .5em #ff3fa4, 0 .05em .1em #14041f; transform: rotate(-3deg); animation: cardneon .9s .8s steps(1) both; }
+#card small { display: block; margin: .7em 0 0 .3em; font: 400 min(1.9vw, 20px)/1 VT323, monospace; letter-spacing: .1em; color: #fff; text-shadow: 0 1px 3px #000; white-space: pre; animation: cardneon .3s 1.2s both; }
+#card i { position: absolute; left: -4vw; top: 44%; width: 62vw; height: 2px; background: linear-gradient(90deg, #fff, #7fe9ff 40%, #7fe9ff00); animation: cardline .7s .25s ease-out both; }
+@keyframes cardin { from { transform: translateX(-70vw) scaleX(1.6); } }
+@keyframes cardout { to { transform: translateX(-60vw); opacity: 0; } }
+@keyframes cardline { 0% { transform: translateX(-60vw); opacity: 1; } 100% { transform: translateX(80vw); opacity: 0; } }
+@keyframes cardneon { 0%, 12% { opacity: 0; } 14%, 22% { opacity: 1; } 24%, 38% { opacity: .15; } 40%, 100% { opacity: 1; } }
+@media (orientation: portrait) { #card { top: 24vh; } #card h3 { font-size: 13vw; } #card p { font-size: 7.4vw; } #card small { font-size: 15px; } #card i { width: 100vw; } }
+@media (prefers-reduced-motion: reduce) { #card, #card * { animation-duration: .01s !important; } #card { animation-delay: 4s; } #card i { display: none; } }
