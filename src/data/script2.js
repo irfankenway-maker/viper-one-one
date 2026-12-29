@@ -360,6 +360,7 @@ V: That one went right through! Still flying. Somehow.
 S: Viper, your signal dropped! | V: Not today, Skywatch. I have plans.
 V: Lights are out, wings are on. I will take it.
 V: I saw my whole life. It needs better food.
+V: Still here. Good. I promised somebody I would be.
 # area
 S: That street is clear, Viper. The rest are further down.
 S: Good, that corner is quiet. Next one is on your radar.
@@ -371,19 +372,28 @@ H: Our street is clear! Go help the others!
 H: Man down! We have people down here!
 J: I lost a squad. Viper, we need help!
 M: Our guards are down! There is nobody at the gate!
+H: Man down! | V: I see you, Hammer. Nobody touches you while I am up here.
+J: We lost people, Viper. | V: I know. I am staying right here with you.
+M: We lost a guard. | V: Give me the name later, Mercy. I want to remember it.
 # saved_medic
 S: All ambulances accounted for.
 H: Drivers are fine. Shaken, but fine.
+V: Drive safe, all of you. I mean it.
+S: Every ambulance is through. | V: Then today was a good day.
 # saved_camp
 S: The camp is safe.
 M: Everyone in the tents is all right.
 N: Post is standing. So are we.
 J: The people at the ramp are safe.
+M: They are all right, Viper. Every one of them. | V: Thank you. I needed to hear that.
+V: Is everybody all right down there? Count them twice for me.
 # saved_post
 J: Control room is untouched. Nearly.
 S: The station is still on the grid.
+J: All of my people are standing. | V: That is the only score I keep.
 # saved_cargo
 T: Wheels up! Thank you, Viper!
+T: We are up! The kids are waving at you! | V: I see them. I am waving back.
 # more_ground
 S: More vehicles joining the fight.
 S: New group, Viper. Same road.
@@ -473,6 +483,16 @@ S: Hammer asked me to add your drinks up. I ran out of page. | V: Put it on the 
 S: Somebody has to say it. You are good at this. | V: Say it again. Slower. | S: No.
 V: Nice view up here. Shame about everything in it.
 S: Stand by, Viper. Working on the next one. | V: No rush. They are only shooting at me.
+S: You gave your leave days to the ground crew again. | V: They have kids. I have a jet.
+S: The mess says you never finish your dinner. | V: There is a dog behind the hangar. He has a big appetite.
+S: Somebody left boots outside the medics' tent, Viper. New ones. | V: Strange. It must be the boot fairy. | S: In your handwriting. | V: He has terrible handwriting.
+S: Why do you always leave last, Viper? | V: Somebody has to turn the lights off. | S: That is not why. | V: No. It is not.
+V: Skywatch, did you sleep? | S: I am fine, Viper. | V: That is not what I asked. I will be quiet for ten minutes. Close your eyes.
+V: Skywatch, put me down for the early shift. The new kid needs a morning off. | S: You flew all night. | V: So I am already awake.
+S: A little girl sent you a drawing. You have three wings. | V: Then I need another wing. That one goes in the cockpit.
+S: Do you ever get used to it, Viper? | V: No. The day I do, take my keys away.
+V: Skywatch, that boy who lost his brother last week. Is he eating? | S: He is now. Somebody sat with him all evening. | V: Good. Do not say who.
+S: You are nicer than you let on, Viper. | V: Keep that off the open channel.
 # idle_fight
 ?foes S: Targets remain, Viper. Do not let them settle.
 ?hammer H: Still taking fire here, Viper!

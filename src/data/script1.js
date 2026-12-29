@@ -39,6 +39,7 @@ S: Viper One-One, this one will not end today. | V: It did not end yesterday eit
 S: All stations, Viper One-One is starting a long day. Give this pilot everything you have. | V: Start with breakfast.
 S: Good morning, Viper. Year thirty-one, same war. | V: Let us see if they fixed the ending.
 S: They have a new plan to finish this war, Viper. | V: What is it? | S: You. | V: Oh, that poor plan.
+S: You could sit this one out, Viper. You have earned it. | V: Then somebody else has to go. Start the engine.
 # war_on
 S: Rearmed, refuelled, and straight back out. How are you holding up, Viper? | V: Jet is good. I am good. The coffee fought back.
 S: They are pulling crews from the north to stop you, Viper. | V: That is a compliment. I will send flowers.
@@ -48,6 +49,8 @@ S: Turnaround was nine minutes. Somebody down there likes you. | V: They like it
 S: We took that sector back, Viper. For the sixty-second time. | V: We should get a loyalty card.
 S: You were asleep for eleven minutes. | V: I dreamed I was filling in a form. Get me out of here.
 S: Command calls you an asset, Viper. | V: What did they call me yesterday? | S: Overdue.
+S: They offered you a desk, Viper. Safe and warm. | V: Does it come with Hammer's people? | S: No. | V: Then no.
+S: The medal came with money this time. Where did it go? | V: Mercy needed blankets. I needed closet space.
 # war_deep
 S: Viper, nobody has stayed up this long. Nobody. | V: Then somebody write it down. Spell it right this time.
 S: They have a price on your tail number now. | V: How much? | S: More than the jet. | V: I am flattered. The jet is hurt.
@@ -56,6 +59,9 @@ S: I stopped counting your missions, One-One. | V: So did I. Point me at the nex
 S: One-One, there used to be four of you on this frequency. | V: There still are. I just do all the talking.
 S: The glasses, Viper. Whose are they? | V: A friend's. I am giving them back when it is over. | S: Copy, One-One. Come home, then.
 S: Get some rest after this one. That is an order. | V: Yes, Captain. | S: You have never called me that. | V: I must be tired.
+V: Skywatch, if I do not make it back, feed the dog. | S: Feed him yourself, Viper. Come home.
+S: You remember all of their names, do you not? | V: Every one. Somebody should.
+S: You are allowed to be tired, One-One. | V: When they are safe. Then I will be very good at it.
 # round
 S: Intelligence says they brought in better crews. | V: Did we? | S: We brought you again.
 S: They have learned from last time, Viper. More guns, and quicker hands. | V: So have I. I learned nothing, but quicker.
@@ -186,18 +192,22 @@ S: Atlas is away and climbing. You did it, Viper. | J: Best thing I ever saw. No
 S: Viper One-One, Skywatch. Convoy delivered, road open, sky empty. Come home. | V: On my way. Keep the lights on.
 H: Viper, Hammer. Every ambulance made it. Drinks are on me until I am very old. | V: I will hold you to that.
 H: Viper, that is one more drink we owe you. | V: How many is that? | H: We stopped at two hundred. It was hurting morale. | S: Come home, Viper.
+H: One of the drivers named her baby after you, Viper. | V: She named a baby One-One? | H: She named him Viper. | V: That poor, wonderful kid.
 # win_port
 N: Anchor to Viper. The harbor belongs to us. If you ever need a fishing boat, just ask. | V: I might take you up on that.
 S: That was their whole supply, Viper. Return to base, and enjoy the smoke on the way. | V: Viper, heading home.
 N: Viper, about that fishing boat. | V: Anchor, I have a jet. | N: Can you fish from it? | V: Let me think about it.
+N: You took the long way around those houses, Viper. It nearly cost you. | V: People live there, Anchor.
 # win_power
 J: Lights on in every window, Viper. Come and look some time. | V: I am looking right now.
 S: No radar, no launchers, full power. A perfect night. Come home, Viper.
 S: Lights on all over the city. | V: You are welcome, city. Now I can find the kitchen. | S: Come home, Viper.
+J: The hospital never lost power. Not for a second. | V: That is the only light I was watching, Sentry.
 # win_stadium
 M: Viper, from everyone in the tents. We do not even know your name. | V: You know my call sign. That will do.
 S: Mercy is safe, Viper. Bring that jet home before something falls off it. | V: Something already did.
 M: Everyone is safe, Viper. What is your name? We want to thank you properly. | V: It is... oh, look at the time. | S: Come home, Viper.
+M: You did not make one joke today, Viper. | V: They were scared, Mercy. How are they now? | M: Asleep. All of them. | V: Good. I will fly home quietly.
 # win_rail
 S: The yard is gone, and so is their ace. That is a good night by any measure. Come home. | V: Viper is on the way.
 V: Skywatch, Viper. Yard destroyed, sky clear. | S: They will be sweeping that up until spring. Well done.
@@ -206,8 +216,10 @@ S: They heard that yard go up in three countries, Viper. | V: Did they like it? 
 S: Viper One-One, a transport full of people is over the sea because of you. Return to base. | V: Best cargo there is.
 T: Viper, Atlas Nine. The kids want to know what kind of plane that was. | V: Tell them it was a loud one.
 T: Atlas Nine, wheels up, everyone aboard. That really was the last flight. | V: See you Thursday, Atlas. | T: See you Thursday.
+T: One of the kids left a teddy bear on the ramp, Viper. | V: Tell them I will go back for it. | S: Viper. | V: I promised, Skywatch.
 # win
 S: Viper One-One, Skywatch. All tasking complete. Return to base. | V: Copy. Coming home.
+S: All done, Viper. Everybody goes home tonight. | V: Then so can I.
 # loss_bridge
 S: We lost the ambulances, Viper. All of them. Come home. | V: Copy. I should have been faster.
 # loss_port
@@ -222,6 +234,7 @@ S: They overran the forward post. The attack is off, Viper. Return to base. | V:
 S: Atlas is burning on the runway. Break off, Viper. There is nothing more you can do. | V: They were so close.
 # loss
 S: Mission failed, Viper. Return to base.
+V: Tell them I am sorry. Tell them I am coming back.
 # ace_in
 S: Viper, that lone contact is moving. Fast. Straight at you. | W: So you are the one who burns my friends. I am Wraith. Look at me. | V: I see you, Wraith.
 W: Viper One-One. I have waited all night for you to be alone. | S: That is Wraith. Eleven kills this month. | V: Then it ends at eleven.
@@ -266,6 +279,7 @@ W: So this is how it feels. Fly well, Viper. | V: You too, Wraith. You too.
 S: Wraith is going down! Wraith is going down! | V: That was the best pilot I ever fought.
 W: Tell them. Tell them it took you a whole night. | V: I will tell them.
 S: Wraith is going down. I see a parachute. | V: Good. The next one would have been so dull.
+S: Wraith is down. I see a parachute. | V: Send a boat, Skywatch. | S: For Wraith? | V: The water is cold for everybody.
 # ace_out
 S: Sky is empty, Viper. Truly empty. | V: Then I am coming down off the ceiling.
 V: Skywatch, Viper. Wraith is finished. | S: I have been listening. We all have.
@@ -661,6 +675,7 @@ S: The road to Velm is open from end to end.
 M: Everybody is on the road, Viper. Everybody. | V: That is the best thing I have heard all day.
 S: The bell in Velm is ringing. Come home, Viper. | V: I hear it. Heading back.
 M: The road is open. The road is open, Viper. | V: Then drive, Mercy. I will carry the jokes. | S: Come home, Viper.
+V: Mercy, is anybody cold down there? | M: We are short of blankets. | V: There will be a crate at your door tonight. Do not ask where I got it.
 # loss_whiteroad
 S: We have lost the people in Velm. Break off, Viper. | V: I was right there. I was right above them.
 # hi_thinair
