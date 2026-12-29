@@ -11,11 +11,11 @@ for (const a of HARMS) ARM[a.id] = a;
 export const HFLY = { hyd: { shape: 'rkt', top: 560, rate: 0, life: 4.5, lit: .02, trail: [.16, 1.3, 1.3, 7] }, hlf: { shape: 'agm', top: 430, rate: 3, life: 8, lit: .10, trail: [.26, 2.2, 2.6, 7] }, stg: { shape: 'msl', top: 620, rate: 3.6, life: 6, lit: .10, trail: [.24, 1.7, 2.3, 7] } };
 export const HBURN = { hyd: [.8, 2.6, .12, 1.3], hlf: [1.0, 3.4, .20, 1.7], stg: [1.4, 3.6, .17, 1.7] };
 // what 30 mm rounds do to each kind
-const HARD = { tank: .26, apc: .62, aa: .8, sam: .8, boat: .7, heli: .72 };
+const HARD = { tank: .26, apc: .62, aa: .8, sam: .8, boat: .7, heli: .72, nest: .46 };
 export const gunner = {
   // stores and gun as they are at the start of a flight
   stock() { this.loadout = HARMS.map((a) => a.id); this.ammo = {}; this.fill = {}; for (const a of HARMS) { this.ammo[a.id] = a.max; this.bay[a.id] = 0; this.fill[a.id] = 0; } this.dry = false; this.sp = this.pick = 0; this.heat = 0; this.hotGun = false; this.shotT = 0; this.nth = 0; this.flareT = 0; this.stunts = 0; this.gunV = 0; },
-  crew(on) { this.heli = !!on; if (on) this.stock(); },
+  crew(on) { this.heli = !!on; this.riders = 0; this.board = null; if (on) this.stock(); },
   // how far a point is from the cross, seen by the eye, in radians
   off_(p) { const f = this.fl; return T4.subVectors(p, f.eye || f.p).normalize().angleTo(this.chase.ray || f.f); },
   // where to shoot so that it arrives together with the target
