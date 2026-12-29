@@ -49,7 +49,7 @@ export class Jet {
   night(on) { this.strip.visible = this.lamps.mesh.visible = on; }
   // what has just been fired is gone from its rail until the next one is ready
   // doors: a jet that carries everything inside opens them when it fires, and closes them a second later
-  carry(rail, bay) { if (this.doors.length) for (let i = 0; i < 2; i++) this.want[i] = Math.max(0, this.want[i] - 1 / 60); const p = this.parts, show = (n, v) => { if (p[n]) p[n].visible = v; }; show('aam1', rail[0] <= 0); show('aam0', rail[1] <= 0); show('agm1', !(bay.agm > 0)); for (const n of ['bomb00', 'bomb01', 'bomb10']) show(n, !(bay.bomb > 0)); }
+  carry(rail, bay, two = [0, 0]) { if (this.doors.length) for (let i = 0; i < 2; i++) this.want[i] = Math.max(0, this.want[i] - 1 / 60); const p = this.parts, show = (n, v) => { if (p[n]) p[n].visible = v; }; show('aam1', rail[0] <= 0); show('aam0', rail[1] <= 0); show('agm1', !(bay.agm > 0)); for (const n of (this.bombs ||= Object.keys(p).filter((n) => /^bomb\d\d$/.test(n)))) show(n, two[n[4] === '0' ? 1 : 0] <= 0); /* bomb0x hangs on the right */ }
   open(side, t = 1.1) { if (!this.doors.length) return; if (side <= 0) { this.want[1] = t; this.door[1] = Math.max(this.door[1], .72); } if (side >= 0) { this.want[0] = t; this.door[0] = Math.max(this.door[0], .72); } }
   // 0 solid .. 1 mostly see-through (three tenths of the pixels are left). Only a number changes, so it may be called every frame; shadows are drawn elsewhere and stay whole
   fade(k) { this.fadeU.value = clamp(k, 0, 1); if (k > 0) this.root.getWorldPosition(this.fadeAt.value); }
