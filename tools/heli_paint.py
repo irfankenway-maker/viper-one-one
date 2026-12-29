@@ -1,6 +1,6 @@
 # What both helicopters' paint has in common: the baked places, noise, seams and rivets, lettering, saving. Used by paint_apache.py and paint_gunship.py.
 import bpy, sys, os, numpy as np
-src, out, N, NAME = sys.argv[sys.argv.index('--') + 1:][:4]; N = int(N); P = np.load(src + '/pos.npy', mmap_mode='r'); st = P.shape[0] // N; P = np.asarray(P[::st, ::st]); S0, ZO = dict(apache=(4.90, -2.05), gunship=(5.90, -2.30))[NAME]; F4 = np.float32
+src, out, N, NAME = sys.argv[sys.argv.index('--') + 1:][:4]; N = int(N); P = np.load(src + '/pos.npy', mmap_mode='r'); st = P.shape[0] // N; P = np.asarray(P[::st, ::st]); S0, ZO = dict(apache=(4.90, -2.05), gunship=(5.90, -2.30), mi24=(5.70, -2.10), ah1z=(4.60, -1.95))[NAME]; F4 = np.float32
 x, s, z = P[..., 0].astype(F4), (S0 - P[..., 1]).astype(F4), (P[..., 2] - ZO).astype(F4); ok = P[..., 0] > -24.5; ax = np.abs(x); k0 = N / 2048
 def up(a): k = N // a.shape[0]; return np.repeat(np.repeat(a, k, 0), k, 1).astype(F4) if k > 1 else a[::a.shape[0] // N, ::a.shape[0] // N].astype(F4)
 def blur(a, r):                                                                             # soft in both directions, without any other library
