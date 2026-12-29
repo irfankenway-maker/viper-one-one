@@ -1,7 +1,7 @@
 // The soundtrack: picks a track for what is happening, fades between them, dips while the radio talks. Files load only when needed.
 import LOOPS from './loops.json';
-export const TRACKS = [['menu', 'First Light Over Merrin', 'Main menu'], ['ground', 'Danger Close', 'Ground attack'], ['ground2', 'Steel on the Water', 'Ground attack'], ['air', 'Merge', 'Dogfight'], ['air2', 'Contrails', 'Dogfight'], ['ace', 'Wraith', 'Enemy ace'], ['last', 'Hold the Line', 'Last stand'], ['calm', 'High Cover', 'Quiet sky']];
-const MOOD = { menu: ['menu'], ground: ['ground', 'ground2'], air: ['air', 'air2'], ace: ['ace'], last: ['last'], calm: ['calm'] };
+export const TRACKS = [['retro_menu', 'Runway at First Light', 'Main menu'], ['retro_air', 'Burner Lit', 'Dogfight'], ['retro_air2', 'Mach One Hearts', 'Dogfight'], ['retro_ground', 'Treetop Heroes', 'Ground attack'], ['retro_ground2', 'Iron and Neon', 'Ground attack'], ['retro_ace', 'One More Turn', 'Enemy ace'], ['retro_last', 'Fuel for One More', 'Last stand'], ['retro_calm', 'Sunset Patrol', 'Quiet sky']];
+const MOOD = { menu: ['retro_menu'], ground: ['retro_ground', 'retro_ground2'], air: ['retro_air', 'retro_air2'], ace: ['retro_ace'], last: ['retro_last'], calm: ['retro_calm'] };
 export class Music {
   constructor(audio, radio) { this.a = audio; this.radio = radio; this.on = true; this.vol = .7; this.buf = new Map(); this.cur = null; this.mood = null; this.want = null; this.wantT = 0; this.held = 0; this.prev = null; this.pick = null; this.level = 0; this.log = []; }
   volume(v) { this.vol = v; this.on = v > 0; if (!this.on) this.stop(.4); else if (this.cur) this.apply(.15); }
