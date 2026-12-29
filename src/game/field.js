@@ -71,7 +71,7 @@ export const battle = {
   // what has to be kept over a pause: those on their way are counted as one more group. x: from a file, so nothing in it is trusted
   planSave() { const P = this.plan; if (!P) return null; const o = {}; for (const J of this.jobs) o[J.k] = (o[J.k] || 0) + 1; return { g: [...(this.jobs.length ? [{ o, f: 'scatter' }] : []), ...P.g], air: P.air, max: P.max }; },
   planLoad(x) {
-    this.jobs = []; this.addT = this.airT = 4; this.newsT = this.few = this.odd = 0; const s = this.step_; this.plan = null; if (this.state !== 'fight' || this.sortie.base || this.kind !== 'ground' || !s.foes) return; const num = (v, a, b) => Number.isFinite(v) ? clamp(Math.floor(v), a, b) : a;
+    this.jobs = []; this.addT = this.airT = 4; this.newsT = this.few = this.odd = 0; const s = this.step_; this.plan = null; if (this.state !== 'fight' || this.sortie.base || this.sortie.heli || this.kind !== 'ground' || !s.foes) return; const num = (v, a, b) => Number.isFinite(v) ? clamp(Math.floor(v), a, b) : a;
     if (x && Array.isArray(x.g)) this.plan = { g: x.g.slice(0, 12).filter((q) => q && q.o && typeof q.o === 'object').map((q) => ({ o: Object.fromEntries(Object.entries(q.o).filter(([k]) => LIM[k]).map(([k, n]) => [k, num(n, 0, 6)])), f: FORMS.includes(q.f) ? q.f : 'scatter', own: q.own ? 1 : undefined, say: typeof q.say === 'string' ? q.say.slice(0, 40) : undefined })).filter((q) => sum(q.o) > 0), air: num(x.air, 0, 6), max: num(x.max, 8, 20) };
     else this.plan = { g: s.foes.slice(this.w).map(([, o]) => ({ o: { ...o }, f: FORM() })), air: Math.max(0, this.jets_().length - this.jet), max: 20 }; },
   // Free Play: a few groups made up on the spot
