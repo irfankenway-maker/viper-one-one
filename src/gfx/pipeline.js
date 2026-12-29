@@ -113,7 +113,7 @@ void main() {
   float r = length((uv_ - .5) * vec2(1., .82)); c = mix(vec3(dot(c, vec3(.33))), c, 1. - tunnel * .7); c *= 1. - tunnel * smoothstep(.72 - tunnel * .62, .86 - tunnel * .30, r * 1.35); c = mix(c, vec3(.55, .02, .01) * l * 2., red * smoothstep(.2, .75, r)); c *= 1. - dark;
   c = pow(c, vec3(1. / 2.2)); float n = fract(sin(dot(gl_FragCoord.xy + grain, vec2(12.9898, 78.233))) * 43758.5453) - .5; c += n * .018; /* always there: it keeps soft skies from showing steps */
   if (film > 0.) { // film grain: strongest in the middle tones, twenty-four pictures a second, as fine as film whatever the size of the screen
-    vec2 q = floor(gl_FragCoord.xy * min(1., 900. * spx.y)) + vec2(filmT * 37., filmT * 71.); vec3 a = fract(vec3(q.xyx) * vec3(.1031, .1030, .0973)); a += dot(a, a.yzx + 33.33); vec3 g = fract((a.xxy + a.yzz) * a.zyx) - .5; float y = clamp(dot(c, vec3(.3, .6, .1)), 0., 1.); c += (g.x * .8 + g * .35) * film * .062 * (.30 + 2.4 * y * (1. - y)) ; c = mix(c, c * .965 + vec3(.022, .014, .020), film * .8); /* blacks of an old print are never quite black */ } gl_FragColor = vec4(c, 1.);
+    vec2 q = floor(gl_FragCoord.xy * min(1., 900. * spx.y)) + vec2(filmT * 37., filmT * 71.); vec3 a = fract(vec3(q.xyx) * vec3(.1031, .1030, .0973)); a += dot(a, a.yzx + 33.33); vec3 g = fract((a.xxy + a.yzz) * a.zyx) - .5; float y = clamp(dot(c, vec3(.3, .6, .1)), 0., 1.); c += (g.x * .8 + g * .35) * film * .050 * (.30 + 2.4 * y * (1. - y)) ; c = mix(c, c * .965 + vec3(.022, .014, .020), film * .8); /* blacks of an old print are never quite black */ } gl_FragColor = vec4(c, 1.);
 }`;
 const RV = new THREE.Vector3();
 // The goggles' automatic gain: one pixel that follows how much bright light falls in, quick to close and slow to open

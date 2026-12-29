@@ -50,6 +50,7 @@ const K = [
   ['Look around', 'Right stick', '', 'Drag on the right side'],
   ['Cockpit', '{view}', 'V', 'The eye button'],
   ['Night vision, at night and dusk', '{nv}', 'N', 'The goggles button'],
+  ["Next song on Viper's mixtape", '{nv} by day, or hold it at night', 'M', 'The cassette button'],
   ['Pause', 'Menu button', 'Esc', 'The pause button'],
 ];
 export const KEYS = (kind) => { const n = kind === 'pad' ? 1 : kind === 'touch' ? 3 : 2; return `<table>${K.filter((r) => r[n]).map((r) => `<tr><td>${r[0]}</td><td>${say(r[n])}</td></tr>`).join('')}</table>`; };
