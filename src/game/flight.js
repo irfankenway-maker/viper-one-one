@@ -1,6 +1,7 @@
 // How the jet flies. Quick and forgiving, but it has weight: hard turns eat speed, the nose lags a little, the burner kicks.
 import * as THREE from 'three'; import { top, solids, coast, ground, QUAY, HALF, BR, deckAt } from '../world/layout.js';
 import { helo, over } from './helo.js';
+import { Sway } from '../models/sway.js';
 const V = THREE.Vector3, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), D = Math.PI / 180;
 export const F = { cruise: 225, min: 95, max: 430, burner: 560, pitch: 50 * D, push: 30 * D, roll: 190 * D, yaw: 13 * D, hiG: 1.75, turn: 40 * D, back: 25 };
 // the highest thing under a point, the bridge included
@@ -43,13 +44,13 @@ const DQ = new THREE.Quaternion(), E3 = new THREE.Euler(), TV = new V();
 // the player's own cockpit zoom: 1 is the usual view, more is closer
 export const near = (fov, z = 1) => z === 1 ? fov : Math.atan(Math.tan(fov * Math.PI / 360) / z) * 360 / Math.PI;
 export class Chase {
-  constructor(cam) { this.cam = cam; this.size = 1; /* a wider jet is watched from further away */ this.q = new THREE.Quaternion(); this.d = 13; this.fov = 58; this.shake = 0; this.inside = false; this.lx = 0; this.ly = 0; this.t = 0; this.jolt = 0; this.hold = this.strike = this.peek = 0; this.wq = new THREE.Quaternion(); this.first = true; }
+  constructor(cam) { this.cam = cam; this.size = 1; /* a wider jet is watched from further away */ this.q = new THREE.Quaternion(); this.d = 13; this.fov = 58; this.shake = 0; this.inside = false; this.lx = 0; this.ly = 0; this.t = 0; this.jolt = 0; this.hold = this.strike = this.peek = 0; this.wq = new THREE.Quaternion(); this.first = true; this.sway = new Sway(); }
   update(dt, fl, s, target, o = {}) {
     if (fl.heli) return this.over(dt, fl, s, target);
     this.t += dt; const cam = this.cam, Q = this.q; if (this.first) { Q.copy(fl.q); this.first = false; } Q.slerp(fl.q, 1 - Math.exp(-dt * (4.6 + fl.load * 1.6))); 
     this.lx = damp(this.lx, (s.lx || 0) * 2.4, 7, dt); this.ly = damp(this.ly, (s.ly || 0) * 1.1, 7, dt); const low = clamp(1 - fl.agl / 90, 0, 1) * clamp((fl.v - 190) / 200, 0, 1); this.jolt = Math.max(0, this.jolt - dt * 1.7); if (this.calm > 0) { this.calm -= dt; this.jolt = 0; } const sh = low * .16 + this.jolt * this.jolt * 1.1 + fl.kick * .10 + clamp(fl.g - 6, 0, 4) * .022, t = this.t; const nx = Math.sin(t * 47) * .6 + Math.sin(t * 71.3 + 1) * .4, ny = Math.sin(t * 53.7 + 2) * .6 + Math.sin(t * 83.1) * .4;
     this.hold = damp(this.hold, target ? 1 : 0, 6, dt); this.fov = damp(this.fov, 57 + fl.ab * 6 + fl.kick * 3 + clamp((fl.v - 300) / 300, 0, 1) * 5, 3, dt); const wide = clamp((cam.aspect - 1.3) / 1, 0, 1);
-    if (this.inside) { const e = EV.set(0, 0, 0); cam.position.copy(fl.p).addScaledVector(fl.u, 1.20).addScaledVector(fl.f, 4.25); WQ.copy(fl.q); } else { this.zoom = damp(this.zoom ?? this.far ?? .55, this.far ?? .55, 4, dt); this.d = damp(this.d, 12.5 + this.zoom * 3.8 + (this.strike || 0) * 1.4 - wide_(cam) * .3 + clamp(10.2 / cam.aspect - 11.6, 0, 16) /* upright phone: far enough for both wingtips */ + fl.ab * (.5 + this.zoom * 1.5) + fl.kick * 1.1 - fl.brake * 1 - clamp(fl.g - 4, 0, 4.5) * .3 /* far: 0 near, .55 normal, 1 far, from the settings */, 2.6, dt); WQ.copy(Q); }
+    if (this.inside) { this.sway.step(dt, fl); cam.position.copy(fl.p).addScaledVector(fl.u, 1.20).addScaledVector(fl.f, 4.25); WQ.copy(fl.q); } else { this.sway.rest(); this.zoom = damp(this.zoom ?? this.far ?? .55, this.far ?? .55, 4, dt); this.d = damp(this.d, 12.5 + this.zoom * 3.8 + (this.strike || 0) * 1.4 - wide_(cam) * .3 + clamp(10.2 / cam.aspect - 11.6, 0, 16) /* upright phone: far enough for both wingtips */ + fl.ab * (.5 + this.zoom * 1.5) + fl.kick * 1.1 - fl.brake * 1 - clamp(fl.g - 4, 0, 4.5) * .3 /* far: 0 near, .55 normal, 1 far, from the settings */, 2.6, dt); WQ.copy(Q); }
     if (fl.assist && !this.inside) { DV.set(0, 0, -1).applyQuaternion(WQ); if (Math.abs(DV.y) < .97) { M4.lookAt(OV.set(0, 0, 0), DV, UPV); TQ.setFromRotationMatrix(M4); WQ.slerp(TQ, .42 * (1 - Math.abs(DV.y) ** 6) * (1 - (fl.loopK || 0))); } }
     if (this.lx || this.ly) WQ.multiply(LQ.setFromEuler(E3.set(-this.ly, -this.lx, 0, 'YXZ')));
     if (this.hold > .01 && (target || this.last)) { if (target) this.last = (this.last || new V()).copy(target); DV.copy(this.last).sub(fl.p).normalize(); UV.copy(this.inside ? fl.u : UPV); M4.lookAt(OV.set(0, 0, 0), DV, UV); TQ.setFromRotationMatrix(M4); WQ.slerp(TQ, this.hold); }
@@ -58,5 +59,5 @@ export class Chase {
     cam.quaternion.copy(WQ); /* in the cockpit the eye is tipped down just enough that the middle of the glass display (HUDG in pit_layout.js: 4.4 degrees above the eye to 11.8 below) is the middle of the picture. The right stick looks down at the rest */ if (this.inside) cam.quaternion.multiply(LQ.setFromEuler(E3.set(-.065 * (1 - this.hold), 0, 0))); else cam.quaternion.multiply(LQ.setFromEuler(E3.set(cam.aspect < .8 ? -.12 : (.065 - (this.zoom || 0) * .09) * (1 - this.strike) * (1 - this.hold) * (1 - this.peek), 0, 0))); cam.quaternion.multiply(LQ.setFromEuler(E3.set(ny * sh * .035, nx * sh * .035, nx * sh * .02))); cam.position.addScaledVector(UV.set(0, 1, 0).applyQuaternion(WQ), ny * sh * .35); cam.fov = this.inside ? near(this.fov + 2 - wide * 3, this.pz) : this.fov - wide * 3; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); this.sh = sh; }
 }
 const wide_ = (cam) => clamp((cam.aspect - 1.6) / .6, 0, 1);
-const WQ = new THREE.Quaternion(), LQ = new THREE.Quaternion(), TQ = new THREE.Quaternion(), M4 = new THREE.Matrix4(), DV = new V(), UV = new V(), OV = new V(), EV = new V(), UPV = new V(0, 1, 0);
+const WQ = new THREE.Quaternion(), LQ = new THREE.Quaternion(), TQ = new THREE.Quaternion(), M4 = new THREE.Matrix4(), DV = new V(), UV = new V(), OV = new V(), UPV = new V(0, 1, 0);
 Object.assign(Flight.prototype, helo); Object.assign(Chase.prototype, over);
