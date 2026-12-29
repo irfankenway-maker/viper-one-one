@@ -16,6 +16,7 @@ export const SETS = [
   { k: 'war', n: 'Battle around you', opts: [[.25, 'Quiet'], [.5, 'Normal'], [1, 'Full']] },
   { k: 'cine', n: 'Kill camera and replay', opts: [[true, 'On'], [false, 'Off']] },
   { k: 'mb', n: 'Motion blur', slide: true, opts: [[0, 'Off'], [.25, '25%'], [.5, '50%'], [.75, '75%'], [1, '100%']] },
+  { k: 'film', n: 'Film grain', opts: [[true, 'On'], [false, 'Off']] },
   { k: 'cam', n: 'Camera distance', opts: [[0, 'Near'], [.55, 'Normal'], [1, 'Far']] },
   { k: 'hside', n: 'Helicopter stands', opts: [[1, 'On the right'], [-1, 'On the left']] },
   { k: 'shake', n: 'Camera shake', opts: [[1, 'On'], [0, 'Off']] },
