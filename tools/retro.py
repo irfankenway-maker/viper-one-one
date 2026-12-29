@@ -49,7 +49,7 @@ def kit():
     t = T(3.); f = 4.; q = 1 / (1 + ((t - 1.6) * f) ** 2)
     return dict(K, k=pan(k, 0), s=s, S=soft, p=clap, t=tom(190, -.45), u=tom(140, -.1), v=tom(102, .2), w=tom(74, .45), z=sh)
 D = kit()
-DR = {'pulse': dict(k='X.......x.......', h='x.x.x.x.x.x.x.x.'), 'ballad': dict(k='X.....x.x.......', s='....X.......X...', h='x.x.x.x.x.x.x.x.', z='..x...x...x...x.'), 'half': dict(k='X.........x.....', s='........X.......', h='x.x.x.x.x.x.x.x.'),
+DR = {'stomp': dict(k='X..x....X.x.....', s='....X.......X...', p='....X.......X.x.', h='x...x...x...x...', z='..x...x...x...x.', w='..............x.'), 'pulse': dict(k='X.......x.......', h='x.x.x.x.x.x.x.x.'), 'ballad': dict(k='X.....x.x.......', s='....X.......X...', h='x.x.x.x.x.x.x.x.', z='..x...x...x...x.'), 'half': dict(k='X.........x.....', s='........X.......', h='x.x.x.x.x.x.x.x.'),
  'rock': dict(k='X.x.....X.x.....', s='....X.......X...', h='x.x.x.x.x.x.x.x.'), 'drive': dict(k='X...X...X...X...', s='....X.......X...', o='..x...x...x...x.', h='x.x.x.x.x.x.x.x.'), 'anthem': dict(k='X.....x.X.x.....', s='....X.......X...', r='x...x...x...x...', h='..x...x...x...x.', p='....X.......X...'),
  'big': dict(k='X...X...X...X.x.', s='....X.......X...', p='....X.......X...', r='x.x.x.x.x.x.x.x.'), 'toms': dict(k='X...X...X...X...', w='...x..x....x....', v='..........x...x.', h='x.x.x.x.x.x.x.x.'), 'strut': dict(k='X..x..x...x.....', s='....X.......X..S', h='x.x.x.x.x.x.x.x.', p='....X.......X...'), 'tick': dict(h='x...x...x...x...', z='..x...x...x...x.')}
 BP = {'eight': 'x.x.x.x.x.x.x.x.', 'oct': 'x.o.x.o.x.o.x.o.', 'six': 'xxoxxxoxxxoxxxox', 'seq': 'x.xox.xox.xoxxox', 'long': 'x...............', 'synco': 'x..x..x.x..x..x.', 'pulse': 'x.x.x.x.x.x.x.x.'}
@@ -130,6 +130,8 @@ def build(t):
     for b0, s in plan: lv[int(b0 * S.bar * SR):] = s.get('lv', 1.)
     k = int(.12 * SR); lv = np.convolve(np.pad(lv, (k, k), 'edge'), np.ones(k) / k, 'same')[k:-k]; S.lv = lv[:S.n, None]; return S, loopbar * S.bar, at * S.bar
 M.MIX.update(drum=-14, low=-22, bass=-19, gtr=-23, lead=-19.5, lead2=-23, syn=-19.5, sbr=-22.5, horn=-20, pad=-26, ep=-23.5, key=-20, seq=-28, clean=-25.5, bell=-24, fx=-31); M.WET.update(drum=.04, lead=.24, lead2=.24, syn=.2, sbr=.18, horn=.26, pad=.3, ep=.2, key=.28, seq=.18, clean=.25, bell=.5, fx=.3)
+def join(x, a, b, n=1300):  # the last 30 ms before the loop's end melt into what comes before its start, so the join never clicks
+    a, b = round(a * SR), round(b * SR); f = (.5 - .5 * np.cos(np.linspace(0, np.pi, n)))[:, None]; x[b - n:b] = x[b - n:b] * (1 - f) + x[a - n:a] * f; return x
 def check(name, t):  # long notes that rub against their chord
     for nm, p in t['on'].items():
         for q in p:
@@ -145,4 +147,4 @@ def check(name, t):  # long notes that rub against their chord
 if __name__ == '__main__':
     import soundfile as sf
     for name in sys.argv[2:] or TRACKS:
-        t = TRACKS[name]; check(name, t); S, a, b = build(t); x, rep = master(S, t); a += 1.5 * S.bar; b += 1.5 * S.bar; x = x[:int((b + 1.2) * SR)]; x[-2000:] *= np.linspace(1, 0, 2000)[:, None]; sf.write(f'{sys.argv[1]}/{name}.wav', x, SR, subtype='PCM_16'); json.dump({'title': t['title'], 'a': round(a, 4), 'b': round(b, 4)}, open(f'{sys.argv[1]}/{name}.json', 'w')); print(name, f'{b:.1f}s loop from {a:.1f}', f'{loud(x):.1f} LUFS peak {np.abs(x).max():.2f}', rep)
+        t = TRACKS[name]; check(name, t); S, a, b = build(t); x, rep = master(S, t); a += 1.5 * S.bar; b += 1.5 * S.bar; x = x[:int((b + 1.2) * SR)]; x[-2000:] *= np.linspace(1, 0, 2000)[:, None]; x = join(x, a, b); sf.write(f'{sys.argv[1]}/{name}.wav', x, SR, subtype='PCM_16'); json.dump({'title': t['title'], 'a': round(a, 4), 'b': round(b, 4)}, open(f'{sys.argv[1]}/{name}.json', 'w')); print(name, f'{b:.1f}s loop from {a:.1f}', f'{loud(x):.1f} LUFS peak {np.abs(x).max():.2f}', rep)
