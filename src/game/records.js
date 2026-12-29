@@ -1,6 +1,6 @@
 // Medals and records: what this pilot has done, counted over every flight. A medal is given the moment it is earned, in the air.
 const N = (v) => Number.isFinite(v) && v > 0 ? v : 0;
-export const KEYS = ['air', 'ground', 'gunair', 'gun', 'msl', 'spc', 'aces', 'wins', 'sgrade', 'raids', 'nights', 'evaded', 'flown', 'streak', 'multi', 'clean', 'low', 'wars', 'depth', 'score', 'saved', 'boss', 'sam', 'top', 'levels', 'hard'];
+export const KEYS = ['air', 'ground', 'gunair', 'gun', 'msl', 'spc', 'aces', 'wins', 'sgrade', 'raids', 'nights', 'evaded', 'flown', 'streak', 'multi', 'clean', 'low', 'wars', 'depth', 'score', 'saved', 'boss', 'sam', 'top', 'levels', 'hard', 'star'];
 // id, name, what to do, which count, how many, what it brings: a number of funds, or the name of a paint
 export const MEDALS = [
   ['first', 'First blood', 'Destroy your first enemy', 'all', 1, 300], ['wings', 'Silver wings', 'Shoot down 25 aircraft', 'air', 25, 1500], ['ace5', 'Sky sweeper', 'Shoot down 150 aircraft', 'air', 150, 'aggr'], ['ace9', 'Lord of the air', 'Shoot down 750 aircraft', 'air', 750, 25000],

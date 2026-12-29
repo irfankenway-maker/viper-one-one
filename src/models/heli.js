@@ -1,9 +1,9 @@
 // The helicopters: one class, and in HELI what is different from one to the next. Lengths in metres, nose toward -z, up +y, origin under the main rotor.
-import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'; import { lit, U, SKY_GLSL } from '../gfx/common.js'; import { jetLights, RED, GREEN, WHITE } from '../world/lights.js';
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'; import { lit, U, SKY_GLSL } from '../gfx/common.js'; import { rest } from './jet.js'; import { paintU, setPaint, PAINT_P, PAINT_S } from './paint.js'; import { jetLights, RED, GREEN, WHITE } from '../world/lights.js';
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), D = Math.PI / 180, two = (x, y, z) => [[-x, y, z], [x, y, z]], quad = (x, d, y, h, z) => [-1, 1].flatMap((s) => [y, y + h].flatMap((q) => [-d, d].map((o) => [s * x + o, q, z])));
 export const HELI = {
   apache: {
-    file: 'apache', size: 1.15, reach: 10, tip: [2.70, -.25, .15], eye: { pilot: [0, .67, -1.25], gunner: [0, .43, -2.65] },
+    file: 'apache', paint: [.95, 7.6, 2.6, -3.5, 1.6, 7, 0], size: 1.15, reach: 10, tip: [2.70, -.25, .15], eye: { pilot: [0, .67, -1.25], gunner: [0, .43, -2.65] },
     main: { at: [0, 1.85, 0], r: 7.32, hub: 1.05, blades: 4, chord: .53, turn: 1, cone: .035 }, tail: { at: [-.56, 2.07, 9.12], r: 1.40, hub: .22, blades: 4, chord: .25, turn: 1 },
     gun: { pivot: [0, -1.45, -2.18], muzzle: [0, 0, -1.45], yaw: [-86 * D, 86 * D], pitch: [-60 * D, 11 * D], rate: 2.4 }, sight: { yaw: [-120 * D, 120 * D], pitch: [-60 * D, 30 * D], rate: 4 },
     rail: { agm: quad(1.42, .20, -1.25, .34, -.6), aam: [-1, 1].flatMap((s) => [-.12, -.38].map((y) => [s * 2.775, y, -.58])), rkt: two(2.18, -.95, -.56) },
@@ -11,7 +11,7 @@ export const HELI = {
   },
   // the AH-1Z: four blades on two crossed yokes, on skids. Its sight is the ball on the tip of the nose
   ah1z: {
-    file: 'ah1z', size: 1.05, reach: 9.6, tip: [2.24, -.15, .30], eye: { pilot: [0, .47, -1.35], gunner: [0, .09, -2.77] },
+    file: 'ah1z', paint: [.75, 7.6, 2.2, -3.6, 1.2, 6, 0], size: 1.05, reach: 9.6, tip: [2.24, -.15, .30], eye: { pilot: [0, .47, -1.35], gunner: [0, .09, -2.77] },
     main: { at: [0, 1.91, 0], r: 7.315, hub: 1.42, blades: 4, chord: .60, turn: 1, cone: .035 }, tail: { at: [.41, 1.60, 8.95], r: 1.475, hub: .24, blades: 4, chord: .28, turn: 1 },
     gun: { pivot: [0, -1.25, -3.18], muzzle: [0, 0, -1.48], yaw: [-110 * D, 110 * D], pitch: [-50 * D, 18 * D], rate: 2.6 }, sight: { yaw: [-110 * D, 110 * D], pitch: [-60 * D, 40 * D], rate: 4 },
     rail: { agm: quad(1.74, .17, -.95, .31, -.5), aam: [-1, 1].flatMap((s) => [.005, -.305].map((y) => [s * 2.24, y, -1.24])), rkt: two(1.12, -.72, -.55) },
@@ -19,7 +19,7 @@ export const HELI = {
   },
   // the Mi-24: five blades that turn the other way, a cabin with doors in two halves on each side, wheels that fold away (see move). No sight on the nose that turns
   mi24: {
-    file: 'mi24', size: 1.3, reach: 12, tip: [3.27, -.30, .65], eye: { pilot: [0, .30, -3.38], gunner: [0, -.32, -4.70] },
+    file: 'mi24', paint: [.9, 8.6, 3.21, -5, 1.9, 8, 0], size: 1.3, reach: 12, tip: [3.27, -.30, .65], eye: { pilot: [0, .30, -3.38], gunner: [0, -.32, -4.70] },
     main: { at: [0, 1.96, 0], r: 8.65, hub: 1.25, blades: 5, chord: .58, turn: -1, cone: .012 }, tail: { at: [-.64, 2.18, 10.74], r: 1.955, hub: .30, blades: 3, chord: .27, turn: 1 },
     gun: { pivot: [0, -1.48, -5.30], muzzle: [0, 0, -1.27], yaw: [-60 * D, 60 * D], pitch: [-60 * D, 20 * D], rate: 2.4 }, sight: { yaw: [-60 * D, 60 * D], pitch: [-60 * D, 20 * D], rate: 4 },
     rail: { agm: quad(3.17, .14, -1.10, .33, .26), aam: [[-2.59, -.79, -.02], [-2.29, -.79, -.02], [2.59, -.79, -.02], [2.29, -.79, -.02]], rkt: two(1.66, -.685, .04) },
@@ -60,14 +60,15 @@ export class Heli {
     const at = 'varying vec3 hp;', uni = { wear: this.wear }, vert = 'hp = (modelMatrix * vec4(position, 1.)).xyz - modelMatrix[3].xyz; hp = hp * mat3(modelMatrix);';
     const burnt = `if (wear > 0.) { ${NOISE} float hit = smoothstep(.78 - wear * .42, .86 - wear * .30, so); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.012, .011, .010), hit * .88); roughnessFactor = mix(roughnessFactor, .95, hit); float ed = hit * (1. - hit) * 4.; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.22, .21, .19), ed * .35 * wear); }`;
     const mats = {
-      skin: lit(new THREE.MeshStandardMaterial({ map: src.c, normalMap: src.n, metalness: .03, roughness: .7 }), { jet: true, key: 'heliskin', uniforms: { aoT: { value: src.ao }, ...uni }, pars: 'uniform sampler2D aoT; uniform float wear;' + at, vpars: at, vert, pre: 'vec4 nr = texture2D(normalMap, vNormalMapUv); float ja = texture2D(aoT, vMapUv).r;', surf: `mapN = nr.xyz * 2. - 1.; mapN.z = sqrt(max(0., 1. - dot(mapN.xy, mapN.xy))); normal = normalize(tbn * mapN); roughnessFactor = clamp(nr.b, .2, 1.); ${burnt} totalEmissiveRadiance += diffuseColor.rgb * sunCol * vec3(.9, 1., 1.1) * max(-wn.y, 0.) * .05 * ja; occ = max(ja, .22); occS = mix(.3, 1., ja); sunVis *= mix(.55, 1., smoothstep(.15, .6, ja));` }),
+      skin: lit(new THREE.MeshStandardMaterial({ map: src.c, normalMap: src.n, metalness: .03, roughness: .7 }), { jet: true, key: 'heliskin', uniforms: { aoT: { value: src.ao }, ...uni, ...(this.coat = paintU()) }, pars: 'uniform sampler2D aoT; uniform float wear;' + PAINT_P + at, vpars: at, vert, pre: 'vec4 nr = texture2D(normalMap, vNormalMapUv); float ja = texture2D(aoT, vMapUv).r;', surf: PAINT_S + `mapN = nr.xyz * 2. - 1.; mapN.z = sqrt(max(0., 1. - dot(mapN.xy, mapN.xy))); normal = normalize(tbn * mapN); roughnessFactor = clamp(nr.b, .2, 1.); if (pnGold > 0.) { metalnessFactor = mix(metalnessFactor, .75, pnGold); roughnessFactor = mix(roughnessFactor, .3, pnGold); } ${burnt} totalEmissiveRadiance += diffuseColor.rgb * sunCol * vec3(.9, 1., 1.1) * max(-wn.y, 0.) * .05 * ja; occ = max(ja, .22); occS = mix(.3, 1., ja); sunVis *= mix(.55, 1., smoothstep(.15, .6, ja));` }),
       kit: lit(new THREE.MeshStandardMaterial({ vertexColors: true, metalness: .08, roughness: .62 }), { jet: true, key: 'helikit', uniforms: uni, pars: 'uniform float wear;' + at, vpars: at, vert, surf: `float bl_ = diffuseColor.b - diffuseColor.r; if (bl_ > .012 && diffuseColor.b > diffuseColor.g) { roughnessFactor = .10; metalnessFactor = .35; } /* the glass of the sensors shines */ ${burnt}` }),
       // flat panes, almost clear: one sees the crew behind them, and the sky in them at a slant
       glass: new THREE.ShaderMaterial({ transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, depthWrite: false, side: THREE.DoubleSide, uniforms: { sky: U.sky, sunDir: U.sunDir, sunCol: U.sunCol, haze: U.haze, air: U.air }, vertexShader: 'varying vec3 wn, wp; void main() { vec4 p = modelMatrix * vec4(position, 1.); wp = p.xyz; wn = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * p; }',
         fragmentShader: SKY_GLSL + 'varying vec3 wn, wp; void main() { vec3 v = normalize(cameraPosition - wp), n = normalize(wn); if (dot(n, v) < 0.) n = -n; float c = max(dot(n, v), 0.), F = .06 + .94 * pow(1. - c, 5.); vec3 r = reflect(-v, n), s = r.y > 0. ? skyAt(r, 1.) : hazeCol(r) * .30, h = normalize(sunDir + v); float sp = pow(max(dot(n, h), 0.), 900.) * 160. + pow(max(dot(n, h), 0.), 60.) * .3, a = min(.26 + .30 * pow(1. - c, 1.6) + F * .6, .95); vec3 q = (s * F * 1.2 + vec3(.020, .026, .022) + sunCol * sp * (F + .03)) / a; gl_FragColor = vec4(applyHaze(q, cameraPosition, wp), a); }' }),
     };
-    m.updateMatrixWorld(true); const st = [], inv = m.matrixWorld.clone().invert(); m.traverse((o) => { if (!o.isMesh) return; const k = o.material.name; o.material = mats[k] || mats.kit; o.frustumCulled = false; if (k === 'glass') { o.renderOrder = 40; this.glass = o; } if (/^(agm|aam|rkt)\d$/.test(o.name)) st.push(o); else parts[o.name] = o; });
+    m.updateMatrixWorld(true); const st = [], inv = m.matrixWorld.clone().invert(); m.traverse((o) => { if (!o.isMesh) return; const k = o.material.name; o.material = mats[k] || mats.kit; o.frustumCulled = false; if (k === 'glass') { o.renderOrder = 40; this.glass = o; } if (/^(agm|aam|rkt)\d$/.test(o.name)) st.push(o); else parts[o.name] = o; if (k === 'skin' && Z.paint) rest(o); });
     this.want = { doors: 0, gear: 0 }; this.now = {}; this.sets = {}; for (const [k, L] of Object.entries(Z.moves || {})) this.gather(k, L, m, inv); if (parts.cabin) parts.cabin.visible = false; /* 0: shut and folded away, 1: open and down */
+    this.skin = mats.skin; this.bare = true; this.painted = 'std'; this.coats = []; m.traverse((o) => { if (o.isMesh && o.material === mats.skin && o.geometry.attributes.rp) this.coats.push(o); });   // what wears the paint (paintshop.js)
     // every missile in one mesh: what has been fired is simply left out of the list of triangles
     st.sort((a, b) => a.name < b.name ? -1 : 1); const G = st.map((o) => { const q = o.geometry.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld)); for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'color'].includes(k)) q.deleteAttribute(k); return q; });
     if (G.length) { let i0 = 0; this.runs = st.map((o, i) => { const n = G[i].index.count, r = { kind: o.name.slice(0, 3), i: +o.name.slice(3), a: i0, n }; i0 += n; return r; }); const q = mergeGeometries(G); this.all = q.index.array.slice(); this.stores = new THREE.Mesh(q, mats.kit); this.stores.frustumCulled = false; for (const o of st) o.removeFromParent(); m.add(this.stores); }
@@ -105,6 +106,7 @@ export class Heli {
   }
   // which rail the next one leaves from, in the helicopter's own space
   next(kind, left) { const R = this.spec.rail[kind], o = { agm: [2, 5, 3, 4, 0, 7, 1, 6], aam: [0, 2, 1, 3], rkt: [0, 1] }[kind]; return R[o[clamp(left - 1, 0, R.length - 1)]]; }
+  paint(id) { if (this.coats.length) setPaint(this, id); }
   hurt(k) { this.wear.value = clamp(k, 0, 1); }
   night(on) { this.lamps.mesh.visible = on; }
   // e: nose up, a: bank right, -1 .. 1: the whole rotor leans the way the pilot pulls it

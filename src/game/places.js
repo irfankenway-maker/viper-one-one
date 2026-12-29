@@ -68,6 +68,28 @@ Object.assign(FIELDS, {
   j_plant: { name: 'the plantation', o: [560, 700], dir: W, front: 180, w: 12, sam: [[-70, 230], [70, 250], [-60, 390]], radar: [66, 330], truck: [[-36, 170], [40, 190], [-34, 290]], guard: [30, -30], side: 1 },
   j_fuel: { name: 'the fuel point', o: [1530, 1240], dir: E, front: 180, w: 12, sam: [[-66, 230], [64, 250], [-56, 390]], radar: [60, 320], truck: [[-34, 170], [36, 190], [-30, 290]], guard: [30, -20], side: 1 },
 });
+// Singapore (world/sg_layout.js). sea: where the gunboats of this fight sail, as open water is not at the same place everywhere
+Object.assign(FIELDS, {
+  sg_south: { name: 'Marina South', o: [360, 1720], dir: E, front: 176, w: 11, sam: [[-66, 220], [64, 250], [-58, 380]], radar: [-62, 320], truck: [[-34, 175], [36, 195], [-30, 300]], guard: [-30, -20], side: 1 },
+  sg_bay: { name: 'the bay front', o: [300, 880], dir: S, front: 176, w: 11, sam: [[66, 220], [-64, 250], [58, 380]], radar: [62, 320], truck: [[34, 175], [-36, 195], [30, 300]], guard: [30, -20], side: 1 },
+  sg_east: { name: 'Marina East', o: [2660, 100], dir: E, front: 176, w: 11, sam: [[-66, 220], [64, 250], [-58, 380]], radar: [-62, 320], truck: [[-34, 175], [36, 195], [-30, 300]], guard: [-30, -20], side: 1, sea: [2860, 900] },
+  sg_pagar: { name: 'Tanjong Pagar', o: [-1740, 1940], dir: W, front: 176, w: 11, sam: [[66, 220], [-64, 250], [58, 380]], radar: [62, 320], truck: [[34, 175], [-36, 195], [30, 300]], guard: [30, -20], side: -1 },
+  sg_brani: { name: 'Brani', o: [-2360, 2700], dir: E, front: 176, w: 11, sam: [[-66, 220], [64, 250], [-58, 380]], radar: [-62, 320], truck: [[-34, 175], [36, 195], [-30, 300]], guard: [-30, -20], side: 1, sea: [-860, 3500] },
+  sg_ecp: { name: 'East Coast Park', o: [9220, -2400], dir: W, front: 176, w: 11, sam: [[66, 220], [-64, 250], [58, 380]], radar: [62, 320], truck: [[34, 175], [-36, 195], [30, 300]], guard: [30, -20], side: 1, sea: [9220, -1800] },
+  sg_ecp2: { name: 'the East Coast', o: [7360, -1920], dir: E, front: 176, w: 11, sam: [[-66, 220], [64, 250], [-58, 380]], radar: [-62, 320], truck: [[-34, 175], [36, 195], [-30, 300]], guard: [-30, -20], side: -1 },
+  sg_coast: { name: 'the coast by Changi', o: [12920, -4220], dir: E, front: 176, w: 11, sam: [[66, 220], [-64, 250], [58, 380]], radar: [62, 320], truck: [[34, 175], [-36, 195], [30, 300]], guard: [30, -20], side: 1, sea: [13220, -2920] },
+  sg_apron: { name: 'the airport', o: [15680, -7320], dir: W, front: 176, w: 11, sam: [[-66, 220], [64, 250], [-58, 380]], radar: [-62, 320], truck: [[-34, 175], [36, 195], [-30, 300]], guard: [-30, -20], side: 1 },
+  sg_changi: { name: 'Changi', o: [15560, -7980], dir: N, front: 176, w: 11, sam: [[66, 220], [-64, 250], [58, 380]], radar: [62, 320], truck: [[34, 175], [-36, 195], [30, 300]], guard: [30, -20], side: -1 },
+  sg_jurong: { name: 'the plants on Jurong Island', o: [-21760, 3180], dir: E, front: 176, w: 11, sam: [[-66, 220], [64, 250], [-58, 380]], radar: [-62, 320], truck: [[-34, 175], [36, 195], [-30, 300]], guard: [-30, -20], side: 1, sea: [-22660, 3480] },
+  sg_jurong2: { name: 'the south shore', o: [-22120, 2160], dir: N, front: 176, w: 11, sam: [[66, 220], [-64, 250], [58, 380]], radar: [62, 320], truck: [[34, 175], [-36, 195], [30, 300]], guard: [30, -20], side: -1, sea: [-22660, 3480] },
+  sg_tuas: { name: 'Tuas', o: [-26060, 3720], dir: S, front: 176, w: 11, sam: [[-66, 220], [64, 250], [-58, 380]], radar: [-62, 320], truck: [[-34, 175], [36, 195], [-30, 300]], guard: [-30, -20], side: 1, sea: [-25520, 3420] },
+  sg_seraya: { name: 'the east side of Jurong Island', o: [-16400, 1060], dir: E, front: 176, w: 11, sam: [[66, 220], [-64, 250], [58, 380]], radar: [62, 320], truck: [[34, 175], [-36, 195], [30, 300]], guard: [30, -20], side: 1 },
+  sg_kallang: { name: 'Kallang', o: [2680, -840], dir: E, front: 176, w: 11, sam: [[-66, 220], [64, 250], [-58, 380]], radar: [-62, 320], truck: [[-34, 175], [36, 195], [-30, 300]], guard: [-30, -20], side: 1 },
+  sg_tengah: { name: 'Tengah', o: [-14420, -7940], dir: W, front: 176, w: 11, sam: [[66, 220], [-64, 250], [58, 380]], radar: [62, 320], truck: [[34, 175], [-36, 195], [30, 300]], guard: [30, -20], side: 1 },
+  sg_paya: { name: 'Paya Lebar', o: [5520, -8980], dir: N, front: 176, w: 11, sam: [[-66, 220], [64, 250], [-58, 380]], radar: [-62, 320], truck: [[-34, 175], [36, 195], [-30, 300]], guard: [-30, -20], side: 1 },
+  sg_seletar: { name: 'Seletar', o: [2500, -15500], dir: S, front: 176, w: 11, sam: [[66, 220], [-64, 250], [58, 380]], radar: [62, 320], truck: [[34, 175], [-36, 195], [30, 300]], guard: [30, -20], side: 1 },
+  sg_kranji: { name: 'Kranji', o: [-13880, -14880], dir: E, front: 176, w: 11, sam: [[-66, 220], [64, 250], [-58, 380]], radar: [-62, 320], truck: [[-34, 175], [36, 195], [-30, 300]], guard: [-30, -20], side: -1 },
+});
 // Caldrin Canyon
 Object.assign(FIELDS, {
   c_power: { name: 'the foot of the dam', o: [180, 90], dir: E, front: 180, w: 13, sam: [[-62, 230], [60, 250], [-56, 390]], radar: [58, 330], truck: [[-34, 170], [36, 190], [30, 290]], guard: [34, -50], side: 1 },

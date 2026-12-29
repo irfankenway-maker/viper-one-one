@@ -10,9 +10,9 @@ export function makeWaterNormals(n = 256) {   // tiling ripples from many sine w
 export class Water {
   constructor(scene, coast) {
     const geo = new THREE.CircleGeometry(42000, 72); geo.rotateX(-Math.PI / 2); this.mirror = { value: null }; this.mirM = { value: new THREE.Matrix4() }; this.mirOn = { value: 0 };
-    this.mat = new THREE.ShaderMaterial({ uniforms: { sky: U.sky, sunDir: U.sunDir, sunCol: U.sunCol, haze: U.haze, air: U.air, time: U.time, wn: { value: makeWaterNormals() }, mirror: this.mirror, mirM: this.mirM, mirOn: this.mirOn, sunMap: U.sunMap, sunMat: U.sunMat, flash: U.flash, flashCol: U.flashCol, coast: { value: coast || null }, wake: { value: new THREE.Vector4(0, 0, 0, 0) }, wakeD: { value: new THREE.Vector2() } },
+    this.mat = new THREE.ShaderMaterial({ uniforms: { sky: U.sky, sunDir: U.sunDir, sunCol: U.sunCol, haze: U.haze, air: U.air, time: U.time, wn: { value: makeWaterNormals() }, mirror: this.mirror, mirM: this.mirM, mirOn: this.mirOn, sunMap: U.sunMap, sunMat: U.sunMat, flash: U.flash, flashCol: U.flashCol, coast: { value: coast || null }, coastM: { value: new THREE.Vector4(1 / 8192, 1 / 8192, .5, .5) }, dyeS: { value: new THREE.Vector3(1, 1, 1) }, dyeD: { value: new THREE.Vector3(1, 1, 1) }, wake: { value: new THREE.Vector4(0, 0, 0, 0) }, wakeD: { value: new THREE.Vector2() } },
       vertexShader: 'varying vec3 wp; void main() { vec4 p = modelMatrix * vec4(position, 1.); wp = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }',
-      fragmentShader: SKY_GLSL + /* glsl */`varying vec3 wp; uniform float time, mirOn; uniform sampler2D wn, mirror; uniform mat4 mirM, sunMat; uniform highp sampler2DShadow sunMap; uniform vec4 flash, wake; uniform vec3 flashCol; uniform vec2 wakeD; ${coast ? 'uniform sampler2D coast;' : ''}
+      fragmentShader: SKY_GLSL + /* glsl */`varying vec3 wp; uniform float time, mirOn; uniform sampler2D wn, mirror; uniform mat4 mirM, sunMat; uniform highp sampler2DShadow sunMap; uniform vec4 flash, wake; uniform vec3 flashCol; uniform vec2 wakeD; ${coast ? 'uniform sampler2D coast; uniform vec4 coastM; uniform vec3 dyeS, dyeD;' : ''}
       vec3 nm(vec2 u) { return texture2D(wn, u).xyz * 2. - 1.; }
       void main() { vec2 p = wp.xz; vec3 V = cameraPosition - wp; float D = length(V); V /= D; float t = time;
         const mat2 R1 = mat2(.81, .59, -.59, .81), R2 = mat2(.36, -.93, .93, .36), R3 = mat2(-.74, .67, -.67, -.74);
@@ -29,7 +29,7 @@ export class Water {
             m = vec4(0.); float w = 0., ln = mix(.055, .20, near) * (.6 + .8 * wind), jt = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); for (int i = 0; i < 5; i++) { float k = (float(i) + jt) / 5.; float g = exp(-k * 2.2); m += texture2D(mirror, clamp(u + vec2(n.x * .10 * k, k * ln * (.7 + 6. * abs(n.z))), .002, .998)) * g; w += g; } m /= w; m.rgb *= 1.9; }
           else m = texture2D(mirror, clamp(u, .002, .998)); vec2 o_ = max(abs(u - .5) - .5, 0.); /* past the edge of the mirror there is nothing to see: right after a cut to another camera it is still the old picture */ sk = mix(sk, m.rgb, q.w > 0. ? m.a * mirOn * (1. - smoothstep(.02, .10, max(o_.x, o_.y))) : 0.); }
         float sh = 1.; vec4 q = sunMat * vec4(wp + vec3(0., 5., 0.), 1.); /* the shadow picture holds a flat plate at quay height here */ vec3 z = q.xyz * .5 + .5; if (z.x > .002 && z.y > .002 && z.x < .998 && z.y < .998 && z.z < 1.) sh = texture(sunMap, z - vec3(0., 0., .001));
-        vec3 deep = air[6], shal = air[7]; float sd = 200.; ${coast ? 'vec4 ct = texture2D(coast, clamp(p, -4092., 4092.) / 8192. + .5); sd = -(ct.r - .5) * 512.;' : ''}
+        vec3 deep = air[6]${coast ? ' * dyeD' : ''}, shal = air[7]${coast ? ' * dyeS' : ''}; float sd = 200.; ${coast ? 'vec4 ct = texture2D(coast, clamp(p * coastM.xy + coastM.zw, .0005, .9995)); sd = -(ct.r - .5) * 512.;' : ''}
         vec3 body = mix(shal, deep, smoothstep(0., 90., sd)) * (.55 + 1.1 * sh * clamp(sunDir.y * 3., 0., 1.2)) * air[5]; 
         // clear water over sand and coral, only where the map tells how deep it is (g, metres; b where the reef breaks the swell; a the brown of a river). The city's picture has r alone
         ${coast ? `if (ct.g > 0.) { float r1 = nm(p / 233.).z, r2 = nm(R2 * p / 71.).z, r3 = nm(R1 * p / 19.).z, z_ = ct.g * (.85 + .5 * r1) + .25 * n.x; float reef = smoothstep(.86, .60, r1 * .45 + r2 * .40 + r3 * .22) * smoothstep(1.2, 2.6, ct.g) * (1. - ct.a);
@@ -42,7 +42,7 @@ export class Water {
     this.mesh = new THREE.Mesh(geo, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 10; scene.add(this.mesh); this.rt = null; this.mc = new THREE.PerspectiveCamera(); this.on = true; this.tick = 0;
   }
   // another map: its picture of the coast, or none where there is no sea
-  over(coast) { this.off = !coast; this.mesh.visible = !!coast; if (coast) this.mat.uniforms.coast.value = coast; this.fresh = true; this.half = false; this.beat = 99; }
+  over(coast, M, dye) { /* dye: the water of this map, shallow and deep, against the city's */ this.mat.uniforms.dyeS.value.set(...(dye?.[0] || [1, 1, 1])); this.mat.uniforms.dyeD.value.set(...(dye?.[1] || [1, 1, 1])); this.mat.uniforms.coastM.value.set(...(M || [1 / 8192, 1 / 8192, .5, .5])); this.off = !coast; this.mesh.visible = !!coast; if (coast) this.mat.uniforms.coast.value = coast; this.fresh = true; this.half = false; this.beat = 99; }
   // The city mirrored: drawn small, from under the water, with only the far-off shapes. `prep` hides what is not wanted.
   // It takes two pictures to draw, half of the things in each, so no single one has to carry it all; the old one stays up until the new one is whole. `every`: pictures from one start to the next.
   // `sea`: how much sea the eye sees, 0 to 1. None: nothing is drawn.

@@ -1,6 +1,6 @@
 // The big fight on the ground: everything the enemy has stands on the map at once, in groups that are put together, placed and lined up by chance, never the same twice.
 // When some fall, others come in far away from the player, until a fixed number is used up. The last two or three give up and drive off.
-import { land, free, spot, lane } from './places.js'; import { NS, EW, near, inCity, tallness, zoneAt } from '../world/layout.js'; // how far apart the enemy stands
+import { land, free, spot, lane } from './places.js'; import { NS, EW, near, inCity, tallness, zoneAt, hub } from '../world/layout.js'; // how far apart the enemy stands
 export const GAP = 130;
 const rnd = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.floor(Math.random() * a.length)], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (L) => { const a = [...L]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }, sum = (o) => Object.values(o).reduce((s, n) => s + n, 0);
 // a deck of cards: nothing comes again before everything was there once
@@ -22,7 +22,7 @@ function shape(form, n) {
 export const places = {
   // a free place near [u, v] of the frame F, on a street where there are houses, GAP metres from everybody. R: how far away it may be. Null: there is none
   place(F, u, v, R, r) {
-    const f = this.f, G = this.guard, [cx, cz] = land(F, u, v); for (let i = 0; i < 54; i++) { const d = i ? Math.sqrt(Math.random()) * R * Math.min(1, .2 + i / 30) : 0, a = rnd(0, 6.283); let X = cx + Math.cos(a) * d, Z = cz + Math.sin(a) * d, yaw = null; if (Math.max(Math.abs(X), Math.abs(Z)) > 3900) continue;
+    const f = this.f, G = this.guard, [cx, cz] = land(F, u, v); for (let i = 0; i < 54; i++) { const d = i ? Math.sqrt(Math.random()) * R * Math.min(1, .2 + i / 30) : 0, a = rnd(0, 6.283); let X = cx + Math.cos(a) * d, Z = cz + Math.sin(a) * d, yaw = null; if (Math.max(Math.abs(X - hub.x), Math.abs(Z - hub.z)) > hub.r * .61) continue;
       if (inCity(X, Z) && !zoneAt(X, Z) && tallness(X, Z) > 0) { const l = near(NS, X), e = near(EW, Z), s = Math.random() < .5 ? 1 : -1; if (Math.abs(l.c - X) < Math.abs(e.c - Z)) { X = l.c + s * .45 * l.h; yaw = s > 0 ? 0 : Math.PI; } else { Z = e.c + s * .45 * e.h; yaw = s * Math.PI / 2; } if (tallness(X, Z) > 125) continue; }
       const x = X - f.o[0], z = Z - f.o[1], V = x * f.dir[0] + z * f.dir[1], U = Math.abs(x * f.dir[1] - z * f.dir[0]); if (F === f ? V < f.front - 40 : U < 260 && V > -160 && V < 90) continue; /* not among our own people */ if (G && Math.hypot(G.p.x - X, G.p.z - Z) < 150 || this.crowd(X, Z) < GAP || !free(X, Z, r) || !lane(X - 9, Z, X + 9, Z, 2.4) && !lane(X, Z - 9, X, Z + 9, 2.4)) continue; return [X, Z, yaw]; } return null; },
   // one of the enemy at exactly this place. F: the frame of its group, none: the main field

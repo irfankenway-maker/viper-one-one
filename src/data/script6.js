@@ -1,70 +1,103 @@
-// The big visitors: bombers, radar plane, gunship, stealth jets, swarm, and the two giants of the air. Same form as the other scripts.
+// The radio over Singapore. Same form as script1.js
 export default `
-# sky_raid_in
-S: Viper, heavy bombers inbound! They are heading for our people. Get to them before they get there! | V: Turning to meet them.
-S: Big formation on the scope, slow and low. Those are bombers, Viper. Stop them before they open the doors! | V: Nobody drops anything today.
-S: Enemy bombers, two fighters with them. The clock is running! | V: Then I will not stop for coffee.
-S: Bombers on the way to our side. If they get through, it will hurt. | V: They will not get through.
-# sky_raid_out
-S: The last bomber is going down! Our people are cheering, Viper. | V: Tell them to keep their heads down. It is raining wings.
-S: Raid is broken. Not one of them got home. | V: They should have taken the train.
-V: That was the last one. | S: Confirmed, the bombers are gone. Beautiful work.
-# sky_raid_hit
-S: Bombs are falling on our people! Get the rest of them, Viper! | V: I am on it!
-S: They got through! We have been hit down there! | V: Not again. Not on my watch.
-# sky_seer_in
-S: There is a radar plane circling high up. It tells all the others where you are. | V: Then somebody should turn it off.
-S: Viper, big dish, high and wide. While it flies, they shoot straighter. Take it down and they are half blind. | V: I will go and close its eye.
-S: Enemy radar plane on the map. It never shoots, but everybody else shoots better because of it. | V: The brains of the operation. Got it.
-# sky_seer_out
-S: Radar plane is down! Listen to them, Viper, they have no idea where you are! | V: Neither do I, half the time.
-S: That was their eye in the sky. Their aim just fell apart. | V: Lights out.
-# sky_dog_in
-S: Gunship over our people! It flies in circles and never stops firing. Bring it down! | V: On my way. Stay away from its left side, I know.
-S: Viper, that big slow one has three guns on its left side, all pointed at our people! | V: Then I will come from the right.
-H: Something large is circling over us, and it is not friendly! Viper, please! | V: I see it. Hold on, Hammer.
-# sky_dog_hit
-S: The gunship took one of ours! Hurry, Viper! | V: Almost there!
-# sky_dog_out
-S: Gunship is down! The guns are quiet. | V: Round and round, and then straight down.
-H: It is falling! It is falling! Thank you, Viper! | V: Any time, Hammer.
-# sky_wisp_in
-S: Viper, I had two contacts, and now I have none. Stealth jets. You cannot lock them until you are close. | V: Then I will use my eyes, like in the old days.
-S: Stealth fighters in the area. Radar will not help you. Look for black shapes against the sky! | V: Looking. This is the scary part of the movie.
-S: Something is out there that my scope cannot hold. Stealth jets. Get close, then lock. | V: Come out, come out, wherever you are.
-# sky_wisp_out
-S: That was the last stealth jet. | V: Two million hours of science, and it still burns.
-V: Got the ghost. | S: I never saw it, Viper. I will take your word for it.
-# sky_gnat_in
-S: Drone swarm, Viper! A whole cloud of them! Use the missiles that take many at once! | V: One for each of you. Form a line.
-S: I count, no, I stopped counting. Small drones, very many! | V: It is like flying through popcorn.
-S: Swarm inbound. They dive at our people, so thin them out quickly! | V: I brought a fly swatter.
-# sky_gnat_out
-S: Swarm is gone. All of it! | V: I am going to be picking those out of my intake for a week.
-S: No more drones. The sky is empty again. | V: Finally. Some peace and quiet.
-# boss_in_sovereign
-S: Viper, there is a battleship over the city. Yes, over it. Codename Sovereign. It flies on four lift rings! | V: Somebody read too many comics.
-S: Sovereign is here. A warship in the air, Viper! Break the rings that carry it, and stay out of the way of the big turrets! | V: Rings first. Got it.
-S: Look up, Viper. Codename Sovereign. Its reactor hangs under the keel, behind steel shutters. | V: Then I start with the rings, and finish from below.
-# boss_half_sovereign
-S: It is leaning over, Viper! It cannot hold its height! | V: Ships are not supposed to be up here anyway.
-S: Half of its guns are silent, and it is sinking toward the roofs! | V: Good. I was getting tired of climbing.
-# boss_core_sovereign
-S: The shutters are open! The reactor is right under the keel. Go in from below! | V: Going under the ship. My mother must never hear of this.
-S: Reactor is bare, Viper! Hit it from below! | V: Down, and then up. Here we go.
-# boss_down_sovereign
-S: Sovereign is breaking in two! Get away from it, Viper! | V: Abandon ship. That is an order.
-S: It is going down! All of it is going down! | V: The captain should go with it. I will not.
-# boss_in_moonliner
-S: That moon is not the moon, Viper. It is an airship, and it is full of drones. Codename Moonliner. | V: It is beautiful. I almost feel bad.
-S: Moonliner is overhead. Burn the two hangars under its belly, or the drones never stop! | V: Hangars first. Then the lights go out.
-S: Giant airship over us, neon from nose to tail. | V: Did somebody order a nightclub? | S: Yes. With drones. Close it down, Viper.
-# boss_half_moonliner
-S: Its skin is burning, Viper! I can see the frame! | V: Everybody out, the party is over.
-# boss_core_moonliner
-S: The gas cells are bare! One good hit and it goes up! | V: No smoking, gentlemen.
-V: I can see right into it. | S: That is the gas, Viper. Hit it, and then get far away!
-# boss_down_moonliner
-S: It is all on fire! Oh, look at that. Get clear, Viper! | V: That is the biggest candle I ever saw.
-S: Moonliner is coming down in flames! | V: Last dance.
+# hi_lioncity
+S: Viper One-One, Skywatch. Welcome to Singapore. Gunboats in the strait, and trucks ashore south of Marina Bay. | V: And the skyline? | S: Built to last. You are free to fly around it.
+S: Viper, Skywatch. Sixty kilometres of island, and they had to pick the part with the best view. | V: Then let us not keep them waiting.
+# mb_1
+H: Hammer is dug in at Marina South, Viper. The big hotel is right behind us! | V: The one with the ship on the roof? I see it.
+S: They have come ashore at Marina South, Viper. Nothing gets past the gardens. | V: Nobody steps on the flowers. Understood.
+# mb_1c
+H: Marina South is ours! | V: Enjoy the gardens, Hammer.
+S: Marina South is clear. Gunboats next, on the east side.
+# mb_2
+S: Gunboats off Marina East, Viper, and fighters above them. | V: Room for everybody.
+V: Boats in sight, east of the big wheel. | S: Sink them before they turn into the bay.
+# mb_2c
+S: No boats left off Marina East. Nice and quiet. | V: I will come back for the sunset.
+# mb_3
+M: Viper, Mercy. Our aid station is on the quay at Tanjong Pagar, and they are coming down the port road! | V: Stay behind the containers, Mercy.
+S: Mercy is at the container port, Viper. Keep that column away from them. | V: On my way.
+# mb_3c
+M: They have stopped. Thank you, Viper! | V: Any time, Mercy.
+S: The port is safe. Now the south side, by Sentosa.
+# mb_4
+S: They are filling up at Brani, right across from Sentosa. | V: Bad spot for a picnic.
+V: Fuel trucks on Brani, fighters over the cable cars. | S: Both, please, Viper.
+# mb_4c
+S: Brani is burning. Sentosa can go back to the beach. | V: Save me a chair.
+# mb_5
+H: Everything they have left is coming at the bay, Viper! | V: Then this is where it ends.
+S: Last push, Viper. All of it, straight at Marina Bay. | V: Front row seats, for the whole city.
+# mb_5c
+H: They are done! The whole bay is ours! | V: Nice view you have there, Hammer.
+S: Marina Bay is clear, Viper. Every light is still on.
+# win_lioncity
+S: The island is quiet. Come home, Viper. | V: One more turn round the bay first. | S: I did not hear that.
+H: Hammer is buying supper at the hawker centre, Viper. | V: Order for me. Extra chilli.
+# loss_lioncity
+S: They are through to the bay. Break off, Viper. | V: Copy. We come back for it.
+# hi_eastgate
+S: Viper One-One, Skywatch. They want an airport, and they have picked the best one in the world. | V: Do they have a boarding pass? | S: They do not.
+S: Viper, Skywatch. East Coast first, then up to Changi. Keep the runways ours. | V: Now boarding.
+# ec_1
+S: Gunboats close to East Coast Park, Viper, and trucks on the shore. | V: No swimming today.
+N: Viper, Anchor. They are landing on the beach, right by the bicycle path! | V: Ring your bell, Anchor. I am coming through.
+# ec_1c
+S: The beach is clear. Next group is further down the coast.
+# ec_2
+S: Fighters over the East Coast, vehicles below. | V: I will take the set menu.
+# ec_2c
+S: East Coast is quiet. On to Changi, Viper.
+# ec_3
+J: Viper, Sentry. Launchers by the beach, short of the airport! | V: Heads down, Sentry.
+S: Launchers on the coast, Viper. They are watching the approach to Changi. | V: Not for long.
+# ec_3c
+J: Launchers are out! The way to the airport is open. | V: Thank you, Sentry.
+# ec_4
+S: Gunships over the airport, Viper. None of them have a landing slot. | V: Cancelled. All of them.
+# ec_4c
+S: Nothing hostile over the runways. Last group is on the ground. | V: Final call, then.
+# ec_5
+H: Hammer is on the airfield. They are right across the runway from us! | V: Hold there. I am on final.
+S: This is the last of them, Viper. Take the field back. | V: Clear the runway, please.
+# ec_5c
+H: The runway is ours! | V: Mind the gap, Hammer.
+S: Changi is open, Viper.
+# win_eastgate
+S: First flight leaves in an hour, Viper. On time. | V: I would expect nothing less.
+S: The tower at Changi says thank you. | V: Tell them the service was excellent. | S: Come home, Viper.
+# loss_eastgate
+S: They hold the field. Break off, Viper. | V: Copy. It is only a delay.
+# hi_nightshift
+S: Viper One-One, Skywatch. Jurong Island never sleeps, and tonight neither do we. | V: What are we looking for? | S: Whoever is standing where the fuel is.
+S: Viper, Skywatch. Tanks, pipes and chimneys from here to Tuas. The hostile ones have wheels. | V: That helps.
+# ns_1
+J: Viper, Sentry. They have set up launchers between the plants! | V: Then we switch them off first.
+S: Launchers on Jurong Island, Viper. Clear those first. | V: Going in dark.
+# ns_1c
+J: Launchers are out! | V: Good eyes, Sentry.
+# ns_2
+S: Gunboats off the south shore, fighters above. They came in without lamps. | V: I noticed.
+# ns_2c
+S: The water is empty again. Head west, Viper, to Tuas.
+# ns_3
+N: Viper, Anchor. Heavy vehicles at the end of Tuas, all the way down by the sea! | V: Then they have nowhere to go.
+S: Tuas, Viper. As far west as this island goes. | V: End of the line.
+# ns_3c
+N: Tuas is quiet! | V: Get some rest, Anchor.
+# ns_4
+S: Movement on the east side of Jurong Island, and fighters in the dark. | V: Night shift, all of it.
+# ns_4c
+S: East side is clear. One group left, Viper.
+# ns_5
+H: They are trying for the plants, Viper! We are right in front of them! | V: Hold on, Hammer. I am right above you.
+S: Everything they have left is coming at the plants. | V: Clocking in for the last hour.
+# ns_5c
+H: They have stopped! Not one tank is burning. Of ours, I mean! | V: I knew what you meant.
+S: Jurong Island is safe, Viper.
+# win_nightshift
+S: End of the shift, Viper. The lights stay on. | V: Somebody else can do the morning.
+H: Hammer is having breakfast in Jurong, Viper. | V: Coffee, extra strong, please.
+# loss_nightshift
+S: They are among the plants. Break off, Viper. | V: Copy. We take the next shift too.
 `;
