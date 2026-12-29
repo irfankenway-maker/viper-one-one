@@ -50,7 +50,7 @@ export function power(hangar, war, tune) {
 export function foe(diff, n) { const L = LEVELS[diff] || LEVELS.normal, m = Math.max(0, n - 1); return m ? { ...L, hp: L.hp * (1 + .075 * m), dmg: L.dmg * (1 + .075 * m), wait: L.wait / (1 + Math.min(1.2, .05 * m)), turn: L.turn * (1 + Math.min(.35, .018 * m)), seek: L.seek + Math.min(.22, .013 * m), see: L.see + Math.min(.16, .009 * m) } : L; }
 
 // ---- which missions the war offers. Two to choose from; the harder or longer one pays for it
-export const PERKS = { funds: { t: '+60% funds', funds: 1.6 }, rare: { t: 'Better upgrades to choose from', rare: true }, two: { t: 'Two upgrades instead of one', two: true }, plain: { t: '' } };
+export const PERKS = { funds: { t: '+60% funds', funds: 1.6 }, rare: { t: 'Better upgrades', rare: true }, two: { t: 'Two upgrades', two: true }, plain: { t: '' } };
 const CITY = SORTIES.filter((s) => !s.roll && !s.boss && !s.free && !s.heli).map((s) => s.id), RAID = SORTIES.filter((s) => s.roll).map((s) => s.id), pick = (L) => L[Math.floor(Math.random() * L.length)];
 export const BOSSES = SORTIES.filter((s) => s.boss).map((s) => s.id);
 // a giant waits after every three to five missions. next: the mission it comes in
