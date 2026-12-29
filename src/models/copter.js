@@ -6,7 +6,7 @@ const NO = { set() {}, visible: false }, none = () => { const o = new THREE.Obje
 export class Copter {
   constructor(src) {
     this.src = src; this.id = 'ah64'; const h = this.h = src.make(), Z = h.spec, T = Z.rail; this.root = h.root; this.model = h.model; this.copter = true; this.spec = { ...Z, T, jacks: [[0, 5], [1.2, -1.5], [-1.2, -1.5]], flames: [] };
-    this.parts = {}; this.coats = []; this.painted = 'std'; this.ab = 0; this.show = false; this.glowU = { value: 0 }; this.wear = h.wear; this.flame = NO; this.mist = none(); this.glass = h.glass || none(); this.strip = none(); this.root.add(this.strip); this.vap = { update() {}, off() {}, clean() {} }; this.ay = 0; this.ap = 0; this.spin = 1; this.lamps = h.lamps; this.sat = true; this.left = { agm: 8, aam: 4, rkt: 1 }; }
+    this.parts = {}; this.coats = []; this.painted = 'std'; this.ab = 0; this.show = false; this.glowU = { value: 0 }; this.wear = h.wear; this.flame = NO; this.mist = none(); this.glass = h.glass || none(); this.strip = none(); this.root.add(this.strip); this.vap = { update() {}, off() {}, clean() {} }; this.ay = 0; this.ap = 0; this.spin = 1; this.lamps = h.lamps; this.left = { agm: 8, aam: 4, rkt: 1 }; }
   paint() {} night(on) { this.lamps.mesh.visible = on; this.h.night?.(on); } open() {} carry() {}
   // what still hangs under its small wings
   load(o) { Object.assign(this.left, o); this.h.carry(this.left); } hurt(k) { this.h.hurt(k); }

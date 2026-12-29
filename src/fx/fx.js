@@ -61,7 +61,9 @@ export class Fx {
   light(p, power, c = [90, 42, 14]) { if (power < this.flash) return; this.flash = power; this.fade = power > 1.8 ? 3.6 : 7; U.flash.value.set(p.x, p.y + 3, p.z, power); this.fc = c; }
   /* size 1: a missile on a truck. 2: a tank going up. 4: a string of heavy bombs.
      In order: a flash that blinds, a ball of fire that rolls and climbs, burning pieces that draw smoke after them, second blasts inside, then a dark cloud that stays */
+  /* close: seen from a helicopter everything is near, so it is drawn smaller */
   boom(p, size = 1, o = {}) {
+    if (this.close && !o.full) size *= .60;
     const size0 = size, far = this.eye ? this.eye.distanceTo(p) : 0; if (far > 150 && o.big) size *= 1 + Math.min(1, (far - 150) / 1100); /* far kills are drawn larger, so they read */ const P = this.puffs, k = this.amount, air = o.air, v = o.v || new V(), fy = this.floor(p.x, p.z), R = (air ? 8.2 : o.big ? 7.4 : 5.8) * size, q0 = Math.sqrt(size), hot = .8 + size * .24, near = p.y - fy < 14, wet = !air && near && !!this.wet?.(p.x, p.z), kind = o.kind; this.light(p, Math.min(2.7, .9 + size * .5));
     this.burns.flash.push({ p: p.clone().setY(p.y + (air ? 0 : R * .5)), r: R * 6, k: 1.7, t: 0, life: .11 + .03 * size }, { p: p.clone().setY(p.y + (air ? 0 : R * .8)), r: R * 4.4, k: .34, t: 0, life: .5 + .22 * size }); if (this.burns.flash.length > 24) this.burns.flash.splice(0, 2);
     if (this.baked && this.blasts.ready && !air && !wet && near && o.big && VEHICLE.has(kind) && size0 <= 3.2) { this.blast(p, fy, R, size, k); return; }

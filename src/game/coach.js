@@ -9,11 +9,26 @@ const WORDS = {
   nv: { pad: 'It is dark. {nv} is night vision', keys: 'It is dark. Press N for night vision', touch: 'It is dark. Tap the goggles button, top right, for night vision' },
   flr: { pad: 'Missile! {flare} for flares, and turn hard', keys: 'Missile! Press C for flares and turn hard', touch: 'Missile! Tap FLARE and turn hard' },
 };
+// the helicopter is taught on its own
+const HELI = {
+  h_fly: { pad: 'Left stick flies. Right stick looks and aims', keys: 'W A S D flies. The mouse looks and aims', touch: 'Left thumb flies. Right thumb looks and aims' },
+  h_gun: { pad: 'Hold R2 for the gun. It never runs out, but it gets hot', keys: 'Hold the left mouse button for the gun. It never runs out, but it gets hot', touch: 'Hold the round button for the gun. Drag on it to aim' },
+  h_aim: { pad: 'Hold L2 to aim closer', keys: 'Hold the right mouse button to aim closer', touch: 'Tap AIM to aim closer' },
+  h_rkt: { pad: 'Hold R1 for rockets', keys: 'Hold E for rockets', touch: 'Hold RKT for rockets' },
+  h_arm: { pad: 'D-pad left or right changes the weapon. Hellfire is for tanks', keys: 'Keys 1 2 3 change the weapon. Hellfire is for tanks', touch: 'The arrows change the weapon. Hellfire is for tanks' },
+  h_stunt: { pad: 'Missile! L1 with the left stick to roll away. X for flares', keys: 'Missile! Shift with A or D to roll away. C for flares', touch: 'Missile! STUNT rolls you out of the way' },
+  h_high: { pad: 'D-pad up or down flies higher or lower', keys: 'R flies higher, Z lower', touch: 'The two arrows on the left fly higher or lower' },
+};
 export class Coach {
   constructor(read, write) { const old = read('taught', []); this.done = new Set(Array.isArray(old) ? old : []); if (this.done.has('msl')) { this.done.add('fly'); this.done.add('gun'); } this.seen = {}; this.write = write; this.k = null; this.t = 0; this.wait = 2; this.a = 0; }
   get green() { return !this.done.has('msl'); }
   ok(k) { if (!this.done.has(k)) { this.done.add(k); this.write('taught', [...this.done]); } if (this.k === k) { this.k = null; this.wait = 2.5; } }
+  heli(dt, c, s, kind) {
+    const add = (k, on, need = .8) => { if (on && !this.done.has(k) && ((this.n ||= {})[k] = (this.n[k] || 0) + dt) > need) this.ok(k); }; add('h_fly', Math.hypot(s.x, s.y) > .4 && (Math.hypot(s.lx, s.ly) > .1 || s.mx || s.my), 1.2); add('h_gun', s.gun, 1); add('h_aim', s.aim); add('h_rkt', s.fireHeld, .3); add('h_arm', s.sw || s.n1 || s.n2 || s.n3, 0); add('h_stunt', s.stunt, 0); add('h_high', s.rise, .3);
+    if (this.k && !HELI[this.k]) this.k = null; if (this.k) { this.t += dt; if (this.t > 9 || this.k === 'h_stunt' && !(c.warn > 0) && this.t > 2.5) { const n = this.seen[this.k] = (this.seen[this.k] || 0) + 1; if (n > 1) this.ok(this.k); else { this.k = null; this.wait = 6; } return null; } return HELI[this.k][kind] || HELI[this.k].keys; }
+    this.wait -= dt; const left = (k) => !this.done.has(k), near = c.cur && c.cur.p.distanceTo(c.fl.p) < 620; let k = null; if (c.warn > 0 && left('h_stunt')) k = 'h_stunt'; else if (this.wait <= 0) k = left('h_fly') ? 'h_fly' : left('h_gun') && near ? 'h_gun' : left('h_rkt') && near ? 'h_rkt' : left('h_aim') && near ? 'h_aim' : left('h_arm') && !left('h_rkt') && near ? 'h_arm' : left('h_high') && !left('h_arm') ? 'h_high' : null; if (k) { this.k = k; this.t = 0; } return null; }
   step(dt, c, s, kind) {
+    if (c.heli) return this.heli(dt, c, s, kind); if (this.k && HELI[this.k]) this.k = null;
     if (Object.keys(WORDS).every((k) => this.done.has(k)) && !this.k) return null; if (Math.hypot(s.x, s.y) > .4) this.st = (this.st || 0) + dt; if (this.st > 1.2) this.ok('fly'); if (s.gun && c.inGun) this.ok('gun'); if (s.msl || s.fire && c.pick < 0) this.ok('msl'); if (s.spc || s.fire && c.pick >= 0) this.ok('arms'); if (s.up > .5 || s.down > .5) this.sp = (this.sp || 0) + dt; if (this.sp > .8) this.ok('spd'); if (s.flare && c.warn > 0) this.ok('flr'); if (s.nv && c.dark) this.ok('nv');
     if (this.k) { this.t += dt; if (this.t > 11 || this.k === 'flr' && !(c.warn > 0) && this.t > 2) { const n = this.seen[this.k] = (this.seen[this.k] || 0) + 1; if (n > 2 || this.k === 'gun' && kind === 'touch') this.ok(this.k); else { this.k = null; this.wait = 7; } return null; } return say(WORDS[this.k][kind] || WORDS[this.k].keys); }
     this.wait -= dt; const left = (k) => !this.done.has(k); let k = null; if (c.warn > 0 && left('flr')) k = 'flr'; else if (this.wait <= 0) { if (left('fly')) k = 'fly'; else if (c.dark && left('nv')) k = 'nv'; else if (left('msl') && c.cur && c.lock >= 1) k = 'msl'; else if (left('spd') && (!left('msl') || (this.all = (this.all || 0) + dt) > 18)) k = 'spd'; else if (left('arms') && !left('msl') && c.cur && c.cur.p.distanceTo(c.fl.p) < 3000) k = 'arms'; else if (left('gun') && !left('msl') && c.cur && c.cur.type === 'air' && c.cur.p.distanceTo(c.fl.p) < 1500) k = 'gun'; } if (k) { this.k = k; this.t = 0; } return null; }
