@@ -9,6 +9,14 @@ export const HELI = {
     rail: { agm: quad(1.42, .20, -1.25, .34, -.6), aam: [-1, 1].flatMap((s) => [-.12, -.38].map((y) => [s * 2.775, y, -.58])), rkt: two(2.18, -.95, -.56) },
     exhaust: two(1.05, .47, 3.16), red: [-2.71, -.16, .15], green: [2.71, -.16, .15], strobe: [[0, 2.72, 9.62], [0, -1.2, 1.7]], back: [.02, 2.57, 10.02],
   },
+  // the AH-1Z: four blades on two crossed yokes, on skids. Its sight is the ball on the tip of the nose
+  ah1z: {
+    file: 'ah1z', size: 1.05, reach: 9.6, tip: [2.24, -.15, .30], eye: { pilot: [0, .47, -1.35], gunner: [0, .09, -2.77] },
+    main: { at: [0, 1.91, 0], r: 7.315, hub: 1.42, blades: 4, chord: .60, turn: 1, cone: .035 }, tail: { at: [.41, 1.60, 8.95], r: 1.475, hub: .24, blades: 4, chord: .28, turn: 1 },
+    gun: { pivot: [0, -1.25, -3.18], muzzle: [0, 0, -1.48], yaw: [-110 * D, 110 * D], pitch: [-50 * D, 18 * D], rate: 2.6 }, sight: { yaw: [-110 * D, 110 * D], pitch: [-60 * D, 40 * D], rate: 4 },
+    rail: { agm: quad(1.74, .17, -.95, .31, -.5), aam: [-1, 1].flatMap((s) => [.005, -.305].map((y) => [s * 2.24, y, -1.24])), rkt: two(1.12, -.72, -.55) },
+    exhaust: two(1.02, .70, 2.60), red: [-2.24, -.15, -.27], green: [2.24, -.15, -.27], strobe: [[0, .58, 4.60], [0, -1.26, -1.2]], back: [0, 1.95, 9.42], ground: -1.95,
+  },
   // the Mi-24: five blades that turn the other way, a cabin with doors in two halves on each side, wheels that fold away (see move). No sight on the nose that turns
   mi24: {
     file: 'mi24', size: 1.3, reach: 12, tip: [3.27, -.30, .65], eye: { pilot: [0, .30, -3.38], gunner: [0, -.32, -4.70] },
