@@ -59,4 +59,19 @@ export const SPEC = {
       rudderR: [[0, 2.52, .504], { r: .4, b: .35 }], rudderL: [[0, 2.52, .504], { r: .4, b: -.35 }], brakeRT: [X, { b: -.80 }], nozzleR: [X, { e: -.24, a: -.12 }], nozzleL: [X, { e: -.24, a: .12 }],
     },
   },
+  // wings that sweep: twenty degrees out when slow, sixty-eight when fast. Slats, flaps and spoilers ride on the wings; the spoilers rise on one side only, and all of them rest while the wings are back
+  f14: {
+    file: 'f14', plain: 'f14_g', size: 1.46, reach: 14.6, glass: [.036, .040, .038], flames: [[1.48, -.3, 7.2, .47, 6.8], [-1.48, -.3, 7.2, .47, 6.8]], tip: [9.5, .25, 3.1], mist: [1.7, .3],
+    red: [-9.40, .26, 2.30], green: [9.40, .26, 2.30], strobe: [[-1.70, 2.96, 7.6], [1.70, 2.96, 7.6]], tail: [0, -.13, 7.5],
+    strips: [[.60, -7.25, .48, .09], [-.03, .9, .60, .09], [1.95, 6.35, .10, .46]], gun: [-.53, -.21, -8.5],
+    soot: [-9.7, 2.6, .30, .44, 'left'], jacks: [[0, -6.0], [1.45, 1.0], [-1.45, 1.0]],
+    rail: { msl: [3.65, -.1, -.45], fall: [.52, -.81, 2.1], big: [3.28, -.68, -.3], many: [3.28, -.68, -.3] },
+    paint: [.62, 3.6, 7.70, -7.72, 3.8, 3.9, .02],
+    sweep: { rad: .838, wings: ['wingR', 'wingL'], ride: ['_lef', '_flap', '_spoil'] },
+    views: { msl: [1.25, .10, 10.4, 3.4, -.2, -.8], spc: [.90, -.10, 10.4, 2.6, -.6, -.4], gun: [-.62, .20, 8.4, -.3, .1, -8.2], eng: [2.72, .13, 10.4, 0, 0, 6.0], all: [.56, .24, 24, 0, .1, -1.6], paint: [.95, .46, 22, 0, .2, -.6], arm: [1.0, .10, 17, 0, -.1, -.8] },
+    move: {
+      stabR: [X, { e: -.36, a: -.16 }], stabL: [X, { e: -.36, a: .16 }], rudderR: [[.213, 2.17, 1.217], { r: .45 }], rudderL: [[-.213, 2.17, 1.217], { r: .45 }], brakeRT: [X, { b: -.90 }], brakeRB: [X, { b: .80 }],
+      wingR_lef: [[5.56, -.158, 1.768], { o: -.28 }], wingL_lef: [[5.56, .158, -1.768], { o: -.28 }], wingR_flap: [[4.63, -.132, .62], { o: .42 }], wingL_flap: [[4.63, .132, -.62], { o: .42 }], wingR_spoil: [[3.95, -.145, .545], { ur: -.85 }], wingL_spoil: [[3.95, .145, -.545], { ul: -.85 }],
+    },
+  },
 };
