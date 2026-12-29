@@ -1,7 +1,7 @@
 // Our helicopter, dressed so that the rest of the game can treat it like one of the jets (see Jet in jet.js). The model itself is in heli.js.
 import * as THREE from 'three'; import { loadHeli, Heli } from './heli.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-export async function loadCopter(half) { const [src, foe] = await Promise.all([loadHeli('apache', half), loadHeli('gunship', half).catch(() => null)]); return { id: 'ah64', make: () => new Heli(src), foe: foe && (() => new Rival(foe)) }; }
+export async function loadCopter(half) { const [src, foe] = await Promise.all([loadHeli('apache', half), loadHeli('gunship', half).catch(() => null)]); return { id: 'ah64', make: () => new Heli(src), foe: foe && (() => new Rival(foe)), maps: foe ? [foe.c, foe.n, foe.ao] : [] }; }
 // the other gunship, for the duel. Without its model the small one of the enemy's fleet takes its place
 export class Rival {
   constructor(src) { this.h = new Heli(src); this.root = this.h.root; this.root.visible = false; this.root.scale.setScalar(1.22); this.t = null; }
