@@ -16,7 +16,7 @@ export const SPEC = {
   },
   // two engines, two fins that lean out, and three tanks that belong to the model
   f18: {
-    file: 'f18', size: 1.22, paleTanks: true, glass: [.030, .034, .036], flames: [[.50, .05, 6.72, .36, 6.0], [-.50, .05, 6.72, .36, 6.0]], tip: [6.62, -.21, 2.6], mist: [1.36, .4],
+    file: 'f18', size: 1.22, reach: 11.4, paleTanks: true, glass: [.030, .034, .036], flames: [[.50, .05, 6.72, .36, 6.0], [-.50, .05, 6.72, .36, 6.0]], tip: [6.62, -.21, 2.6], mist: [1.36, .4],
     red: [-6.40, -.21, .45], green: [6.40, -.21, .45], strobe: [[-1.73, 2.55, 5.74], [1.73, 2.55, 5.74]],
     strips: [[-.04, -6.85, .60, .10], [.25, 2.60, .80, .10], [1.77, 3.82, .10, .64]], gun: [0, .39, -8.5],
     soot: [-8.35, 1.5, -.24, .48, 'top'], jacks: [[0, -7.30], [1.60, .80], [-1.60, .80]],
@@ -46,7 +46,7 @@ export const SPEC = {
   },
   // canards in front, two upright fins, a boom between the engines, and nozzles that swing with the stick
   su37: {
-    file: 'su37', plain: 'su37_g', size: 1.40, glass: [.024, .040, .040], flames: [[1.205, -.3, 7.42, .42, 6.6], [-1.205, -.3, 7.42, .42, 6.6]], vector: ['nozzleR', 'nozzleL'], tip: [7.40, .2, 4.7], mist: [1.50, .4],
+    file: 'su37', plain: 'su37_g', size: 1.40, reach: 14, glass: [.024, .040, .040], flames: [[1.205, -.3, 7.42, .42, 6.6], [-1.205, -.3, 7.42, .42, 6.6]], vector: ['nozzleR', 'nozzleL'], tip: [7.40, .2, 4.7], mist: [1.50, .4],
     red: [-7.40, .36, 1.35], green: [7.40, .36, 1.35], strobe: [[-2, 2.94, 6.03], [2, 2.94, 6.03]], tail: [0, -.09, 9.7],
     strips: [[.68, -9.0, .44, .10], [-.22, 1.25, .66, .10], [1.85, 3.75, .10, .60]], gun: [.70, .56, -5.35],
     soot: [-5.55, 2.6, .32, .48, 'right'], jacks: [[0, -8.90], [2.6, 1.0], [-2.6, 1.0]],
