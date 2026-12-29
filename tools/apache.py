@@ -1,54 +1,12 @@
 # Builds the AH-64D from stations measured on a public-domain three-view of the real aircraft. blender -b --factory-startup -P tools/apache.py -- out_dir
 # s = metres back from the tip of the nose sensors, z = metres above the ground it stands on, x = metres to the right.
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import mesh; from mesh import *
+import mesh; from mesh import *; from heli_kit import *
 mesh.S0 = 4.90; mesh.ZO = -2.05                      # the origin: under the mast, at the height of the shoulders
 out = sys.argv[sys.argv.index('--') + 1]; os.makedirs(out, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 mats = {n: bpy.data.materials.new(n) for n in ('skin', 'kit', 'glass')}
 for k, c in dict(skin=(.09, .10, .07), kit=(.09, .10, .07), glass=(.2, .25, .27)).items(): mats[k].diffuse_color = (*c, 1)
-V3 = lambda *a: np.array(a, float); T = lambda *kv: spline([a for a, _ in kv], [b for _, b in kv])
-OD, DK, BK, MT, RB = (.070, .070, .054), (.030, .032, .028), (.010, .010, .011), (.16, .16, .155), (.016, .016, .017)      # olive paint, dark olive, black, bare metal, tyre
-LENS, AMB, RED, WH = (.012, .020, .032), (.20, .075, .02), (.30, .02, .015), (.42, .42, .40)
-
-# ---------- rounded sections: a half polygon from the belly to the spine, every corner cut round ----------
-def rounded(Q, R, k=5):
-    Q = [V3(*q) for q in Q]; L = [Q[0]]
-    for i in range(1, len(Q) - 1):
-        a, b, c = Q[i - 1], Q[i], Q[i + 1]; da, dc = np.linalg.norm(a - b), np.linalg.norm(c - b); r = min(R[i - 1], da * .49, dc * .49); p, q = b + (a - b) * r / max(da, 1e-6), b + (c - b) * r / max(dc, 1e-6)
-        for t in np.linspace(0, 1, k): L.append((1 - t) ** 2 * p + 2 * t * (1 - t) * b + t * t * q)
-    return L + [Q[-1]]
-def ring(Q, R, s, k=5, cx=0.):                                                              # the whole closed ring at station s
-    H = rounded(Q, R, k); return [V3(cx + p[0], s, p[1]) for p in H] + [V3(cx - p[0], s, p[1]) for p in H[-2:0:-1]]
-def loft(p, rows, n, k=5, R=None, cx=0., capa=True, capb=True):                             # rows: s, zb, zt, wb, wm, wt, z1, z2
-    A = np.array(rows, float); f = [spline(A[:, 0], A[:, i]) for i in range(1, 8)]; G = []; R = R or (.12, .22, .22, .16)
-    for s in np.unique(np.concatenate([np.linspace(A[0, 0], A[-1, 0], n), A[:, 0]])):
-        zb, zt, wb, wm, wt, z1, z2 = [float(g(s)) for g in f]; G.append(ring([(0, zb), (wb, zb), (wm, z1), (wm, z2), (wt, zt), (0, zt)], R, s, k, cx))
-    p.grid(G, close=True); 
-    if capa: p.fan(G[0], True)
-    if capb: p.fan(G[-1])
-    return p
-def beam(p, a, b, w, h, up=(0, 0, 1), col=OD, mat=None):                                    # a bar with a rectangular section from a to b
-    a, b, up = V3(*a), V3(*b), V3(*up); d = (b - a) / np.linalg.norm(b - a); r = np.cross(d, up); r /= np.linalg.norm(r); u = np.cross(r, d); E = [r * x * w / 2 + u * y * h / 2 for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; Q = []; F = []
-    for i in range(4): e, g = E[i], E[(i + 1) % 4]; F.append(tuple(range(len(Q), len(Q) + 4))); Q += [a + e, a + g, b + g, b + e]
-    for c, o in ((a, 1), (b, -1)): F.append(tuple(range(len(Q), len(Q) + 4))[::o]); Q += [c + e for e in E]
-    return p.add(Q, F, None, col, mat)
-def rod(p, a, b, r, r2=None, seg=10, col=OD, cap=True):                                     # a round bar in any direction
-    a, b = V3(*a), V3(*b); d = (b - a) / np.linalg.norm(b - a); u = np.cross(d, (0, 0, 1) if abs(d[2]) < .9 else (1, 0, 0)); u /= np.linalg.norm(u); w = np.cross(d, u); t = np.linspace(0, 2 * pi, seg, endpoint=False); C = [u * cos(q) + w * sin(q) for q in t]; r2 = r if r2 is None else r2
-    p.grid([[a + c * r for c in C], [b + c * r2 for c in C]], close=True, col=col)
-    if cap: p.fan([a + c * r for c in C], True, col); p.fan([b + c * r2 for c in C], False, col)
-    return p
-def turn(p, c, axis, prof, seg=20, col=OD, cap=True, e=(1, 1)):                             # a lathed body; prof: (along the axis, radius[, colour])
-    c, d = V3(*c), V3(*axis); d /= np.linalg.norm(d); u = np.cross(d, (0, 0, 1) if abs(d[2]) < .9 else (1, 0, 0)); u /= np.linalg.norm(u); w = np.cross(d, u); t = np.linspace(0, 2 * pi, seg, endpoint=False)
-    G = [[c + d * q[0] + (u * cos(a) * e[0] + w * sin(a) * e[1]) * q[1] for a in t] for q in prof]
-    for i in range(len(G) - 1): p.grid([G[i], G[i + 1]], close=True, col=prof[i + 1][2] if len(prof[i + 1]) > 2 else col)
-    if cap: p.fan(G[0], True, prof[0][2] if len(prof[0]) > 2 else col); p.fan(G[-1], False, prof[-1][2] if len(prof[-1]) > 2 else col)
-    return p
-def plate(p, Q, t=.02, col=OD):                                                             # a flat outline with some thickness along its own normal
-    Q = [V3(*q) for q in Q]; n = np.cross(Q[1] - Q[0], Q[2] - Q[0]); n /= np.linalg.norm(n); A, B = [q + n * t / 2 for q in Q], [q - n * t / 2 for q in Q]; p.fan(A, col=col); p.fan(B, True, col)
-    for i in range(len(Q)): j = (i + 1) % len(Q); p.fan([A[i], B[i], B[j], A[j]], col=col)
-    return p
-
 # ---------- the painted body ----------
 body = Part('body', 'skin')
 loft(body, [(.74, 1.10, 1.80, .24, .38, .22, 1.26, 1.62), (1.0, 1.00, 1.92, .33, .46, .30, 1.2, 1.72), (1.5, .95, 2.00, .40, .50, .40, 1.2, 1.84), (2.5, .93, 2.09, .44, .53, .46, 1.2, 1.94), (4.2, .93, 2.24, .48, .60, .50, 1.25, 2.05), (5.5, .95, 2.34, .50, .72, .50, 1.3, 2.10), (7.0, .98, 2.40, .46, .70, .42, 1.36, 2.12), (8.8, 1.12, 2.41, .34, .55, .26, 1.46, 2.12), (11, 1.32, 2.375, .22, .38, .17, 1.62, 2.10), (13, 1.50, 2.33, .14, .24, .10, 1.74, 2.10), (13.95, 1.60, 2.26, .10, .18, .08, 1.78, 2.08)], 74, 6)
@@ -114,7 +72,6 @@ rod(kit, (0, 13.75, 1.72), (0, 14.42, 1.28), .055, .045, 12); rod(kit, (0, 13.95
 # mast, mast radar with its thin seam, aerials, belly
 turn(kit, (0, 4.90, 3.25), (0, 0, 1), [(0, .17), (.30, .135), (.32, .11, DK), (.86, .10, DK)], 18)
 turn(kit, (0, 4.90, 4.12), (0, 0, 1), [(0, .10, DK), (.10, .11, DK), (.13, .33), (.17, .50), (.24, .60), (.33, .635), (.36, .628, DK), (.375, .637), (.44, .60), (.52, .48), (.57, .30), (.59, .10), (.592, .01)], 40)
-def blade(p, x, s, z, h, c, t=.012, col=OD): plate(p, [(x, s, z), (x, s + c, z), (x, s + c * 1.05 + abs(h) * .25, z + h), (x, s + c * .45 + abs(h) * .25, z + h)], t, col)
 blade(kit, 0, 6.9, 2.80, .30, .26); blade(kit, 0, 8.2, 1.06, -.26, .24); blade(kit, 0, 9.7, 1.20, -.20, .20); rod(kit, (0, 14.55, 4.70), (.0, 14.85, 5.75), .008, .003, 6, BK); kit.box((-.22, 6.6, .86), (.22, 7.7, 1.02), OD, taper=(1.15, 1.08)); rod(kit, (0, 7.75, .9), (0, 8.2, .86), .01, seg=6, col=BK)
 beam(kit, (.02, 14.20, 4.74), (.02, 14.75, 4.74), .05, .05, col=DK); turn(kit, (.02, 14.86, 4.62), (0, 1, 0), [(0, .035), (.06, .028, WH)], 10)
 # wire cutter above the windscreen, and the wiper
@@ -170,10 +127,7 @@ for i in range(9): a = i / 8 * 1.5; q = V3(-.14 - .10 * sin(a * 2), 2.80 + .06 *
 HZ = 3.90
 rot = Part('rotor', 'kit', (0, 4.90, HZ)); bl = Part('blades', 'kit', (0, 4.90, HZ))
 turn(rot, (0, 4.90, HZ), (0, 0, 1), [(-.17, .12, DK), (-.16, .20, DK), (-.10, .24, DK), (.02, .26, DK), (.10, .24, DK), (.15, .16, DK), (.24, .15, DK)], 20, DK); turn(rot, (0, 4.90, HZ - .42), (0, 0, 1), [(0, .16, MT), (.03, .27, MT), (.08, .27, DK), (.11, .15, MT)], 20, MT)
-CH, R0, R1 = .533, 1.15, 7.315; AF = np.array([0, .012, .05, .13, .28, .5, .75, 1.]); yf = 5 * .095 * (.2969 * np.sqrt(AF) - .126 * AF - .3516 * AF ** 2 + .2843 * AF ** 3 - .1036 * AF ** 4)
-def wing(p, c, e, f, u, rows, col, tipc=None):                                              # a blade along e, its leading edge toward f. rows: radius, back of the leading edge, chord, thickness factor, twist
-    for up in (1, -1): p.grid([[V3(*c) + e * r + f * (.25 * ch - lb - a * ch) * cos(tw) + u * ((.25 * ch - lb - a * ch) * sin(tw) + up * (q * ch * th + .0016)) for a, q in zip(AF, yf)] for r, lb, ch, th, tw in rows], flip=up < 0, col=np.array([[(tipc if tipc is not None and r > rows[-1][0] - .22 else (.05, .05, .048) if a < .06 else col) for a in AF] for r, *_ in rows]))
-    r, lb, ch, th, tw = rows[-1]; Q = [V3(*c) + e * r + f * (.25 * ch - lb - a * ch) + u * (q * ch * th + .0016) for a, q in zip(AF, yf)]; Z_ = [V3(*c) + e * r + f * (.25 * ch - lb - a * ch) - u * (q * ch * th + .0016) for a, q in zip(AF, yf)]; p.fan(Q + Z_[::-1], col=tipc or col)
+CH, R0, R1 = .533, 1.15, 7.315
 for i in range(4):
     a = radians(45 + 90 * i); e, f, u = V3(cos(a), sin(a), 0), V3(sin(a), -cos(a), 0), V3(0, 0, 1); c = V3(0, 4.90, HZ)                                   # seen from above it turns anticlockwise
     beam(rot, c + e * .18, c + e * .62, .16, .045, col=MT); beam(rot, c + e * .30, c + e * 1.02, .19, .13, col=DK); beam(rot, c + e * .95, c + e * 1.28, .15, .075, col=DK)
@@ -185,13 +139,6 @@ for i, a in enumerate((0, 55, 180, 235)):                                       
     a = radians(a + 20); e, f, u = V3(0, cos(a), sin(a)), V3(0, -sin(a), cos(a)), V3(-1, 0, 0); c = tc + u * (.02 if i % 2 else .13); beam(tail, c + e * .05, c + e * .30, .07, .05, u, MT); wing(tail, c, e, f, u, [(.22, .03, .15, 1.5, .10), (.42, 0, .25, 1.1, .12), (1.0, 0, .25, 1, .08), (1.395, 0, .25, .85, .05)], (.026, .027, .025), (.30, .22, .03))
 
 # ---------- missiles, each on its own ----------
-stores = []
-def missile(name, c, L, r, fins, col, nose, bands=(), nl=.12, seg=14):
-    p = Part(name, 'kit', c); x, s, z = c; s0 = s - L / 2; turn(p, (x, s0, z), (0, 1, 0), [(0, r * .15, nose), (nl * .25, r * .62, nose), (nl * .6, r * .92, nose), (nl, r, nose), (nl + .002, r, col), (L, r, col), (L, r * .6, BK)], seg)
-    for a, w, q in bands: turn(p, (x, s0 + a, z), (0, 1, 0), [(0, r * 1.012, q), (w, r * 1.012, q)], seg, q, cap=False)
-    for at, ch, sp, sw in fins:
-        for i in range(4): a = radians(45 + 90 * i); e = V3(cos(a), 0, sin(a)); o = V3(x, s0 + at, z); plate(p, [o + e * r * .9, o + V3(0, ch, 0) + e * r * .9, o + V3(0, ch, 0) + e * (r + sp), o + V3(0, sw, 0) + e * (r + sp)], .008, col)
-    stores.append(p); return p
 n = 0
 for sd in (-1, 1):
     for z in (.80, 1.14):
