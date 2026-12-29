@@ -13,7 +13,7 @@ export class Copter {
   constructor(src) {
     this.src = src; this.id = src.id; this.kit = HELIS[src.id]; const h = this.h = src.make(), Z = h.spec, T = Z.rail; this.root = h.root; this.model = h.model; this.copter = true; this.spec = { ...Z, T, jacks: [[0, 5], [1.2, -1.5], [-1.2, -1.5]], flames: [] };
     this.parts = {}; this.coats = []; this.painted = 'std'; this.ab = 0; this.show = false; this.glowU = { value: 0 }; this.wear = h.wear; this.flame = NO; this.mist = none(); this.glass = h.glass || none(); this.strip = none(); this.root.add(this.strip); this.vap = { update() {}, off() {}, clean() {} }; this.ay = 0; this.ap = 0; this.spin = 1; this.lamps = h.lamps; this.left = { agm: 8, aam: 4, rkt: 1 }; this.jacks = []; /* it stands on its own wheels */ h.want.gear = 1; h.pose(2); this.root.updateMatrixWorld(true); this.foot = Z.ground ? -Z.ground : -new THREE.Box3().setFromObject(h.model).min.y; h.want.gear = 0; h.pose(2); }
-  paint() {} night(on) { this.lamps.mesh.visible = on; this.h.night?.(on); } open() {} carry() {}
+  paint(id) { this.h.paint(id); this.painted = this.h.painted; } night(on) { this.lamps.mesh.visible = on; this.h.night?.(on); } open() {} carry() {}
   // what still hangs under its small wings
   load(o) { Object.assign(this.left, o); this.h.carry(this.left); } hurt(k) { this.h.hurt(k); }
   // where the next one leaves from, in the world. n: rockets go left and right in turn; of the others, how many are left after this one
