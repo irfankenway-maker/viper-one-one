@@ -13,7 +13,7 @@ export const PARTS = [
   { id: 'flr', n: 'Flares and radar', cost: 500, say: 'Flares are ready again sooner, and every weapon locks on faster.', g: 1.11, k: (l) => 1 + .085 * Math.log(1 + l), now: (l) => `${pct1(PART.flr.k(l))} faster` },
 ];
 export const PART = { ...Object.fromEntries(PARTS.map((p) => [p.id, p])), ...HPART }, partsOf = (h) => h?.heli ? HPARTS : PARTS;
-export const price = (id, l) => Math.round(PART[id].cost * Math.pow(PART[id].g || 1.17, l) / 50) * 50;
+export const price = (id, l) => Math.round(PART[id].cost * 2 * Math.pow((PART[id].g || 1.17) + .02, l) / 50) * 50;
 
 // ---- the cards of a war. r: 0 standard, 1 advanced, 2 prototype. max: how many times it can be taken (no max: as often as you like)
 export const CARDS = [
