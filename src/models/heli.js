@@ -1,0 +1,76 @@
+// The helicopters: one class, and in HELI what is different from one to the next. Lengths in metres, nose toward -z, up +y, origin under the main rotor.
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'; import { lit, U, SKY_GLSL } from '../gfx/common.js'; import { jetLights, RED, GREEN, WHITE } from '../world/lights.js';
+const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), D = Math.PI / 180, two = (x, y, z) => [[-x, y, z], [x, y, z]], quad = (x, d, y, h, z) => [-1, 1].flatMap((s) => [y, y + h].flatMap((q) => [-d, d].map((o) => [s * x + o, q, z])));
+export const HELI = {
+  apache: {
+    file: 'apache', size: 1.15, reach: 10, tip: [2.70, -.25, .15], eye: { pilot: [0, .67, -1.25], gunner: [0, .43, -2.65] },
+    main: { at: [0, 1.85, 0], r: 7.32, hub: 1.05, blades: 4, chord: .53, turn: 1, cone: .035 }, tail: { at: [-.56, 2.07, 9.12], r: 1.40, hub: .22, blades: 4, chord: .25, turn: 1 },
+    gun: { pivot: [0, -1.45, -2.18], muzzle: [0, 0, -1.45], yaw: [-86 * D, 86 * D], pitch: [-60 * D, 11 * D], rate: 2.4 }, sight: { yaw: [-120 * D, 120 * D], pitch: [-60 * D, 30 * D], rate: 4 },
+    rail: { agm: quad(1.42, .20, -1.25, .34, -.6), aam: [-1, 1].flatMap((s) => [-.12, -.38].map((y) => [s * 2.775, y, -.58])), rkt: two(2.18, -.95, -.56) },
+    exhaust: two(1.05, .47, 3.16), red: [-2.71, -.16, .15], green: [2.71, -.16, .15], strobe: [[0, 2.72, 9.62], [0, -1.2, 1.7]], back: [.02, 2.57, 10.02],
+  },
+};
+const tex = (l, u, srgb) => l.loadAsync(u).then((t) => { t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; return t; });
+export async function loadHeli(id = 'apache', half = false) { const F = HELI[id].file, L = new THREE.TextureLoader(), q = half ? '_s' : '', [g, c, n, ao] = await Promise.all([new GLTFLoader().loadAsync(`models/${F}.glb`), tex(L, `tex/${F}_c${q}.webp`, true), tex(L, `tex/${F}_n${q}.webp`), tex(L, `tex/${F}_ao.webp`)]); return { id, half, scene: g.scene, c, n, ao }; }
+
+// A rotor at speed: a thin, slightly coned disc in which each blade is a soft smear. It thickens where one looks along it, so it is there from the side too.
+function disc(M, tail) {
+  const N = tail ? 40 : 72, K = tail ? 5 : 9, P = [], I = []; for (let i = 0; i <= K; i++) for (let j = 0; j <= N; j++) { const r = M.hub + (M.r - M.hub) * i / K, a = j / N * Math.PI * 2; P.push(Math.cos(a) * r, (M.cone || 0) * r, Math.sin(a) * r); if (i < K && j < N) { const q = i * (N + 1) + j; I.push(q, q + 1, q + N + 1, q + 1, q + N + 2, q + N + 1); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I);
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, uniforms: { sky: U.sky, sunDir: U.sunDir, sunCol: U.sunCol, haze: U.haze, air: U.air, on: { value: 0 }, ph: { value: 0 } },
+    vertexShader: 'varying vec3 lp, wp, wn; void main() { lp = position; vec4 p = modelMatrix * vec4(position, 1.); wp = p.xyz; wn = normalize(mat3(modelMatrix) * vec3(0., 1., 0.)); gl_Position = projectionMatrix * viewMatrix * p; }',
+    fragmentShader: SKY_GLSL + `varying vec3 lp, wp, wn; uniform float on, ph; void main() { float r = length(lp.xz), a = atan(lp.z, lp.x), q = r / ${M.r.toFixed(3)}; vec3 n = normalize(wn), v = normalize(cameraPosition - wp); float c = abs(dot(n, v));
+      float solid = ${(M.blades * M.chord / 6.2832).toFixed(4)} / r, w = .5 + .5 * cos(${M.blades.toFixed(1)} * (a + ph)); float smear = .62 + 1.5 * w * w * w; /* four soft fans that wander slowly round */
+      float d = solid * smear * smoothstep(${M.hub.toFixed(2)}, ${(M.hub * 1.35).toFixed(2)}, r) * (1. - smoothstep(.985, 1., q)); float al = (1. - exp(-d * 2.6 / max(c, .24))) * on; float tip = smoothstep(.962, .97, q);
+      vec3 alb = mix(vec3(.030, .031, .029), vec3(.34, .25, .05), tip * .8); float day = max(dot(sunDir, n) * sign(dot(n, v)), 0.) * .32 + .05; vec3 h = normalize(sunDir + v); float gl = pow(max(abs(dot(n, h)), 0.), 40.) * .05;
+      vec3 col = alb * (sunCol * day + skyAt(dot(n, v) > 0. ? n : normalize(vec3(n.x, .12, n.z)), 5.) * .9) + sunCol * gl * .35; gl_FragColor = vec4(applyHaze(col, cameraPosition, wp), min(al, .85)); }` });
+  const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 41; o.visible = false; o.onBeforeRender = (r, s, c, geo, mat) => geo.setDrawRange(0, mat === m ? Infinity : 0); /* air throws no shadow */ return o;
+}
+const NOISE = 'float so = texture(noise3, hp * .22).r * .6 + texture(noise3, hp * .9).r * .4;';
+export class Heli {
+  constructor(src) {
+    const Z = this.spec = HELI[src.id], g = this.root = new THREE.Group(), m = this.model = src.scene.clone(true), parts = this.parts = {}; this.id = src.id; this.src = src; g.add(m); this.wear = { value: 0 }; this.s = { e: 0, a: 0, gy: 0, gp: 0, sy: 0, sp: 0 }; this.turned = 0; this.spin = 1;
+    const at = 'varying vec3 hp;', uni = { wear: this.wear }, vert = 'hp = (modelMatrix * vec4(position, 1.)).xyz - modelMatrix[3].xyz; hp = hp * mat3(modelMatrix);';
+    const burnt = `if (wear > 0.) { ${NOISE} float hit = smoothstep(.78 - wear * .42, .86 - wear * .30, so); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.012, .011, .010), hit * .88); roughnessFactor = mix(roughnessFactor, .95, hit); float ed = hit * (1. - hit) * 4.; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.22, .21, .19), ed * .35 * wear); }`;
+    const mats = {
+      skin: lit(new THREE.MeshStandardMaterial({ map: src.c, normalMap: src.n, metalness: .03, roughness: .7 }), { jet: true, key: 'heliskin', uniforms: { aoT: { value: src.ao }, ...uni }, pars: 'uniform sampler2D aoT; uniform float wear;' + at, vpars: at, vert, pre: 'vec4 nr = texture2D(normalMap, vNormalMapUv); float ja = texture2D(aoT, vMapUv).r;', surf: `mapN = nr.xyz * 2. - 1.; mapN.z = sqrt(max(0., 1. - dot(mapN.xy, mapN.xy))); normal = normalize(tbn * mapN); roughnessFactor = clamp(nr.b, .2, 1.); ${burnt} totalEmissiveRadiance += diffuseColor.rgb * sunCol * vec3(.9, 1., 1.1) * max(-wn.y, 0.) * .05 * ja; occ = max(ja, .22); occS = mix(.3, 1., ja); sunVis *= mix(.55, 1., smoothstep(.15, .6, ja));` }),
+      kit: lit(new THREE.MeshStandardMaterial({ vertexColors: true, metalness: .08, roughness: .62 }), { jet: true, key: 'helikit', uniforms: uni, pars: 'uniform float wear;' + at, vpars: at, vert, surf: `float bl_ = diffuseColor.b - diffuseColor.r; if (bl_ > .012 && diffuseColor.b > diffuseColor.g) { roughnessFactor = .10; metalnessFactor = .35; } /* the glass of the sensors shines */ ${burnt}` }),
+      // flat panes, almost clear: one sees the crew behind them, and the sky in them at a slant
+      glass: new THREE.ShaderMaterial({ transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, depthWrite: false, side: THREE.DoubleSide, uniforms: { sky: U.sky, sunDir: U.sunDir, sunCol: U.sunCol, haze: U.haze, air: U.air }, vertexShader: 'varying vec3 wn, wp; void main() { vec4 p = modelMatrix * vec4(position, 1.); wp = p.xyz; wn = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * p; }',
+        fragmentShader: SKY_GLSL + 'varying vec3 wn, wp; void main() { vec3 v = normalize(cameraPosition - wp), n = normalize(wn); if (dot(n, v) < 0.) n = -n; float c = max(dot(n, v), 0.), F = .06 + .94 * pow(1. - c, 5.); vec3 r = reflect(-v, n), s = r.y > 0. ? skyAt(r, 1.) : hazeCol(r) * .30, h = normalize(sunDir + v); float sp = pow(max(dot(n, h), 0.), 900.) * 160. + pow(max(dot(n, h), 0.), 60.) * .3, a = min(.26 + .30 * pow(1. - c, 1.6) + F * .6, .95); vec3 q = (s * F * 1.2 + vec3(.020, .026, .022) + sunCol * sp * (F + .03)) / a; gl_FragColor = vec4(applyHaze(q, cameraPosition, wp), a); }' }),
+    };
+    m.updateMatrixWorld(true); const st = [], inv = m.matrixWorld.clone().invert(); m.traverse((o) => { if (!o.isMesh) return; const k = o.material.name; o.material = mats[k] || mats.kit; o.frustumCulled = false; if (k === 'glass') { o.renderOrder = 40; this.glass = o; } if (/^(agm|aam|rkt)\d$/.test(o.name)) st.push(o); else parts[o.name] = o; });
+    // every missile in one mesh: what has been fired is simply left out of the list of triangles
+    st.sort((a, b) => a.name < b.name ? -1 : 1); const G = st.map((o) => { const q = o.geometry.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld)); for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'color'].includes(k)) q.deleteAttribute(k); return q; });
+    if (G.length) { let i0 = 0; this.runs = st.map((o, i) => { const n = G[i].index.count, r = { kind: o.name.slice(0, 3), i: +o.name.slice(3), a: i0, n }; i0 += n; return r; }); const q = mergeGeometries(G); this.all = q.index.array.slice(); this.stores = new THREE.Mesh(q, mats.kit); this.stores.frustumCulled = false; for (const o of st) o.removeFromParent(); m.add(this.stores); }
+    this.main = new THREE.Group(); this.main.position.set(...Z.main.at); this.fan = disc(Z.main); this.main.add(this.fan); g.add(this.main); for (const k of ['rotor', 'blades']) if (parts[k]) this.main.attach(parts[k]);
+    this.back = new THREE.Group(); this.back.position.set(...Z.tail.at); this.back.rotation.z = Math.PI / 2; this.fin = disc(Z.tail, 1); this.back.add(this.fin); g.add(this.back); this.a = { main: 0, tail: 0 }; if (parts.tail) this.tail = parts.tail;
+    this.lamps = jetLights([[...Z.red, RED, 3.2], [...Z.green, GREEN, 2.2], ...Z.strobe.map((p) => [...p, WHITE, 1.2, 1]), [...Z.back, WHITE, .22]]); g.add(this.lamps.mesh); this.lamps.mesh.visible = false; this.carry({}); this.rotor(1, 0);
+  }
+  // how fast the rotors turn, 0 .. 1. Slow: solid blades. Fast: the eye only sees them as a disc.
+  rotor(k, dt) {
+    this.spin = k; const Z = this.spec, v = k * k * (3 - 2 * k); this.a.main += Z.main.turn * dt * 26 * v; this.a.tail += dt * 60 * v; const f = clamp((k - .38) / .27, 0, 1), P = this.parts;
+    if (P.rotor) P.rotor.rotation.y = this.a.main; if (P.blades) { P.blades.rotation.y = this.a.main; P.blades.visible = f < 1; } if (this.tail) { this.tail.rotation.x = this.a.tail; this.tail.visible = f < 1; }
+    this.turned += dt; for (const [o, w] of [[this.fan, 1.9 * Z.main.turn], [this.fin, 2.7]]) { o.visible = f > 0; o.material.uniforms.on.value = f; o.material.uniforms.ph.value = (this.turned * w) % (Math.PI * 2); }
+  }
+  // where the crew looks: radians, yaw to the right, pitch up. Gun and sensors follow at their own speed and stop where the real ones stop.
+  aim(yaw, pitch, dt = 1 / 60) {
+    const s = this.s, Z = this.spec, go = (v, to, R, r) => { const q = clamp(to, R[0], R[1]), d = r * dt; return v + clamp((q - v) * Math.min(1, dt * 14), -d, d); }; s.gy = go(s.gy, yaw, Z.gun.yaw, Z.gun.rate); s.gp = go(s.gp, pitch, Z.gun.pitch, Z.gun.rate); s.sy = go(s.sy, yaw, Z.sight.yaw, Z.sight.rate); s.sp = go(s.sp, pitch, Z.sight.pitch, Z.sight.rate); const P = this.parts;
+    if (P.mount) P.mount.rotation.y = -s.gy; if (P.gun) P.gun.rotation.set(s.gp, -s.gy, 0, 'YXZ'); if (P.tads) P.tads.rotation.set(s.sp, -s.sy, 0, 'YXZ'); return this;
+  }
+  // the end of the barrel in the world, and which way it points
+  muzzle(p, d) { const Z = this.spec.gun, o = this.parts.gun; o.updateWorldMatrix(true, false); if (d) d.set(0, 0, -1).transformDirection(o.matrixWorld); return p.set(...Z.muzzle).applyMatrix4(o.matrixWorld); }
+  // how many are still on the rails; the last ones left hang closest to the body. rkt: 0 .. 1, or a count per pod [left, right]
+  carry({ agm = 8, aam = 4, rkt = 1 } = {}) {
+    const key = `${agm}|${aam}|${rkt}`; if (!this.stores || key === this.had) return; this.had = key; const R = Array.isArray(rkt) ? rkt : [rkt, rkt], ord = { agm: [2, 5, 3, 4, 0, 7, 1, 6], aam: [0, 2, 1, 3] }, on = (r) => r.kind === 'rkt' ? R[r.i] > 0 : ord[r.kind].indexOf(r.i) < (r.kind === 'agm' ? agm : aam);
+    const ix = this.stores.geometry.index; let n = 0; for (const r of this.runs) if (on(r)) { ix.array.set(this.all.subarray(r.a, r.a + r.n), n); n += r.n; } ix.needsUpdate = true; this.stores.geometry.setDrawRange(0, n); this.stores.visible = n > 0;
+  }
+  // which rail the next one leaves from, in the helicopter's own space
+  next(kind, left) { const R = this.spec.rail[kind], o = { agm: [2, 5, 3, 4, 0, 7, 1, 6], aam: [0, 2, 1, 3], rkt: [0, 1] }[kind]; return R[o[clamp(left - 1, 0, R.length - 1)]]; }
+  hurt(k) { this.wear.value = clamp(k, 0, 1); }
+  night(on) { this.lamps.mesh.visible = on; }
+  // e: nose up, a: bank right, -1 .. 1: the whole rotor leans the way the pilot pulls it
+  pose(dt, { e = 0, a = 0, rotor = this.spin, aim = null } = {}) {
+    const s = this.s; s.e = damp(s.e, e, 6, dt); s.a = damp(s.a, a, 6, dt); this.main.rotation.set(s.e * .07, 0, -s.a * .07); this.rotor(rotor, dt); if (aim) this.aim(aim[0], aim[1], dt); const on = (U.time.value * 1.1) % 1 < .06; this.lamps.u.flash.value = on ? 1 : 0;
+  }
+}
