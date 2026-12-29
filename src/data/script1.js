@@ -349,14 +349,50 @@ V: Lights out down there.
 H: The command post is gone! I felt that in my boots!
 S: Command post destroyed. Nobody left to give orders.
 # hit_hangar
-V: Hangar is down, and whatever was in it.
-S: Good hit on the hangar.
+V: Hangars are down, and whatever was in them.
+S: Good hit on the hangars.
 # hit_farm
 H: Look at that burn!
 S: Fuel tanks are burning. They can see that from the city.
 # hit_bunker
 S: Bunker is open, Viper. Stay clear of what comes out.
 V: That bunker was not empty.
+# hit_ctower
+S: Control tower is down. Nobody is guiding them in now.
+V: Tower is down. They will have to look out of the window.
+# hit_power
+H: The power station is gone! Half the base just went dark!
+S: Power station destroyed. Good work, Viper.
+# hit_radome
+S: Radar domes are gone. They just lost their eyes.
+V: Domes are down. They looked expensive.
+# hit_comms
+S: Their antennas are silent, Viper. Nobody is calling for help.
+V: Antennas are down. No more phone calls.
+# hit_refin
+H: The whole refinery is burning! What a sight!
+V: Refinery hit. I can feel the heat from up here.
+# hit_silo
+S: Missile silo destroyed. That one will never fly.
+V: Silo is gone. Glad I found it first.
+# hit_works
+S: Aircraft works destroyed. No more new jets from there.
+V: That factory is out of business.
+# hit_jets
+V: Parked jets are gone. They never left the ground.
+H: Direct hit on the flight line!
+# hit_drones
+S: Drones destroyed on the ground. Nicely done.
+V: That is the drones dealt with.
+# hit_depot
+S: Supply depot is burning.
+V: Warehouses are down. So much for supplies.
+# hit_huts
+S: Good hit on the barracks.
+V: Barracks are down.
+# hit_mpark
+H: Their whole vehicle park just went up!
+S: Vehicle park destroyed. Fewer tanks for later.
 # rd_lit
 S: Viper, a searchlight has you! Turn out of it!
 V: I am in the light! Breaking off!
