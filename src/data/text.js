@@ -1,5 +1,5 @@
 import { say } from '../game/buttons.js';
-import { MAPS } from '../game/sorties.js'; import { THEMES } from '../ui/theme.js';
+import { MAPS } from '../game/sorties.js'; import { THEMES } from '../ui/theme.js'; import { NEON } from '../ui/neonhud.js';
 export const SETS = [
   { k: 'fps', n: 'Frame limit', opts: [[30, '30'], [45, '45'], [60, '60'], [90, '90'], [120, '120']] },
   { k: 'q', n: 'Picture quality', opts: [['auto', 'Automatic'], ['low', 'Low'], ['mid', 'Medium'], ['high', 'High'], ['max', 'Very high']] },
@@ -13,6 +13,7 @@ export const SETS = [
   { k: 'vol', n: 'Volume', slide: true, opts: [[0, 'Off'], [.25, '25%'], [.5, '50%'], [.8, '80%'], [1, '100%']] },
   { k: 'mus', n: 'Music', slide: true, opts: [[0, 'Off'], [.25, '25%'], [.45, '50%'], [.7, '75%'], [1, '100%']] },
   { k: 'hs', n: 'Size of flight text', opts: [[1, 'Normal'], [1.2, 'Large'], [1.4, 'Extra large']] },
+  { k: 'neo', n: 'Neon display', opts: [['off', 'Off'], ...Object.entries(NEON).map(([k, t]) => [k, t.n])] },
   { k: 'hcol', n: 'Display colour', opts: Object.entries(THEMES).map(([k, t]) => [k, t.n]) },
   { k: 'hsty', n: 'Display style', opts: [['led', '80s'], ['plain', 'Plain']] },
   { k: 'war', n: 'Battle around you', opts: [[.25, 'Quiet'], [.5, 'Normal'], [1, 'Full']] },
