@@ -2,7 +2,7 @@
 //   k: 'boss' a giant, taken apart piece by piece, 'ground' a place to clear, 'air' only fighters, 'ace' a duel, 'last' hold out until the time is up
 //   at: the field (places.js). foes: [seconds, who comes], the next group also comes early when the field is nearly empty. jets: [[seconds, how many], ...] fighters that join in, so that there is something above and below at the same time. sky: true: mostly a fight in the air
 //   guard: what must not be lost. say, clear: calls at the start and the end (data/lines.js). obj, done: what the screen says
-import { RAIDS } from './raid.js';
+import { RAIDS } from './raid.js'; import { HELI_SORTIES } from './hmission.js';
 const HAMMER = { name: 'HAMMER 2-6', apc: 2, inf: 2 }, ANCHOR = { name: 'ANCHOR', apc: 1, inf: 2 }, RAPTOR = { name: 'SENTRY', apc: 2, inf: 2, tank: 1 }, MERCY = { name: 'MERCY', apc: 1, inf: 2, medic: 2 };
 // fighters above and a few vehicles below: what used to be a fight in the air alone
 const both = (at, n, foes, o = {}) => ({ k: 'ground', sky: true, at, friends: HAMMER, jets: [[0, n], [34, 1]], foes, say: 'both', clear: 'ground_clear', obj: 'FIGHTERS ABOVE, VEHICLES BELOW: CLEAR BOTH', done: 'SKY AND ROAD CLEAR', ...o });
@@ -170,3 +170,4 @@ export const SORTIES = [
 ];
 // Free Play: one entry for each map. No clock, no end, nothing to win or lose; mission.js keeps as many enemies around as the player asked for. spots: every place on this map where a sortie fights
 for (const [m, name] of Object.entries(MAPS)) { const map = m === 'city' ? undefined : m, spots = [...new Set(SORTIES.filter((s) => !s.roll && !s.boss && s.map === map).flatMap((s) => s.arc.map((a) => a.at)).filter(Boolean))]; SORTIES.push({ id: 'free_' + m, free: true, map, name: 'FREE PLAY', place: name, brief: 'No clock and no grade.', suggest: ['agm', 'rkt', 'far'], arc: [{ k: 'free', obj: '', spots }] }); }
+SORTIES.push(...HELI_SORTIES);
