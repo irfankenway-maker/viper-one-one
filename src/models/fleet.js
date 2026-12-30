@@ -1,6 +1,6 @@
 // Every vehicle on the ground, and what stands around them. One loaded shape per kind, one draw call per kind: turret, gun, wheels, dish and rotors are moved in the shader.
 import * as THREE from 'three'; import { coarse, DETAIL } from '../gfx/lod.js'; import { lit } from '../gfx/common.js';
-export const CAP = { tank: 20, apc: 20, aa: 9, sam: 5, radar: 3, tech: 16, fuel: 8, ammo: 8, medic: 6, heli: 10, bandit: 7, cargo: 1, boat: 38, camp: 1, cover: 48, post: 12, gbu: 6, cbu: 4, arm: 3, rkt: 26, samm: 5 };
+export const CAP = { tank: 28, apc: 28, aa: 9, sam: 5, radar: 3, tech: 24, fuel: 12, ammo: 12, medic: 6, heli: 10, bandit: 7, cargo: 1, boat: 38, camp: 1, cover: 48, post: 12, gbu: 6, cbu: 4, arm: 3, rkt: 26, samm: 5 };
 const PART = { hull: 0, turret: 1, gun: 2, wheel: 3, rotor: 4, tail: 5 }, MAT = { paint: 0, dark: 1, rubber: 1, metal: 2, glass: 3, lamp: 4, cloth: 5, hot: 2, plain: 6 };
 const VP = /* glsl */`attribute vec4 aP, aT, iA, iB, iC, iD, iE; varying vec3 lp, ln, vTint; varying float vM, vBurn;
 vec3 rY(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(c * p.x + s * p.z, p.y, c * p.z - s * p.x); }
