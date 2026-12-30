@@ -12,3 +12,5 @@
 #duo.pause { padding: 0; gap: 0; background: #0a101670; } #duo.pause .cols { gap: 0; } #duo.pause.top .cols { grid-template: 1fr 1fr / 1fr; } #duo.pause .seat { background: #0a1016b8; border-top-width: 0; border-left: 4px solid var(--me); padding: calc(12 * var(--u)) calc(30 * var(--u)); } #duo.pause.top .seat { width: 62%; justify-self: center; } #duo.pause.top .say { min-height: calc(42 * var(--u)); }
 /* the radio speaks to both: a narrow line where the two pictures meet */
 body.duo #radio { z-index: 2; top: 50%; width: min(70vw, calc(760 * var(--u))); transform: translate(-50%, calc(-.92em * 1.2)); } body.duo .line { font-size: calc(16.5 * var(--u)); padding: .12em 1.6em .18em; } body.duo .line b { display: inline; margin-right: .6em; } body.duo .line > :not(.say):first-child:not(b) { display: none; } body.duo.duoside #radio { top: 21%; width: calc(300 * var(--u)); } 
+
+#duo.pause .tip { position: absolute; left: 0; right: 0; bottom: 0; padding: .2em 0 .3em; font-size: calc(14 * var(--u)); background: #0a1016e0; } #duo.pause.top .s1, #duo.pause.side .seat { padding-bottom: calc(26 * var(--u)); }
