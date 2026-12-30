@@ -8,9 +8,11 @@ export class SeatInput extends Input {
   devs() { return this.keys ? [] : (this.all?.() || []).filter((p) => this.ids.includes(p.index)); }
   get here() { return this.keys || this.devs().length > 0; }
   // the keyboard belongs to this player as well: the keys come from the one who listens to them
-  take(main) { this.keys = true; this.kind = 'keys'; this.k = main.k; this.hit = main.hit; }
-  leave() { this.ids = []; if (this.keys) { this.k = new Set(); this.hit = new Set(); } this.keys = false; this.kind = 'pad'; }
-  poll(dt) { const s = super.poll(dt); if (!this.keys) this.kind = 'pad'; return s; }
+  take(main) { this.keys = true; this.main = main; this.kind = 'keys'; this.k = main.k; this.hit = main.hit; }
+  leave() { this.ids = []; if (this.keys) { if (this.heli) this.main.copter(false); this.k = new Set(); this.hit = new Set(); } this.keys = false; this.kind = 'pad'; }
+  // the helicopter on the keyboard looks with the mouse, which only the one who listens to the page hears
+  copter(on) { this.heli = !!on; this.L1 = 0; this.mx = this.my = 0; if (this.keys) { this.main.kind = 'keys'; this.main.gone = false; this.main.flying = !!on; this.main.copter(!!on); } }
+  poll(dt) { const m = this.main; if (this.keys && this.heli && m) { this.mx = (m.st.mx || 0) / .0021; this.my = (m.st.my || 0) / .0021 * (m.invert ? -1 : 1); if (m.st.pause) this.gone = true; } const s = super.poll(dt); if (!this.keys) this.kind = 'pad'; return s; }
 }
 export class Pads {
   constructor(seats) { this.seats = seats; this.was = {}; this.hits = []; this.odd = {}; this.joined = null; for (const s of seats) s.all = () => this.list(); }

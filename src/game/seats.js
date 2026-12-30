@@ -1,14 +1,17 @@
 // Two pilots in one fight. Combat always works for one player: its fields (fl, hp, cur, bay ...) are the player's own.
 // With a crew those fields are changed over: sit(i) puts the numbers of the other player in their place, and everything goes on as before.
 // Without a crew (one player) nothing in here ever runs.
-const MINE = ['fl', 'jet', 'chase', 'cam', 'pad', 'up', 'lv', 'loadout', 'autoGun', 'both', 'hp', 'safe', 'lastHit', 'lastL', 'lastR', 'cur', 'lock', 'locks', 'sp', 'pick', 'bay', 'full', 'sent', 'pair', 'rail', 'flareN', 'flareT', 'decoy', 'fl8', 'fl8t', 'gunT', 'gunOn', 'gunK', 'gunHot', 'gunSaid', 'sight', 'ring', 'ringT', 'hot', 'inGun', 'rack', 'combo', 'comboT', 'best', 'warn', 'closest', 'seen', 'spcT', 'used', 'slipT', 'dead', 'spared', 'lowT', 'lost', 'big', 'tally', 'pairs', 'gnatN', 'airN', 'gndN', 'dist', 'focus', 'rn', 'rk', 'autoN'];
+import { HARMS } from './hcombat.js';
+const MINE = ['fl', 'jet', 'chase', 'cam', 'pad', 'up', 'lv', 'loadout', 'autoGun', 'both', 'hp', 'safe', 'lastHit', 'lastL', 'lastR', 'cur', 'lock', 'locks', 'sp', 'pick', 'bay', 'full', 'sent', 'pair', 'rail', 'flareN', 'flareT', 'decoy', 'fl8', 'fl8t', 'gunT', 'gunOn', 'gunK', 'gunHot', 'gunSaid', 'sight', 'ring', 'ringT', 'hot', 'inGun', 'rack', 'combo', 'comboT', 'best', 'warn', 'closest', 'seen', 'spcT', 'used', 'slipT', 'dead', 'spared', 'lowT', 'lost', 'big', 'tally', 'pairs', 'gnatN', 'airN', 'gndN', 'dist', 'focus', 'rn', 'rk', 'autoN',
+  /* a helicopter: its gun, what hangs under its wings, and who sits in it */ 'kit', 'hgun', 'racks', 'cabin', 'heat', 'hotGun', 'ammo', 'fill', 'dry', 'shotT', 'nth', 'stunts', 'swing', 'swingT', 'been', 'jam_', 'tick', 'riders', 'board', 'wayTo', 'wayName'];
 export const seats = {
-  // L: what differs from the start, one for each player: { fl, jet, chase, cam, pad, up, lv, loadout }. Both begin fresh; null takes the crew off again
+  // L: what differs from the start, one for each player: { fl, jet, chase, cam, pad, up, lv, loadout }, and for helicopters copter: which one. Both begin fresh; null takes the crew off again
   man(L) {
     if (!L) { const w = this.solo_; this.duo = null; this.at = undefined; if (w) { Object.assign(this, w); this.solo_ = null; } return; }
     if (!this.solo_) { this.solo_ = {}; for (const k of MINE) this.solo_[k] = this[k]; } this.duo = null;
-    const S = L.map((o) => { Object.assign(this, o); this.ring = null; this.seen = null; this.locks = []; this.fresh_(); this.pickNone_(); const s = { score: 0, kills: { air: 0, ground: 0 }, downs: 0 }; for (const k of MINE) s[k] = this[k]; return s; });
+    const S = L.map(({ copter, ...o }) => { Object.assign(this, o); this.ring = null; this.seen = null; this.locks = []; this.fresh_(); this.pickNone_(); if (copter) this.aboard_(copter); const s = { score: 0, kills: { air: 0, ground: 0 }, downs: 0 }; for (const k of MINE) s[k] = this[k]; return s; });
     this.duo = S; this.at = S.length - 1; this.sit(0); },
+  aboard_(K) { this.crew(K); this.racks = HARMS.map((a) => ({ ...a })); this.cabin = !!this.jet.spec.cabin; this.swing = this.wayTo = this.wayName = null; this.been = []; this.jam_ = this.tick = 0; },
   pickNone_() { this.cur = null; this.sight = null; this.hot = null; this.gunOn = false; this.gunSaid = false; this.lastL = this.t; },
   sit(i) { if (i === this.at || !this.duo[i]) return; const a = this.duo[this.at], b = this.duo[i]; for (const k of MINE) { a[k] = this[k]; this[k] = b[k]; } this.at = i; },
   // the numbers of a player, whoever sits there now

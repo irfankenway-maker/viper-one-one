@@ -34,7 +34,7 @@ export class Combat {
   noFriends() {}                                                                    // the ground battle clears itself; kept for older callers
   get guard() { return this.ground.guard; }
   // the three specials carried on this sortie, in slot order
-  get arms() { return this.loadout.map((id) => ARM[id] || ARM.bomb); }
+  get arms() { return this.racks || this.loadout.map((id) => ARM[id] || ARM.bomb); }
   // how far the lock on a target is, 0 to 1, for the weapon B would fire. Keys and touch have a button for missiles and one for the special, so either counts there
   seek(t) { if (!t) return 0; const l = this.arms[this.sp].range ? this.locks.find((o) => o.t === t)?.k || 0 : 0, m = t === this.cur ? this.lock : 0; return this.both ? Math.max(l, m) : this.pick < 0 ? m : l; }
   get railT() { return 3.6 * this.up.rail; } get flareMax() { return 7 * this.up.flare; }                     // seconds until the next one is ready

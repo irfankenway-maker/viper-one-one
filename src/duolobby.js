@@ -2,7 +2,7 @@
 // in the paint it will wear, and each player goes round it with the right stick.
 import * as THREE from 'three'; import { newEye } from './world/hangar.js'; import { PAINTS } from './models/paint.js'; import { craftOf } from './game/jets.js'; import { HELIS } from './data/helis.js'; import { poster } from './retro/poster.js';
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; }, BOX = new THREE.Box3(), BS = new THREE.Vector3(17, 17, 17), COLS = 5, PIC = import.meta.env.BASE_URL;
-const MAIN = ['jet', 'coat', 'arms', 'pilot', 'more', 'ready'], MORE = ['fly', 'inv', 'gun', 'msl', 'diff', 'cam', 'hcol', 'names', 'rum', 'done'], BOTH = ['tod', 'split'];
+const MAIN = ['jet', 'coat', 'arms', 'pilot', 'more', 'ready'], MORE = ['fly', 'inv', 'gun', 'msl', 'diff', 'cam', 'side', 'hcol', 'names', 'rum', 'done'], BOTH = ['tod', 'split'];
 const held = () => ({ up: true, down: true, left: true, right: true, ok: true, back: true, menu: true, prev: true, next: true });
 export class Lobby {
   // D: the Duo. T: its tables (what can be chosen, colours, themes)
@@ -60,7 +60,7 @@ export class Lobby {
       const R = this.rows(k), cur = R[k.row]; h += '<div class="pan">'; for (const q of R) { const C = T.CHOICE[q], f = q === cur ? ' f' : ''; if (!C) { h += `<div class="r act ${q}${f}">${{ more: 'More settings<u>&rsaquo;</u>', done: 'Back to the aircraft', ready: k.ready ? 'Ready. Waiting for the other player' : 'Ready' }[q]}</div>`; continue; }
         const L = D.list(k, q), v = D.value(k, q), at = Math.max(0, L.findIndex((x) => x[0] === v)), x = L[at]; if (q === 'coat') { h += `<div class="r paints${f}"><span>${C.n}<small>${at + 1} of ${L.length}</small></span><div class="strip" style="--at:${at}">${L.map((z, i) => `<i class="${i === at ? 'on' : ''}" style="${Math.abs(i - at) > 6 ? '' : D.shot(id, z[0])}"></i>`).join('')}</div></div>`; continue; }
         h += `<div class="r${f}"><span>${C.n}</span><em><u>&lsaquo;</u>${q === 'hcol' ? `<i style="background:rgb(${T.THEMES[v]?.pale})"></i>` : ''}${x[1]}<u>&rsaquo;</u></em></div>`; }
-      const C = T.CHOICE[cur], v = C && D.value(k, cur), x = C && D.list(k, cur).find((z) => z[0] === v); let t = C ? x?.[2] || (typeof C.t === 'object' ? C.t[v] : C.t) || '' : cur === 'ready' ? D.help(k) : cur === 'more' ? 'Handling, difficulty, camera, colours and the names of the buttons.' : '';
+      const C = T.CHOICE[cur], v = C && D.value(k, cur), x = C && D.list(k, cur).find((z) => z[0] === v); let t = C ? x?.[2] || D.say(cur, v) : cur === 'ready' ? D.help(k) : cur === 'more' ? 'Handling, difficulty, camera, colours and the names of the buttons.' : '';
       if (cur === 'jet') t = `${J.one}. ${(J.plus || []).slice(0, 2).map((q) => `<b class="up">${q}</b>`).join('')}${(J.minus || []).slice(0, 1).map((q) => `<b class="ls">${q}</b>`).join('')}`; if (cur === 'coat') t = coat.t || t; h += `<p class="say">${t}</p></div>`; }
     const was = c.querySelector('.strip')?.style.getPropertyValue('--at'); c.innerHTML = h; const s = c.querySelector('.strip'); if (s && was && was !== s.style.getPropertyValue('--at')) { const to = s.style.getPropertyValue('--at'); s.style.setProperty('--at', was); void s.offsetWidth; s.style.setProperty('--at', to); } this.want(k); }
   // ---- the aircraft on their places. While somebody runs through the list, only what they stop at is rolled in
