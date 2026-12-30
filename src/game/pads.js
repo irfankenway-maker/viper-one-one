@@ -1,12 +1,12 @@
 // Who holds which controller when two people play on one screen.
 // One controller can show up twice: as itself and as the one that Steam makes of it. Both then press the same buttons at the same moment.
 // So a player does not own a number, but every device that answered to the first press, and the one that moved last is read.
-import { Input } from './input.js';
+import { Input, known } from './input.js';
 const STILL = { st: { x: 0, y: 0, up: 0, down: 0, lx: 0, ly: 0 } }, NONE = new Set(), TWIN = 110, APART = 240;
 export class SeatInput extends Input {
   constructor() { super(STILL, true); this.ids = []; this.kind = 'pad'; this.keys = false; this.empty = NONE; }
-  gamepad() { if (this.keys) return null; let g = null; for (const p of this.all?.() || []) if (this.ids.includes(p.index) && (!g || p.timestamp > g.timestamp)) g = p; return g; }
-  get here() { return this.keys || !!this.gamepad(); }
+  devs() { return this.keys ? [] : (this.all?.() || []).filter((p) => this.ids.includes(p.index)); }
+  get here() { return this.keys || this.devs().length > 0; }
   // the keyboard belongs to this player as well: the keys come from the one who listens to them
   take(main) { this.keys = true; this.kind = 'keys'; this.k = main.k; this.hit = main.hit; }
   leave() { this.ids = []; if (this.keys) { this.k = new Set(); this.hit = new Set(); } this.keys = false; this.kind = 'pad'; }
@@ -14,7 +14,7 @@ export class SeatInput extends Input {
 }
 export class Pads {
   constructor(seats) { this.seats = seats; this.was = {}; this.hits = []; this.odd = {}; this.joined = null; for (const s of seats) s.all = () => this.list(); }
-  list() { return [...(navigator.getGamepads?.() || [])].filter((p) => p && p.connected); }
+  list() { return known(navigator.getGamepads?.() || []); }
   start() { this.stop(); this.was = {}; for (const p of this.list()) this.was[p.index] = p.buttons.map((b) => b.pressed); this.clock = setInterval(() => this.scan(), 12); }
   stop() { clearInterval(this.clock); this.hits = []; }
   owner(i) { return this.seats.findIndex((s) => s.ids.includes(i)); }
@@ -30,7 +30,7 @@ export class Pads {
     if (own.length) { /* a twin that was asleep joins its other half, unless two players pressed the same button */ if (new Set(own).size === 1) { const s = this.seats[own[0]], n = ids.filter((i) => this.owner(i) < 0); if (n.length && this.seats.every((q) => q.here)) for (const i of n) s.ids.push(i); } return; }
     this.fresh?.(ids, b); }
   // gives a player the devices of one controller
-  give(k, ids) { const s = this.seats[k]; s.leave(); s.ids = ids; s.padHit.clear(); s.padWas = []; s.nav = { up: true, down: true, left: true, right: true, ok: true, back: true, menu: true, prev: true, next: true }; s.hold(); }
+  give(k, ids) { const s = this.seats[k]; s.leave(); s.ids = ids; s.padIs = {}; s.gamepad(); s.padHit.clear(); s.nav = { up: true, down: true, left: true, right: true, ok: true, back: true, menu: true, prev: true, next: true }; s.hold(); }
   // does the browser know what it is?
   ps(k) { return this.list().some((p) => this.seats[k].ids.includes(p.index) && /054c|DualShock|DualSense|Wireless Controller|PLAYSTATION/i.test(p.id)); }
 }
