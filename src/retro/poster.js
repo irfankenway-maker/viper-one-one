@@ -17,6 +17,7 @@ const T = {
   free_singapore: ['One island. Every street.', 'No chewing gum'], free_farm: ['Fields of glory. Mind the cows.', 'The cows were fine'] };
 const MAPS = { city: ['He owns the sky over Port Meridian.', 'Now showing'], desert: ['Hotter than July.', 'Drink water'], snow: ['Cold front. Hot engine.', 'Wear a scarf'], jungle: ['Trouble in paradise.', 'Bring a towel'], canyon: ['Low is a way of life.', 'Mind the walls'], farm: ['The harvest is loud this year.', 'The cows were fine'], singapore: ['The lion has claws.', 'Extra chilli'] };
 const has = new Set(Object.keys(T)), PIC = import.meta.env.BASE_URL + 'posters/';
+export const pic = (m) => has.has(m.id) ? m.id : 'free_' + (m.map || 'city');
 export const tagline = (m) => T[m.id] || MAPS[m.map || 'city'] || MAPS.city;
 const title = (m) => (m.free ? m.place : m.name).toUpperCase();
 // one word in one line, more words in two lines of about the same length; the size follows the longest
@@ -24,7 +25,7 @@ const lines = (t) => { const w = t.split(' '); if (w.length < 2) return [t]; let
 export const lettering = (m) => { const L = lines(title(m)), n = Math.max(...L.map((l) => l.length)); return `<h3 class="chrome" style="--n:${n}">${L.map((l) => `<span>${l}</span>`).join('')}</h3>`; };
 export const billing = (m) => { const [, joke, calm] = tagline(m), heli = m.heli || m.id === 'apache'; return `<small>${calm ? `<b>Viper One-One</b> and <b>Skywatch</b> in <b>${m.name}</b><br>For everyone on that road` : `<b>Viper One-One</b> in <b>${title(m)}</b> with the voice of <b>Skywatch</b><br>Filmed on location: ${m.place}. ${heli ? 'Rotors by the ground crew' : 'Hair by helmet'}. ${joke}`}</small>`; };
 export function poster(m) {
-  const e = document.createElement('figure'), id = has.has(m.id) ? m.id : 'free_' + (m.map || 'city'); e.className = 'poster'; e.dataset.id = m.id; e.setAttribute('aria-hidden', 'true');
+  const e = document.createElement('figure'), id = pic(m); e.className = 'poster'; e.dataset.id = m.id; e.setAttribute('aria-hidden', 'true');
   e.innerHTML = `<i class="sunset"></i><img alt="" decoding="async" src="${PIC}${id}.webp"><p>${tagline(m)[0]}</p>${lettering(m)}${billing(m)}<i class="shine"></i>`;
   const g = e.querySelector('img'); g.onerror = () => g.remove(); return e;
 }
