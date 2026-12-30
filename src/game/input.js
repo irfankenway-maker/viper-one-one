@@ -3,9 +3,10 @@
 import { BTN, HBTN as H } from './buttons.js';
 const dz = (v, d = .12) => Math.abs(v) < d ? 0 : (v - Math.sign(v) * d) / (1 - d), curve = (v) => Math.sign(v) * Math.pow(Math.abs(v), 1.45);
 export class Input {
-  constructor(touch) {
-    this.padHit = new Set(); this.padWas = []; setInterval(() => { if (!this.flying) this.scan(); }, 12);   // presses are counted between pictures too, so none is lost or merged when a picture is late
-    this.touch = touch; this.k = new Set(); this.hit = new Set(); this.kind = 'keys'; this.st = { x: 0, y: 0, yaw: 0, up: 0, down: 0, hiG: false, gun: false, msl: false, spc: false, flare: false, next: false, sw: false, view: false, pause: false, look: false, lx: 0, ly: 0 }; this.prev = {}; this.wait = new Set(); this.waitT = 0; this.kx = 0; this.ky = 0; this.pad = null; this.nav = {}; this.navT = 0;
+  // alone: a player of a two-player flight. It reads one controller (or the keys it is given) and listens to nothing else
+  constructor(touch, alone) {
+    this.padHit = new Set(); this.padWas = []; if (!alone) setInterval(() => { if (!this.flying) this.scan(); }, 12);   // presses are counted between pictures too, so none is lost or merged when a picture is late
+    this.touch = touch; this.k = new Set(); this.hit = new Set(); this.kind = 'keys'; this.st = { x: 0, y: 0, yaw: 0, up: 0, down: 0, hiG: false, gun: false, msl: false, spc: false, flare: false, next: false, sw: false, view: false, pause: false, look: false, lx: 0, ly: 0 }; this.prev = {}; this.wait = new Set(); this.waitT = 0; this.kx = 0; this.ky = 0; this.pad = null; this.nav = {}; this.navT = 0; if (alone) return;
     addEventListener('keydown', (e) => { if (e.repeat) { if (GAME.has(e.code)) e.preventDefault(); return; } this.k.add(e.code); this.hit.add(e.code); this.kind = 'keys'; if (GAME.has(e.code)) e.preventDefault(); }); addEventListener('keyup', (e) => this.k.delete(e.code)); addEventListener('blur', () => this.k.clear());
     addEventListener('mousedown', (e) => { if (this.flying && e.target.id === 'c') this.k.add('Mouse' + e.button); }); addEventListener('mouseup', (e) => this.k.delete('Mouse' + e.button)); addEventListener('contextmenu', (e) => { if (this.flying) e.preventDefault(); });
     addEventListener('mousemove', (e) => { if (this.heli && document.pointerLockElement) { this.mx += clampM(e.movementX); this.my += clampM(e.movementY); this.kind = 'keys'; } }); addEventListener('mousedown', (e) => { if (this.heli && e.target.id === 'c') this.grab(); }); document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) { if (!this.heli) { this.gave = true; document.exitPointerLock(); } } else { if (!this.gave && this.heli) this.gone = true; this.gave = false; } });
