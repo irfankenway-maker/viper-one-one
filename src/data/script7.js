@@ -1,17 +1,14 @@
 // The big visitors: bombers, radar plane, gunship, stealth jets, swarm, and the two giants of the air. Same form as the other scripts.
 export default `
 # sky_raid_in
-S: Viper, heavy bombers inbound! They are heading for our people. Get to them before they get there! | V: Turning to meet them.
-S: Big formation on the scope, slow and low. Those are bombers, Viper. Stop them before they open the doors! | V: Nobody drops anything today.
-S: Enemy bombers, two fighters with them. The clock is running! | V: Then I will not stop for coffee.
-S: Bombers on the way to our side. If they get through, it will hurt. | V: They will not get through.
+S: Viper, heavy bombers on the scope, slow and low. Our people are under cover, so take all the time you like. | V: I like a lot of time.
+S: Big formation, coming in like a parade. Those are bombers, Viper. | V: I love a parade.
+S: Enemy bombers, two fighters with them. No hurry. They are not going anywhere fast. | V: Then I will not run for it.
+S: Bombers over the front, and nobody underneath them. They are all yours. | V: You shouldn't have. It is not even my birthday.
 # sky_raid_out
 S: The last bomber is going down! Our people are cheering, Viper. | V: Tell them to keep their heads down. It is raining wings.
 S: Raid is broken. Not one of them got home. | V: They should have taken the train.
 V: That was the last one. | S: Confirmed, the bombers are gone. Beautiful work.
-# sky_raid_hit
-S: Bombs are falling on our people! Get the rest of them, Viper! | V: I am on it!
-S: They got through! We have been hit down there! | V: Not again. Not on my watch.
 # sky_seer_in
 S: There is a radar plane circling high up. It tells all the others where you are. | V: Then somebody should turn it off.
 S: Viper, big dish, high and wide. While it flies, they shoot straighter. Take it down and they are half blind. | V: I will go and close its eye.
@@ -20,11 +17,9 @@ S: Enemy radar plane on the map. It never shoots, but everybody else shoots bett
 S: Radar plane is down! Listen to them, Viper, they have no idea where you are! | V: Neither do I, half the time.
 S: That was their eye in the sky. Their aim just fell apart. | V: Lights out.
 # sky_dog_in
-S: Gunship over our people! It flies in circles and never stops firing. Bring it down! | V: On my way. Stay away from its left side, I know.
-S: Viper, that big slow one has three guns on its left side, all pointed at our people! | V: Then I will come from the right.
-H: Something large is circling over us, and it is not friendly! Viper, please! | V: I see it. Hold on, Hammer.
-# sky_dog_hit
-S: The gunship took one of ours! Hurry, Viper! | V: Almost there!
+S: Heavy gunship on the map. It flies in circles and never stops firing, mostly at empty fields. Bring it down when you are ready. | V: On my way. Stay away from its left side, I know.
+S: Viper, that big slow one has three guns on its left side. | V: Then I will come from the right.
+H: Something large is circling up there, Viper, and it is not friendly. We are all inside. | V: Stay in, Hammer. I will knock when it is over.
 # sky_dog_out
 S: Gunship is down! The guns are quiet. | V: Round and round, and then straight down.
 H: It is falling! It is falling! Thank you, Viper! | V: Any time, Hammer.
@@ -38,7 +33,7 @@ V: Got the ghost. | S: I never saw it, Viper. I will take your word for it.
 # sky_gnat_in
 S: Drone swarm, Viper! A whole cloud of them! Use the missiles that take many at once! | V: One for each of you. Form a line.
 S: I count, no, I stopped counting. Small drones, very many! | V: It is like flying through popcorn.
-S: Swarm inbound. They dive at our people, so thin them out quickly! | V: I brought a fly swatter.
+S: Swarm inbound. They dive at anything that shines, so thin them out! | V: I brought a fly swatter.
 # sky_gnat_out
 S: Swarm is gone. All of it! | V: I am going to be picking those out of my intake for a week.
 S: No more drones. The sky is empty again. | V: Finally. Some peace and quiet.

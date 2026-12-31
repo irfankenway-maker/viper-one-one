@@ -100,4 +100,56 @@ S: End of the shift, Viper. The lights stay on. | V: Somebody else can do the mo
 H: Hammer is having breakfast in Jurong, Viper. | V: Coffee, extra strong, please.
 # loss_nightshift
 S: They are among the plants. Break off, Viper. | V: Copy. We take the next shift too.
+# hi_redisland
+S: Viper One-One, Skywatch. They have landed on every side of the island at once. | V: Then I cannot miss.
+S: Viper, Skywatch. The whole island is yours today, from Tuas to Changi. Start wherever you like. | V: Is there a map with food on it?
+# hi_fourbases
+S: Viper One-One, Skywatch. They are sitting in all four air bases. | V: In my parking space?
+S: Viper, Skywatch. Tengah, Sembawang, Paya Lebar and Changi. We want them back, in any order. | V: Four stops. Got it.
+# hi_blackout
+S: Viper One-One, Skywatch. They came ashore in the dark, all along the coast. | V: Nobody lands quietly on my watch.
+S: Viper, Skywatch. It is dark, it is late, and they are everywhere. | V: Sounds like my first flat.
+# wi_1
+S: Red marks on the chart are enemy positions, Viper. Take them in any order. There is no clock. | V: Finally. A day at my own speed.
+S: They are spread all over the island. Pick one and go. | V: I will start with the one that looks at me funny.
+# wi_2
+S: The heavy aircraft circle over the bases. No rush, Viper. They have nowhere to land. | V: Neither do I, until this is done.
+S: Four bases, and a few places in between. Your choice where we begin. | V: Best runway first.
+# wi_3
+S: They hide in the dark with their fuel and their ammunition. No clock tonight. | V: Good. I only ever sleep in the mornings.
+S: The marks on the chart are all I have, Viper. Go and see what sits there. | V: Bringing my own light.
+# wi_1c
+S: That was the last of them. The whole island is ours again. | V: The whole island? I would have settled for the beach.
+# wi_2c
+S: All four bases are ours again, Viper. | V: Tell them to leave a light on for me.
+# wi_3c
+S: The coast is clear, Viper. | V: You have waited all night to say that.
+# wide_go
+S: Enemy on the ground below you, Viper. | V: Good morning, everybody.
+S: That is one of the marks. Plenty of them down there. | V: Plenty is my favourite number.
+V: I see them. | S: Then they can hear you.
+S: You are over the next group, Viper. | V: Knock, knock.
+S: This is one of their camps. Take your time. | V: I will be thorough.
+V: There they are. | S: Nobody down there looks happy to see you.
+# wide_clear
+S: That area is clear. On to the next, whichever you like. | V: Decisions, decisions.
+S: Nothing moves down there any more. Check the chart, Viper. | V: Crossing it off.
+S: Clear. The rest of the island is still waiting. | V: I hate to keep people waiting.
+V: This one is done. | S: Confirmed. Nice and tidy.
+S: Good work. Enjoy the view on the way to the next one. | V: It is a very good view.
+# wide_half
+S: That is half the island, Viper. | V: The other half looks nervous.
+S: Halfway there. How are you feeling? | V: Hungry.
+# wide_last
+S: One area left, Viper. | V: Saved the best for last. I hope.
+S: Only one mark left on the chart. | V: Then let us clean the chart.
+# win_redisland
+S: The whole island is quiet, Viper. Come home. | V: One slow lap first. For the view.
+H: People are waving from the rooftops, Viper! All of them, I think! | V: I am waving back. Can they see it? | H: No.
+# win_fourbases
+S: Four bases, all ours. Which one would you like to land on? | V: The one with breakfast.
+H: Hammer is on the runway at Changi, Viper. Even the shops are open. | V: Get me something small.
+# win_blackout
+S: The lights are coming on again, one street after the other. | V: That is worth staying up for.
+H: Morning, Viper. Nobody lost a house tonight. | V: Then it was a good night, Hammer.
 `;

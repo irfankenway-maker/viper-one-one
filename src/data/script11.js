@@ -567,15 +567,12 @@ V: I can see the cells. | S: Hit it, and get far away!
 S: Moonliner's burning, end to end. Get clear! | V: Extending.
 S: It's coming down over the water. | V: Copy.
 # sky_raid_in
-S: Heavy bombers inbound, heading for our people! | V: Copy. Turning to intercept.
-S: Bomber formation, slow and low. Stop them before they release. | V: Copy. Committing.
-S: Bombers with two escorts. You have minutes, Viper. | V: Copy. Going straight in.
+S: Bomber formation, slow and low. Our people are under cover. | V: Copy. Turning to intercept.
+S: Heavy bombers on the scope. They're holding over the front. Take them one at a time. | V: Copy. Committing.
+S: Bombers with two escorts. No friendlies under them. | V: Copy. Working the formation.
 # sky_raid_out
-S: Last bomber's down. | V: Copy. None got through? | S: None.
+S: Last bomber's down. | V: Copy. Anything behind them? | S: Nothing. You're clear.
 V: Splash, last bomber. | S: Confirmed. The raid's broken.
-# sky_raid_hit
-S: Bombs falling on our people! Get the rest of them! | V: I'm on it!
-S: They got through! We have casualties! | V: Copy. Taking the rest down.
 # sky_seer_in
 S: Radar aircraft, high and wide. It's guiding everything that shoots at you. | V: Copy. Going for it.
 S: Enemy early warning's on station. Take it down and they're half blind. | V: Copy. Climbing.
@@ -583,11 +580,9 @@ S: Enemy early warning's on station. Take it down and they're half blind. | V: C
 S: Radar aircraft's down. They've lost their picture. | V: Copy.
 V: Splash one, early warning. | S: Confirmed. Their coordination just broke up.
 # sky_dog_in
-S: Heavy gunship circling our people! | V: Copy. Staying off its left side.
-H: Something big's circling us, and it doesn't stop firing! | V: Hold on, Hammer. Engaging.
-# sky_dog_hit
-S: The gunship took one of ours! Hurry! | V: Seconds, Skywatch!
-S: We're losing people to that gunship! | V: Committing now!
+S: Heavy gunship on station. Its guns are on the left side. | V: Copy. Attacking from the right.
+H: Gunship overhead. We're under cover, Viper. Take your time. | V: Copy, Hammer. Stay down.
+S: Enemy gunship, circling. Friendlies are clear of it. | V: Copy. Engaging.
 # sky_dog_out
 S: Gunship's down. The guns have stopped. | V: Copy.
 H: It's down! We can move! | V: Copy, Hammer. Get your people into cover.
@@ -599,8 +594,60 @@ S: That was the last stealth fighter. | V: Copy. Radar's clean? | S: As far as I
 V: Splash one stealth. | S: Copy. I never had it on the scope.
 # sky_gnat_in
 S: Drone swarm inbound! Use the multi-target missiles! | V: Copy. Engaging.
-S: Drones, too many to count. They're diving on our people! | V: Copy. Thinning them out.
+S: Drones, too many to count. Our people are under cover. | V: Copy. Thinning them out.
 # sky_gnat_out
 S: The swarm's gone. | V: Copy.
 S: No drones left. Our people are safe. | V: Copy. Back to the mission.
+# hi_redisland
+S: Viper One-One, Skywatch. They've landed on every side of the island. | V: Copy. How many positions? | S: It's all on your chart.
+S: Viper, Skywatch. The enemy holds ground from Tuas to Changi. The whole island is your area. | V: Copy. Pushing.
+# hi_fourbases
+S: Viper One-One, Skywatch. Tengah, Sembawang, Paya Lebar and Changi are in enemy hands. | V: Copy. We're taking them back.
+S: Viper, Skywatch. Four bases lost in one night. Heavy aircraft over all of them. | V: Copy. In any order? | S: Your call.
+# hi_blackout
+S: Viper One-One, Skywatch. They came ashore in the dark, all along the coast. | V: Copy. Lights out.
+S: Viper, Skywatch. The island's gone dark, and they're dug in from west to east. | V: Copy. Going hunting.
+# wi_1
+S: Enemy positions are marked on your chart. Take them in any order. | V: Copy. Starting with the nearest.
+S: No clock on this one, Viper. Clear them one by one. | V: Copy. One by one.
+# wi_2
+S: The heavies are circling over the bases. They've nowhere to land. | V: Copy. No hurry, then.
+S: Four bases, and what stands between them. You choose the order. | V: Copy. Inbound.
+# wi_3
+S: Fuel and ammunition, hidden along the coast. Take your time and find it. | V: Copy. Eyes on the ground.
+S: What's marked on the chart is all we know. | V: Copy. I'll find the rest.
+# wi_1c
+S: That was the last position. The island's ours. | V: Copy. All of it.
+# wi_2c
+S: All four bases are ours again. | V: Copy. Get the crews back in.
+# wi_3c
+S: The coast's clear, west to east. | V: Copy. Bring the lights up.
+# wide_go
+S: Enemy position below you. | V: Tally.
+S: You're over the next group, Viper. | V: Copy. Setting up.
+V: Eyes on the position. | S: Copy. Engage at will.
+S: Multiple vehicles, spread out. | V: Copy. Working the edge first.
+V: I have them on the ground. | S: Copy. No friendlies in the target area.
+S: That's one of the marked positions. | V: Copy. In hot.
+# wide_clear
+S: Position's clear. Pick your next one. | V: Copy.
+V: Nothing moving down there. | S: Confirmed. Check your chart.
+S: Good work. The rest are still holding. | V: Copy. Moving on.
+S: Clear. Mercy's sending people in. | V: Copy. Tell them it's quiet.
+V: Position's down. | S: Copy. Next one's yours to choose.
+# wide_half
+S: That's half the island. | V: Copy. Fuel's good. Continuing.
+S: Halfway, Viper. They're pulling in what's left. | V: Copy.
+# wide_last
+S: One position left. | V: Copy. Turning for it.
+V: Skywatch, how many? | S: One, Viper. Finish it.
+# win_redisland
+S: The island's clear from Tuas to Changi. Come home, Viper. | V: Copy. RTB.
+H: We've got people out on every balcony, Viper. | V: Copy, Hammer. Tell them it's over.
+# win_fourbases
+S: All four runways are ours. Changi's holding a slot for you. | V: Copy. Inbound for landing.
+H: Hammer's on the ground at Paya Lebar. The crews are back at work. | V: Copy. Good to hear.
+# win_blackout
+S: Power's coming back, district by district. | V: Copy. I can see it from here.
+H: Quiet all along the coast, Viper. | V: Copy, Hammer. Get some sleep.
 `;
