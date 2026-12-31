@@ -1,11 +1,12 @@
 # The modern tracks: the score of a serious military film, made only with arithmetic. Same mixing desk as music.py, other players:
-# low strings that pulse, a wall of war drums, horns, a great low brass blast, a clock, a felt piano, slow glass-thin strings.
+# low strings that pulse, a wall of war drums, horns, a great low brass blast, a felt piano, slow glass-thin strings.
+# Nothing may tick or click (Irfan, 2026-12-31): no clock, no hi-hats, no sticks; drums and bows start round. tools/clicks.py measures it.
 # usage: python tools/modern.py outdir [track ...]   then tools/modern.sh turns the files into MP3
 import sys, json, numpy as np
 import music as M
 from scipy.ndimage import uniform_filter1d
 from music import SR, T, NZ, hz, flt, peak, saw, adsr, pan, pluck, amp, parse, Song, master, loud, lfilter
-from retro import chord, voice, chorus, join
+from retro import chord, voice, chorus, join as melt
 from modern_tracks import TRACKS
 M.HALL = M.ir(3.6, 4600, .028); R = M.R; CA = {}
 def takes(k):  # every note exists in k slightly different recordings, played in turn, so fast repeats never sound like a machine
@@ -24,12 +25,15 @@ def section(m, n, k, cents, vib=.0025, wide=1.):  # k players who never quite ag
     return out / np.sqrt(k)
 @takes(3)
 def spic(m, d, v):  # short bows, close to the string
-    n = int((min(d, .22) + .16) * SR); t = np.arange(n) / SR; y = section(m, n, 6, 5, 0); y += pan(flt(NZ(t), 900, 5000) * np.exp(-t * 70), 0) * .55 * v; hi = 900 + hz(m) * 2.5 + 3600 * v ** 1.5; e = np.exp(-t * 15)[:, None]
-    y = flt(y, 60, 480 + hz(m)) * (1 - e) + flt(y, 60, hi) * e; y = peak(peak(y, 330, 3, 1.1), 2400, 3.5 * v, 1); return y * (np.clip(t / .006, 0, 1) * (np.exp(-t * 11) * .85 + .15) * np.clip((n / SR - t) / .1, 0, 1))[:, None] * .4
+    n = int((min(d, .22) + .16) * SR); t = np.arange(n) / SR; y = section(m, n, 6, 5, 0); y += pan(flt(NZ(t), 900, 5000) * np.exp(-t * 70), 0) * .12 * v; hi = 900 + hz(m) * 2.5 + 2600 * v ** 1.5; e = np.exp(-t * 13)[:, None]
+    y = flt(y, 60, 480 + hz(m)) * (1 - e) + flt(y, 60, hi) * e; y = peak(peak(y, 330, 3, 1.1), 2400, 3.5 * v, 1); return y * (np.sin(np.pi / 2 * np.clip(t / .022, 0, 1)) ** 2 * (np.exp(-t * 11) * .85 + .15) * np.clip((n / SR - t) / .1, 0, 1))[:, None] * .4
 @takes(2)
 def sus(m, d, v, swell):  # long bows; swell: they lean into the note
     n = int((d + .8) * SR); t = np.arange(n) / SR; y = section(m, n, 7, 6, .0032); x = np.clip(t / d, 0, 1); q = (.3 + .7 * x ** 1.6 if swell else np.full(n, .75) + .25 * np.sin(np.pi * x)) * v; q = q[:, None]
     y = flt(y, 110, 900) * (1 - q) + flt(y, 110, 1500 + 3600 * v) * q; return peak(y, 2700, 2, 1) * (adsr(n, .28, .4, .92, .75))[:, None] * (.45 + .55 * q) * .3
+@takes(2)
+def trem(m, d, v, rate):  # bows that tremble in time, swelling on every bar: tension with nothing struck
+    n = int((d + .5) * SR); t = np.arange(n) / SR; y = section(m, n, 7, 6, .002) + pan(flt(NZ(t), 1200, 3800), 0) * .05; q = (.35 + .65 * np.sin(np.pi * np.clip(t / d, 0, 1)) ** 1.5)[:, None] * v; y = flt(y, 90, 800) * (1 - q) + flt(y, 90, 1500 + 3200 * v) * q; return y * (.62 + .38 * np.sin(2 * np.pi * rate * t - np.pi / 2))[:, None] * adsr(n, .15, .3, .95, .45)[:, None] * (.5 + .5 * q) * .3
 @takes(2)
 def glass(m, d):  # harmonics high up, trembling
     n = int((d + 1.2) * SR); t = np.arange(n) / SR; y = sum(pan(np.sin(2 * np.pi * hz(m) * 2 ** (R.normal(0, 4) / 1200) * t + R.uniform(0, 6)) * (1 + .5 * np.sin(2 * np.pi * R.uniform(6, 9) * t + i)) + .3 * np.sin(4 * np.pi * hz(m) * t + i), (i - 2) / 2) for i in range(5)); air = flt(R.normal(0, 1, (n, 2)), hz(m) * .92, hz(m) * 1.08) * 1.6
@@ -44,7 +48,7 @@ def braam(m, d):  # everybody low at once, torn open and closing again
     n = int((d + .9) * SR); t = np.arange(n) / SR; y = sum(section(m + o, n, 5, 9, .001) * g for o, g in ((0, 1), (12, .8), (19, .45), (24, .4))); e = (np.clip(t / .05, 0, 1) * np.exp(-t * 1.5))[:, None]; y = flt(y, 30, 260) * (1 - e) + flt(y, 30, 3200) * e; y = np.tanh(y * 1.5); y = peak(y, 620, 4, 1); return (y * adsr(n, .02, .5, .85, .8)[:, None] * np.exp(-t * .55)[:, None] + pan(np.sin(2 * np.pi * hz(m) * t) * np.exp(-t * 1.1), 0) * .8) * .45
 @takes(2)
 def puls(m, d, br):  # the machine under it: a dark synthesiser, one short step
-    n = int((d + .03) * SR); t = np.arange(n) / SR; y = saw(hz(m), n, .1) + saw(hz(m) * 1.005, n, .6) * .8 + .6 * np.sin(np.pi * hz(m) * t * 2); e = np.exp(-t * 17); y = flt(y, 40, 190 + 260 * br, 2) * (1 - e) + flt(y, 40, 420 + 2100 * br, 2) * e; return pan(np.tanh(y * 1.5) * adsr(n, .003, .12, .55, .03), 0) * .5
+    n = int((d + .03) * SR); t = np.arange(n) / SR; y = saw(hz(m), n, .1) + saw(hz(m) * 1.005, n, .6) * .8 + .6 * np.sin(np.pi * hz(m) * t * 2); e = np.exp(-t * 17); y = flt(y, 40, 190 + 260 * br, 2) * (1 - e) + flt(y, 40, 420 + 2100 * br, 2) * e; return pan(np.tanh(y * 1.5) * adsr(n, .010, .12, .55, .03), 0) * .5
 @takes(2)
 def drone(m, d):  # the ground it all stands on
     n = int((d + 1.4) * SR); t = np.arange(n) / SR; y = section(m, n, 5, 7, 0) + section(m + 12, n, 4, 6, .001) * .5; lfo = (.5 + .5 * np.sin(2 * np.pi * .11 * t + R.uniform(0, 6)))[:, None]; y = flt(y, 30, 210) * (1 - lfo) + flt(y, 30, 620) * lfo; return (y + pan(np.sin(2 * np.pi * hz(m) * t), 0) * .9) * adsr(n, .9, .5, .95, 1.3)[:, None] * .3
@@ -59,25 +63,22 @@ def cello(m, d, v):  # a few cellos alone with the tune
 # ---- the war drums. each a few takes, each struck by several men
 def hit(f0, drop, dec, d, skin, men):
     t = T(d); out = np.zeros((len(t), 2))
-    for i in range(men): o = int(abs(R.normal(0, .006)) * SR) * (i > 0); f = f0 * R.uniform(.96, 1.04); y = np.sin(2 * np.pi * (f * t + drop / 24 * (1 - np.exp(-t * 24)))) * np.exp(-t * dec) + .45 * np.sin(2 * np.pi * f * 1.59 * t) * np.exp(-t * dec * 1.9) + .22 * np.sin(2 * np.pi * f * 2.3 * t) * np.exp(-t * dec * 3) + flt(NZ(t), 180, skin) * np.exp(-t * 42) * .75 + flt(NZ(t), 2200, 8000) * np.exp(-t * 220) * .4; out[o:] += pan(y, (i - (men - 1) / 2) / men)[:len(t) - o]
+    for i in range(men): o = int(abs(R.normal(0, .006)) * SR) * (i > 0); f = f0 * R.uniform(.96, 1.04); y = np.sin(2 * np.pi * (f * t + drop / 24 * (1 - np.exp(-t * 24)))) * np.exp(-t * dec) + .45 * np.sin(2 * np.pi * f * 1.59 * t) * np.exp(-t * dec * 1.9) + .22 * np.sin(2 * np.pi * f * 2.3 * t) * np.exp(-t * dec * 3) + flt(NZ(t), 120, skin * .5) * np.exp(-t * 34) * .6 * np.clip(t / .004, 0, 1); out[o:] += pan(y, (i - (men - 1) / 2) / men)[:len(t) - o]
     return np.tanh(out / np.sqrt(men) * 1.9) * .75
 def kit():
-    t = T(.34); sn = lambda: pan(np.tanh(((np.sin(2 * np.pi * 205 * t) + .5 * np.sin(2 * np.pi * 342 * t)) * np.exp(-t * 26) * .7 + flt(NZ(t), 1500, 9500) * (np.exp(-t * 20) * .7 + np.exp(-t * 100) * .5)) * 1.6), R.uniform(-.3, .3)) * .6
-    def big(): u = T(1.3); a = np.stack([flt(NZ(u), 260, 6500), flt(NZ(u), 260, 6500)], 1) * (np.exp(-u * 5) * np.clip(u / .003, 0, 1))[:, None]; b = pan((np.sin(2 * np.pi * (150 * u + 3 * (1 - np.exp(-u * 40)))) + .5 * np.sin(2 * np.pi * 236 * u)) * np.exp(-u * 13), 0); return np.tanh((b + a * .75) * 1.7) * .7
-    def met(d, dec, lo, g): u = T(d); return flt(sum(np.sin(2 * np.pi * f * u + R.uniform(0, 6)) for f in (3271, 4513, 5297, 6803, 7919, 9311)) * .12 + NZ(u) * .6, lo, 13000) * np.exp(-u * dec) * g
-    def anvil(): u = T(1.6); return pan(sum(np.sin(2 * np.pi * f * R.uniform(.998, 1.002) * u) * np.exp(-u * z) * g for f, z, g in ((412, 5, .5), (1130, 6, .8), (1764, 8, .6), (2917, 9, .5), (4310, 14, .4), (6120, 20, .3))) + flt(NZ(u), 1500, 9000) * np.exp(-u * 120), -.35) * .3
-    def clock(f): u = T(.09); return pan((np.sin(2 * np.pi * f * u) * np.exp(-u * 95) + .5 * np.sin(2 * np.pi * f * 2.76 * u) * np.exp(-u * 150) + flt(NZ(u), 3000, 9000) * np.exp(-u * 500) * .8), .25) * .5
+    t = T(.34); sn = lambda: pan(np.tanh(((np.sin(2 * np.pi * 205 * t) + .5 * np.sin(2 * np.pi * 342 * t)) * np.exp(-t * 26) * .7 + flt(NZ(t), 700, 4200) * np.exp(-t * 17) * .8 * np.clip(t / .008, 0, 1)) * 1.6), R.uniform(-.3, .3)) * .6
+    def big(): u = T(1.3); a = np.stack([flt(NZ(u), 260, 6500), flt(NZ(u), 260, 6500)], 1) * (np.exp(-u * 5) * np.clip(u / .010, 0, 1))[:, None]; b = pan((np.sin(2 * np.pi * (150 * u + 3 * (1 - np.exp(-u * 40)))) + .5 * np.sin(2 * np.pi * 236 * u)) * np.exp(-u * 13), 0); return np.tanh((b + a * .75) * 1.7) * .7
     def cym(): u = T(3.4); return np.stack([flt(NZ(u) * .8, 2400, 13000), flt(NZ(u) * .8, 2400, 13000)], 1) * (np.exp(-u * 1.6) * .55 + np.exp(-u * 11) * .45)[:, None] * np.clip(u / .003, 0, 1)[:, None] * .6
     u = T(4); sub = pan(np.tanh(np.sin(2 * np.pi * (31 * u + 70 / 4.5 * (1 - np.exp(-u * 4.5)))) * np.exp(-u * 1.25) * 2) + flt(NZ(u), 40, 900) * np.exp(-u * 9) * .5, 0) * .8
-    k = T(.4); kick = pan(np.tanh((np.sin(2 * np.pi * (47 * k + 130 / 38 * (1 - np.exp(-k * 38)))) * np.exp(-k * 10) + flt(NZ(k), 2500, 8000) * np.exp(-k * 280) * .5) * 2.2) * .8, 0)
-    return dict(D=[hit(56, 46, 3.6, 1.7, 1500, 4) for _ in range(3)], M=[hit(88, 52, 5.5, 1.1, 2400, 3) for _ in range(3)], H=[hit(148, 60, 9, .7, 4200, 2) for _ in range(4)], s=[sn() for _ in range(5)], S=[big() for _ in range(2)], k=[kick], h=[pan(met(.07, 75, 7000, .5), .4) for _ in range(4)], o=[pan(met(.3, 14, 6500, .4), -.4) for _ in range(2)], A=[anvil() for _ in range(2)], c=[clock(2350)], d=[clock(1780)], C=[cym() for _ in range(2)], B=[sub])
-K = kit(); LVL = dict(D=1, M=.8, H=.55, s=.42, S=.95, k=.9, h=.3, o=.32, A=.35, c=.4, d=.36)
+    k = T(.4); kick = pan(np.tanh((np.sin(2 * np.pi * (47 * k + 130 / 38 * (1 - np.exp(-k * 38)))) * np.exp(-k * 10) ) * 2.2) * .8, 0)
+    return dict(D=[hit(56, 46, 3.6, 1.7, 1500, 4) for _ in range(3)], M=[hit(88, 52, 5.5, 1.1, 2400, 3) for _ in range(3)], H=[hit(148, 60, 9, .7, 4200, 2) for _ in range(4)], s=[sn() for _ in range(5)], S=[big() for _ in range(2)], k=[kick], C=[cym() for _ in range(2)], B=[sub])
+K = kit(); LVL = dict(D=1, M=.8, H=.55, s=.42, S=.95, k=.9)
 # sixteenth steps; capital = hard, small = medium, a comma = barely
-DR = {'pulse': dict(D='X.......x.......'), 'heart': dict(D='X..x............'), 'clock': dict(c='X...x...x...x...', d='..,...,...,...,.'), 'clock16': dict(c='X.,.x.,.x.,.x.,.', d='.,.,.,.,.,.,.,.,', h='x...x...x...x...'),
- 'far': dict(D='X.....x.....x...', M='..........,...,,'), 'march': dict(D='X.......X.....x.', s='x.,,x.,,x.,,x,,,', M='....x.......x...'), 'war': dict(D='X..X..X...X.X...', M='..x..x..xx.x..xx', H='x.,,x.,,x.,,x.,,'), 'war2': dict(D='X.....X.X.....X.', M='...x.x....xx.x..', H='x,,x,,x,x,,x,,x,', A='....x.......x...'),
- 'drive': dict(k='X...x.X.X..x..x.', S='....X.......X...', H=',.x.,.x.,.x.,.xx', h='x.x.x.x.x.x.x.x.', D='X.......X.......'), 'full': dict(k='X..xX.x.X..xX.x.', S='....X.......X...', D='X..X..X.X..X..X.', M='..x..x.x..x..xxx', h='x.x.x.x.x.x.x.x.', o='..x...x...x...x.'), 'half': dict(k='X.....x...x.....', S='........X.......', D='X.........x.....', H='x.,,x.,,x.,,x.xx', h='x...x...x...x...'),
- 'run': dict(k='X.x.X.x.X.x.X.x.', S='....X.......X..x', H='x,x,x,x,x,x,x,x,', h='x.x.x.x.x.x.x.x.', M='...x..x....x..x.'), 'hits': dict(D='X..X..X.........', S='X..X..X.........'), 'snare': dict(s='x,,,x,,,x,,,x,x,'), 'slow': dict(D='X...............', M='............x.x.'),
- 'odd': dict(D='X.....X...X...', M='..x.x...x...xx', H='x,,x,,x,,,x,,,'), 'oddfull': dict(k='X..x..X.x.X.x.', S='......X.......', D='X.....X...X...', M='...xx...x.x.xx', H='x,x,x,x,x,x,x,', h='x.x.x.x.x.x.x.'), 'oddclock': dict(c='X.....x...x...', d='..,.,...,...,.')}
+DR = {'pulse': dict(D='X.......x.......'), 'heart': dict(D='X..x............'),
+ 'far': dict(D='X.....x.....x...', M='..........,...,,'), 'march': dict(D='X.......X.....x.', s='x.,,x.,,x.,,x,,,', M='....x.......x...'), 'war': dict(D='X..X..X...X.X...', M='..x..x..xx.x..xx', H='x.,,x.,,x.,,x.,,'), 'war2': dict(D='X.....X.X.....X.', M='...x.x....xx.x..', H='x,,x,,x,x,,x,,x,'),
+ 'drive': dict(k='X...x.X.X..x..x.', S='....X.......X...', H=',.x.,.x.,.x.,.xx', D='X.......X.......'), 'full': dict(k='X..xX.x.X..xX.x.', S='....X.......X...', D='X..X..X.X..X..X.', M='..x..x.x..x..xxx'), 'half': dict(k='X.....x...x.....', S='........X.......', D='X.........x.....', H='x.,,x.,,x.,,x.xx'),
+ 'run': dict(k='X.x.X.x.X.x.X.x.', S='....X.......X..x', H='x,x,x,x,x,x,x,x,', M='...x..x....x..x.'), 'hits': dict(D='X..X..X.........', S='X..X..X.........'), 'snare': dict(s='x,,,x,,,x,,,x,x,'), 'slow': dict(D='X...............', M='............x.x.'),
+ 'odd': dict(D='X.....X...X...', M='..x.x...x...xx', H='x,,x,,x,,,x,,,'), 'oddfull': dict(k='X..x..X.x.X.x.', S='......X.......', D='X.....X...X...', M='...xx...x.x.xx', H='x,x,x,x,x,x,x,'), 'oddslow': dict(D='X.....x.......')}
 # low strings. r root, f fifth, o octave, t third, n a half step above the root (danger), b the fifth below; capital = accent
 OS = {'drive': 'RrrRrrRrRrrRrrRr', 'gallop': 'R.rrR.rrR.rrR.rr', 'climb': 'RrfrOrfrRrfrOrtr', 'stab': 'R..R..R.....R.R.', 'eight': 'R.r.f.r.R.r.t.r.', 'danger': 'RrrRrrNrRrrRrrTr', 'sneak': 'R.......r...r...', 'tide': 'R..r..f...o...f.', 'saw': 'RrRrOrRrRrRrTrNr', 'soft': 'R.r.r.r.R.r.r.r.', 'odd': 'RrrRrrOrrrTrrr', 'oddn': 'RrrRrrNrrrRrTr', 'odds': 'R..R..R...R...'}
 # violins above them: numbers are chord notes counted from below
@@ -89,7 +90,7 @@ def build(t):
         if s.get('loop'): loopbar = at
         plan.append((at, s)); at += len(t['ch'][s['p']])
     plan.append((at, dict(next(s for s in secs if s.get('loop')), cut=extra))); di = {-1: np.zeros(S.n), 1: np.zeros(S.n)}
-    late = lambda a=.004: abs(R.normal(0, a)); drum = lambda q, tm, g: S.put('low' if q in 'DB' else 'met' if q in 'hocdA' else 'drum', tm, K[q][R.integers(len(K[q]))], g)
+    late = lambda a=.004: abs(R.normal(0, a)); drum = lambda q, tm, g: S.put('low' if q in 'DB' else 'drum', tm, K[q][R.integers(len(K[q]))], g)
     for b0, s in plan:
         C = t['ch'][s['p']]; up = s.get('up', 0); n = min(len(C), s.get('cut', 99)); t0 = b0 * S.bar; lay = s['on'].split(); va, vb = s['v'] if isinstance(s.get('v'), tuple) else (s.get('v', .8),) * 2; V = lambda x: va + (vb - va) * min(1, x / len(C))
         runs = []  # chords that stay the same are held, not struck again
@@ -104,13 +105,14 @@ def build(t):
                 elif k == 'high': [S.put('sus', tb, sus(m, d, q4(v), a == 'up'), .55) for m in voice(pc, 71)[:2]]
                 elif k == 'glass': S.put('glass', tb, glass(voice(pc[-1:] if a == 'top' else pc[:1], 84)[0], d))
                 elif k == 'drone': S.put('drone', tb, drone(low if low > 30 else low + 12, d))
+                elif k == 'trem': [S.put('trem', tb + z * S.bar, trem(m, round(S.bar, 4), q4(V(i + z)), round(2 / S.b, 3))) for z in range(ln) for m in ([low + 12] + voice(pc, 55) if a != 'low' else [low + 12, low + 24])]
                 elif k == 'choral': [S.put('horn', tb, horns(m, d * .97, q4(v * .8)), .6) for m in voice(pc, 50)]
         for i in range(n):
             root, pc, bs = chord(C[i]); pc = [(p + up) % 12 for p in pc]; low = 28 + (bs + up - 28) % 12; pr = 28 + (root + up - 28) % 12; tb = t0 + i * S.bar; last = i == len(C) - 1; third = next(((p - (bs + up)) % 12 for p in pc if (p - (bs + up)) % 12 in (3, 4)), 7); W = lambda j: V(i + j / N)
             for L in lay:
                 k, _, a = L.partition('=')
                 if k == 'dr':
-                    fill = last and a not in ('pulse', 'heart', 'clock', 'clock16', 'far', 'snare', 'slow', 'oddclock')
+                    fill = last and a not in ('pulse', 'heart', 'far', 'snare', 'slow', 'oddslow')
                     for q, pt in DR[a].items():
                         for j in range(N):
                             c = pt[j % len(pt)]
@@ -159,13 +161,15 @@ def build(t):
                     elif k == 'line': S.put('line', t1, sus(m + o, dd, q4(v), False)); S.put('line', t1, sus(m + o + 12, dd, q4(v), False), .65)
                 tm += d
     if np.abs(di[1]).max() > 0: S.bus['gtr'] = np.stack([amp(di[-1], 12, .8) + .12 * amp(di[1], 12, .8), amp(di[1], 12, .8) + .12 * amp(di[-1], 12, .8)], 1)
-    for k in ('cel', 'vln', 'sus', 'line', 'horn', 'brs', 'cello', 'felt', 'braam'):
+    for k in ('sus', 'trem', 'line', 'horn', 'brs', 'cello', 'felt', 'braam'):
         if k in S.bus: S.bus[k] = peak(S.bus[k], 4600, 4.5, .55)  # rosin and breath: without it all is soft and far away
     lv = np.ones(S.n)
     for b0, s in plan: lv[int(b0 * S.bar * SR):] = s.get('lv', 1.)
     lv = uniform_filter1d(lv, int(.25 * SR), mode='nearest'); S.lv = lv[:S.n, None]; return S, loopbar * S.bar, at * S.bar
-M.GAIN = dict(drum=-5.2, low=-11, met=16, cel=.3, vln=-3.3, sus=-8.3, line=-.8, horn=-6, brs=-11.5, braam=-1.5, pul=-3.5, drone=-10, glass=-15, felt=-2.5, cello=-5.5, gtr=-22.5, fx=-4)
-M.WET = dict(drum=.22, low=.16, met=.2, cel=.2, vln=.28, sus=.36, line=.36, horn=.38, brs=.34, braam=.3, pul=.04, drone=.15, glass=.6, felt=.42, cello=.36, gtr=.05, fx=.3)
+M.GAIN = dict(drum=-5.2, low=-11, cel=.3, vln=-3.3, sus=-8.3, trem=-10, line=-.8, horn=-6, brs=-11.5, braam=-1.5, pul=-3.5, drone=-10, glass=-15, felt=-2.5, cello=-5.5, gtr=-22.5, fx=-4)
+M.WET = dict(drum=.22, low=.16, cel=.2, vln=.28, sus=.36, trem=.34, line=.36, horn=.38, brs=.34, braam=.3, pul=.04, drone=.15, glass=.6, felt=.42, cello=.36, gtr=.05, fx=.3)
+def join(x, a, b, more=2000):  # what follows the loop's end is what follows its start: a player that jumps a few samples late still hears no click
+    x = melt(x, a, b); i, j = round(a * SR), round(b * SR); x[j:j + more] = x[i:i + more]; return x
 def check(name, t):  # the length of every tune, notes over the bar line, long notes that rub against their chord
     bt = t.get('beats', 4)
     for nm, p in t['on'].items():
