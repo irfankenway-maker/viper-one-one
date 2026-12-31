@@ -1,6 +1,7 @@
 import { say } from '../game/buttons.js';
 import { MAPS } from '../game/sorties.js'; import { THEMES } from '../ui/theme.js'; import { NEON } from '../ui/neonhud.js';
 export const SETS = [
+  { k: 'vibe', n: 'Style', opts: [['modern', 'Modern military'], ['retro', '80s']] },
   { k: 'fps', n: 'Frame limit', opts: [[30, '30'], [45, '45'], [60, '60'], [90, '90'], [120, '120']] },
   { k: 'q', n: 'Picture quality', opts: [['auto', 'Automatic'], ['low', 'Low'], ['mid', 'Medium'], ['high', 'High'], ['max', 'Very high']] },
   { k: 'rate', n: 'Show speed', opts: [[false, 'Off'], [true, 'On']] },
@@ -13,13 +14,13 @@ export const SETS = [
   { k: 'vol', n: 'Volume', slide: true, opts: [[0, 'Off'], [.25, '25%'], [.5, '50%'], [.8, '80%'], [1, '100%']] },
   { k: 'mus', n: 'Music', slide: true, opts: [[0, 'Off'], [.25, '25%'], [.45, '50%'], [.7, '75%'], [1, '100%']] },
   { k: 'hs', n: 'Size of flight text', opts: [[1, 'Normal'], [1.2, 'Large'], [1.4, 'Extra large']] },
-  { k: 'neo', n: 'Neon display', opts: [['off', 'Off'], ...Object.entries(NEON).map(([k, t]) => [k, t.n])] },
+  { k: 'neo', retro: true, n: 'Neon display', opts: [['off', 'Off'], ...Object.entries(NEON).map(([k, t]) => [k, t.n])] },
   { k: 'hcol', n: 'Display colour', opts: Object.entries(THEMES).map(([k, t]) => [k, t.n]) },
-  { k: 'hsty', n: 'Display style', opts: [['led', '80s'], ['plain', 'Plain']] },
+  { k: 'hsty', retro: true, n: 'Display style', opts: [['led', '80s'], ['plain', 'Plain']] },
   { k: 'war', n: 'Battle around you', opts: [[.25, 'Quiet'], [.5, 'Normal'], [1, 'Full']] },
   { k: 'cine', n: 'Kill camera and replay', opts: [[true, 'On'], [false, 'Off']] },
   { k: 'mb', n: 'Motion blur', slide: true, opts: [[0, 'Off'], [.25, '25%'], [.5, '50%'], [.75, '75%'], [1, '100%']] },
-  { k: 'era', n: '80s film look', opts: [[true, 'On'], [false, 'Off']] },
+  { k: 'era', retro: true, n: '80s film look', opts: [[true, 'On'], [false, 'Off']] },
   { k: 'film', n: 'Film grain', opts: [[true, 'On'], [false, 'Off']] },
   { k: 'film0', n: 'Opening credits', opts: [['day', 'Once a day'], ['always', 'Every start'], ['off', 'Off']] },
   { k: 'cam', n: 'Camera distance', opts: [[0, 'Near'], [.55, 'Normal'], [1, 'Far']] },

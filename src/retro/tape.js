@@ -1,8 +1,8 @@
 // The two pictures that are laid over a finished one, never while flying: an old video tape (the replay of the best hit) and a still (the last frame of a win).
 // The pipeline draws into target() instead of the screen, then mat brings it there. Nobody pays for them in the air.
 import * as THREE from 'three';
-const VS = 'varying vec2 uv_; void main() { uv_ = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }', H = 'float h(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }';
-class Over {
+export const VS = 'varying vec2 uv_; void main() { uv_ = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }', H = 'float h(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }';
+export class Over {
   constructor(fs, u) { this.u = Object.fromEntries(Object.entries({ map: null, t: 0, ...u }).map(([k, v]) => [k, { value: v }])); this.mat = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: this.u, depthTest: false, depthWrite: false }); }
   target(w, h) { if (!this.rt) this.rt = new THREE.WebGLRenderTarget(w, h, { depthBuffer: false }); else if (this.rt.width !== w || this.rt.height !== h) this.rt.setSize(w, h); this.u.map.value = this.rt.texture; this.u.asp && (this.u.asp.value = w / h); return this.rt; }
   free() { this.rt?.dispose(); this.rt = null; }

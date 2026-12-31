@@ -1,5 +1,5 @@
 // Neon over the roofs and beside the roads: the signs of 1986. One picture holds them all, one drawing puts them everywhere. By day the tubes are pale, after dark they burn; a few have a loose wire.
-import * as THREE from 'three'; import { U, SKY_GLSL } from '../gfx/common.js'; import { QUAY, BUILD, ground, rand } from './layout.js'; import { ROADS as R1 } from './desert_layout.js'; import { ROADS as R2 } from './snow_layout.js'; import { ROADS as R3 } from './jungle_layout.js'; import { ROADS as R4 } from './canyon_layout.js'; import { ROADS as R5 } from './farm_layout.js'; import { NIGHT } from './world.js';
+import * as THREE from 'three'; import { U, SKY_GLSL } from '../gfx/common.js'; import { QUAY, BUILD, ground, rand } from './layout.js'; import { ROADS as R1 } from './desert_layout.js'; import { ROADS as R2 } from './snow_layout.js'; import { ROADS as R3 } from './jungle_layout.js'; import { ROADS as R4 } from './canyon_layout.js'; import { ROADS as R5 } from './farm_layout.js'; import { NIGHT, SOBER } from './world.js';
 const P = '#ff3fa4', C = '#35e6ff', A = '#ffb340', V = '#a77bff', G = '#58ffb0', R = '#ff5148';
 // two lines each: words, letters, colour. The town reads as if nobody had told it that there is a war on
 const SIGNS = [
@@ -16,6 +16,9 @@ function sheet() {
     const tall = L.map(([, k]) => k === 'c' ? 50 : k === 's' ? 112 : 96), all = tall[0] + tall[1], y0 = H / 2 - all / 2; L.forEach(([w, k, col], j) => { let s = tall[j] * (k === 's' ? 1.05 : 1.12); const f = () => { g.font = k === 's' ? `400 ${s}px Yellowtail, cursive` : `700 ${s}px "Saira Condensed", sans-serif`; g.letterSpacing = k === 's' ? '0px' : k === 'c' ? '4px' : '7px'; }; f(); const m = g.measureText(w).width; if (m > W - 96) { s *= (W - 96) / m; f(); } const y = y0 + (j ? tall[0] : 0) + tall[j] / 2 + 2; tube(() => g.strokeText(w, W / 2, y), col, k === 'c' ? 5 : 7); }); g.restore(); }); t.needsUpdate = true; };
   paint(); Promise.all(['400 60px Yellowtail', '700 60px "Saira Condensed"'].map((f) => document.fonts.load(f))).then(paint, () => {}); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
+import { vibe } from '../modern/vibe.js';
+// the signs belong to 1986: in the style of today the roofs stay empty
+const up = []; export const showNeon = () => { SOBER.value = vibe.modern ? 1 : 0; for (const m of up) m.visible = !vibe.modern; };
 let tex = null; export const NEON = { value: 1 };
 const VS = SKY_GLSL + /* glsl */`attribute vec4 iA; attribute vec4 iB; varying vec3 vQ; varying vec3 vP; varying vec2 vS; void main() { vec3 p = position * vec3(iB.x, iB.x * .5, 1.); float a = iA.w; p = vec3(cos(a) * p.x, p.y, -sin(a) * p.x) + iA.xyz; vP = p; vQ = vec3(uv, iB.y); vS = iB.zw; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`;
 const FS = SKY_GLSL + /* glsl */`uniform sampler2D map; uniform float night, on, time; varying vec3 vQ, vP; varying vec2 vS; void main() {
@@ -40,6 +43,6 @@ export function buildNeon(scene, id) {
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: { sky: U.sky, sunDir: U.sunDir, sunCol: U.sunCol, haze: U.haze, air: U.air, time: U.time, map: { value: tex }, night: NIGHT, on: NEON }, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }));
   m.frustumCulled = false; m.matrixAutoUpdate = false; m.renderOrder = 40; m.name = 'neon'; m.userData.noShadow = true; scene.add(m);
   // steel legs
-  const S = new THREE.InstancedMesh(new THREE.BoxGeometry(.7, 9, .7), new THREE.MeshBasicMaterial({ color: 0x15121c }), L.length * 2), M = new THREE.Matrix4(); L.forEach(([x, y, z, a, w, , , , h], i) => [-1, 1].forEach((d, j) => S.setMatrixAt(i * 2 + j, M.makeScale(1, h / 9, 1).setPosition(x + Math.cos(a) * w * .3 * d, y - h / 2 + 1, z - Math.sin(a) * w * .3 * d)))); S.name = 'neonlegs'; S.frustumCulled = false; S.userData.noShadow = true; scene.add(S);
+  const S = new THREE.InstancedMesh(new THREE.BoxGeometry(.7, 9, .7), new THREE.MeshBasicMaterial({ color: 0x15121c }), L.length * 2), M = new THREE.Matrix4(); L.forEach(([x, y, z, a, w, , , , h], i) => [-1, 1].forEach((d, j) => S.setMatrixAt(i * 2 + j, M.makeScale(1, h / 9, 1).setPosition(x + Math.cos(a) * w * .3 * d, y - h / 2 + 1, z - Math.sin(a) * w * .3 * d)))); S.name = 'neonlegs'; S.frustumCulled = false; S.userData.noShadow = true; scene.add(S); up.push(m, S); m.visible = S.visible = !vibe.modern;
   return m;
 }

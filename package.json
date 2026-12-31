@@ -19,6 +19,7 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@fontsource/ibm-plex-sans-condensed": "^6.0.2",
     "@fontsource/saira-condensed": "^6.0.1",
     "@fontsource/saira-stencil-one": "^6.0.1",
     "playwright-core": "^1.66.1",

@@ -1,0 +1,7 @@
+// The target folder: what the pod under the wing saw of the place (scripts/recon.mjs, tools/recon.py), with brackets that close on it, and its name.
+const PIC = import.meta.env.BASE_URL + 'recon/', esc = (t) => String(t || '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+export const LANDS = { city: 'Port Meridian', desert: 'Hadar Basin', snow: 'Karsk Range', jungle: 'Maravei Islands', canyon: 'Caldrin Canyon', farm: 'Brenholt Plain', singapore: 'Singapore' };
+export const where = (m) => { const l = LANDS[m.map || 'city'] || LANDS.city, p = m.place || ''; return !p || p.includes(l) || l.includes(p) ? l : `${p}, ${l}`; };
+export const plainName = (m) => { const n = (m.free ? m.place : m.name) || ''; return m.boss ? n : n === n.toUpperCase() ? n[0] + n.slice(1).toLowerCase() : n; };
+const SIGHT = '<svg viewBox="0 0 100 100"><path d="M50 40v6M50 54v6M40 50h6M54 50h6M50 3v3M50 94v3M3 50h3M94 50h3"/><g class="lock"><path d="M33 41v-8h8M59 33h8v8M67 59v8h-8M41 67h-8v-8"/></g></svg>';
+export function recon(m, id) { const e = document.createElement('figure'); e.className = 'recon'; e.dataset.id = m.id; e.setAttribute('aria-hidden', 'true'); e.innerHTML = `<div class="see"><img alt="" decoding="async" src="${PIC}${id}.webp">${SIGHT}</div><figcaption><b>${esc(plainName(m))}</b>${esc(where(m))}</figcaption>`; const g = e.querySelector('img'); g.onerror = () => g.remove(); return e; }

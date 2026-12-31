@@ -1,3 +1,4 @@
+import { face } from '../modern/vibe.js';
 // The green symbols on the glass of the head-up display. Drawn from the flight itself and laid on the real world, only inside the glass.
 const D = Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), G0 = 'rgba(66,255,84,', G1 = 'rgba(238,255,236,', K0 = 'rgba(0,26,8,.55)', K1 = 'rgba(0,18,6,.86)';
 export function pitHud(hud, S, T) {

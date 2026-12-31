@@ -1,11 +1,12 @@
 // The opening credits: a carrier at first light. Steam over the catapults, a crew in silhouette, Viper on his way to work, and the jet of the hangar thrown off the bow into a huge sun.
 // A scene of its own, like the hangar: nothing of the city is drawn, so all the time of a picture belongs to the deck. It uses the sky, haze and smoke of the game.
-import './retro.css'; import * as THREE from 'three'; import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'; import { lit, U, SUN, SKY_GLSL } from '../gfx/common.js'; import { Bag, Person } from './people.js';
+import './retro.css'; import * as THREE from 'three'; import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'; import { lit, U, SUN, SKY_GLSL } from '../gfx/common.js'; import { Bag, Person } from './people.js'; import { vibe } from '../modern/vibe.js';
 const V = THREE.Vector3, sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, mix = (a, b, k) => a + (b - a) * k, rnd = (a, b) => a + Math.random() * (b - a), A = new V(), B = new V(), T = new V(), UPY = new V(0, 1, 0), M4 = new THREE.Matrix4();
 const TOP = 19, CAT = -9;   // the deck above the sea, where the catapult runs (x)
 // the shots: when each begins, and what is written on it
 const CUT = [0, 5.4, 10.2, 14.2, 17.6, 20.9, 28.6];
 const WORDS = [['Skywatch Pictures', 'presents'], ['Viper', 'as himself'], ['Skywatch', 'as the voice of reason'], ['Gravity', 'as the villain'], null, ['VIPER', 'ONE-ONE']];
+const TODAY = [['The Standing War', 'Year thirty-one'], ['Viper One-One', 'Strike pilot'], ['Skywatch', 'Airborne control'], ['First launch', '0540 local time'], null, ['VIPER', 'ONE-ONE']];
 const SEA = `varying vec3 wp; void main() { vec3 v = wp - cameraPosition; float d = length(v); v /= d; vec2 q = wp.xz; float t = time; vec3 n = vec3(0., 1., 0.); float k1 = exp(-d / 260.), k2 = exp(-d / 1500.), k3 = exp(-d / 9000.);
   vec2 a = vec2(texture(noise3, vec3(q / 9. + t * .05, t * .045)).r, texture(noise3, vec3(q.yx / 9. - t * .04, .5 + t * .045)).r) - .5, b = vec2(texture(noise3, vec3(q / 46. - t * .012, t * .02)).r, texture(noise3, vec3(q.yx / 46. + t * .012, .3 + t * .02)).r) - .5, c = vec2(texture(noise3, vec3(q / 310., t * .006)).r, texture(noise3, vec3(q.yx / 310., .7 + t * .006)).r) - .5;
   n.xz = a * .55 * k1 + b * .62 * k2 + c * .30 * (.35 + .65 * k3); n = normalize(n); vec3 r = reflect(v, n); r.y = abs(r.y) + .01; r = normalize(r); float F = .03 + .97 * pow(1. - max(dot(-v, n), 0.), 5.); F = mix(F, .55, 1. - k3 * .6);
@@ -65,7 +66,7 @@ export class Opening {
   woke() { if (this.heard || this.audio.ok && !this.fresh) { this.heard = true; return false; } this.heard = true; const s = this.box.querySelector('small'); if (s) s.textContent = this.hint(); return true; }
   // a place on the deck in the numbers of the world
   at(x, y, z, out = new V()) { return this.G.localToWorld(out.set(x, y, z)); }
-  title(i) { const w = WORDS[i], e = this.box; e.textContent = ''; e.className = i === 5 ? 'last' : i % 2 ? 'right' : ''; if (!w) return; const d = document.createElement('div'), h = document.createElement(i === 5 ? 'h1' : 'h2'), p = document.createElement('p'); for (const l of i === 5 ? w : [w[0]]) { const q = document.createElement('span'); q.textContent = l; h.append(q); } d.append(h); if (i !== 5) { p.textContent = w[1]; d.append(p); } e.append(d); const s = document.createElement('small'); s.textContent = this.hint(); if (i === 0 || i === 5) e.append(s); }
+  title(i) { const w = (vibe.modern ? TODAY : WORDS)[i], e = this.box; e.textContent = ''; e.className = i === 5 ? 'last' : i % 2 ? 'right' : ''; if (!w) return; const d = document.createElement('div'), h = document.createElement(i === 5 ? 'h1' : 'h2'), p = document.createElement('p'); for (const l of i === 5 ? w : [w[0]]) { const q = document.createElement('span'); q.textContent = l; h.append(q); } d.append(h); if (i !== 5) { p.textContent = w[1]; d.append(p); } e.append(d); const s = document.createElement('small'); s.textContent = this.hint(); if (i === 0 || i === 5) e.append(s); }
   steam(x, z, o = {}) { const p = this.at(x + rnd(-.5, .5), .15, z, A); this.fx.puffs.add({ x: p.x, y: p.y, z: p.z, vx: rnd(-.5, .5), vy: rnd(.5, 1.5), vz: rnd(-.5, .5), s: rnd(.5, 1.0), g: rnd(.9, 1.6), life: rnd(2.6, 4.4), drag: .7, up: .7, r: .74, gg: .72, b: .70, a: .42, roll: rnd(.2, .6), ...o }); }
   // false: it is over
   step(dt, time) {
