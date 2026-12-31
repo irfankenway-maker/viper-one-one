@@ -72,4 +72,4 @@ html.modern #duo .mc { aspect-ratio: 1; background: #22282a; } html.modern #duo 
 @media (max-height: 480px) and (orientation: landscape) { html.modern .wall { height: min(62vh, 38vw); top: 44%; } html.modern .liveposter h3 { font-size: 26px; } html.modern #card { left: 24vw; bottom: 26vh; } }
 @media (prefers-reduced-motion: reduce) { html.modern .it.f, .recon img, .recon .lock, html.modern .card.f::before { animation: none !important; } }
 /* the wider letters of the modern style need a little less size here */
-html.modern #duo .half .say { font-size: calc(14 * var(--u)); } html.modern #duo .say b { margin-right: .55em; }
+html.modern #duo .half .say { font-size: calc(14 * var(--u)); } html.modern #duo .say b { margin-right: .55em; display: inline-block; }
