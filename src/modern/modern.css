@@ -43,7 +43,7 @@ html.modern .face img, html.modern .who img, html.modern .mate img { filter: gra
 html.modern .line b { letter-spacing: .02em; font-size: .74em; } html.modern .line { font-weight: 500; } html.modern .self { --k: #f2f1ea; } html.modern .ground { --k: #a9c98c; } html.modern .foe { --k: #e07a68; } html.modern .med { --k: #d9c9c4; }
 
 /* the target, as the pod under the wing sees it: heat, brackets that close on it, and where it is */
-html.modern #ui .cinema .menu, html.modern #ui .cinema .sub { max-width: 45vw; } html.modern .wall { aspect-ratio: 1; height: min(64vh, 40vw); top: 46%; right: calc(4vw + env(safe-area-inset-right)); }
+@media (orientation: landscape) { html.modern #ui .cinema .menu, html.modern #ui .cinema .sub { max-width: 45vw; } } html.modern .wall { aspect-ratio: 1; height: min(64vh, 40vw); top: 46%; right: calc(4vw + env(safe-area-inset-right)); }
 .recon { position: absolute; inset: 0; margin: 0; } .recon .see { position: absolute; inset: 0; overflow: hidden; background: #22282a; } .recon img { width: 100%; height: 100%; object-fit: cover; display: block; animation: slew .7s cubic-bezier(.16, .8, .3, 1) both; } .recon .see::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px #ecebe438, inset 0 0 60px #0006; }
 .recon svg { position: absolute; inset: 0; width: 100%; height: 100%; } .recon svg path { stroke: #f1f0e9; stroke-width: .42; stroke-linejoin: miter; stroke-linecap: butt; } .recon .lock { transform-origin: 50% 50%; animation: close .6s .12s cubic-bezier(.2, .9, .25, 1) both; }
 .recon figcaption { position: absolute; left: 0; right: 0; top: calc(100% + 10 * var(--u)); font-size: calc(18 * var(--u)); line-height: 1.25; color: #dbdad2cc; } .recon figcaption b { display: block; font: 700 calc(20 * var(--u))/1.2 var(--t), sans-serif; letter-spacing: -.01em; color: var(--sand); } .recon.off { opacity: 0; transition: opacity .2s; }
@@ -71,3 +71,5 @@ html.modern #duo .mc { aspect-ratio: 1; background: #22282a; } html.modern #duo 
 @media (max-height: 480px) { html.modern h1 { font-size: 32px; } html.modern h2 { font-size: 25px; } html.modern .recon figcaption { font-size: 14px; } html.modern .recon figcaption b { font-size: 15px; } }
 @media (max-height: 480px) and (orientation: landscape) { html.modern .wall { height: min(62vh, 38vw); top: 44%; } html.modern .liveposter h3 { font-size: 26px; } html.modern #card { left: 24vw; bottom: 26vh; } }
 @media (prefers-reduced-motion: reduce) { html.modern .it.f, .recon img, .recon .lock, html.modern .card.f::before { animation: none !important; } }
+/* the wider letters of the modern style need a little less size here */
+html.modern #duo .half .say { font-size: calc(14 * var(--u)); } html.modern #duo .say b { margin-right: .55em; }

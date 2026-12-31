@@ -43,7 +43,7 @@ export class Duo {
   // the words that explain a row
   say(id, v) { const h = this.kind === 'heli' ? HSAY[id] || id === 'pilot' && HSAY[v] : null, t = h || CHOICE[id].t; return (typeof t === 'object' ? t[v] : t) || ''; }
   shot(jet, coat) { return shot(jet, coat); }
-  pic(q) { return this.G.pic(q); }
+  pic(q) { return this.G.pic(q); }  sheet() { return this.G.sheet(); }
   // each player's own aircraft, put together once
   craft(k, id = this.jetOf(k)) { const B = k.bay ||= {}; return B[id] ||= this.G.raw(id).then((s) => { if (!isHeli(id)) return new Jet(s); this.G.rival(s); return new Copter(s); }).catch((e) => { delete B[id]; throw e; }); }
   get flying() { return this.phase === 'fly'; }
