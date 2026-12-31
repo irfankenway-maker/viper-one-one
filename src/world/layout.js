@@ -150,7 +150,7 @@ export const LANDMARKS = [
 ];
 // ---------- changing maps. Only what is known about the land changes here; world.js builds what one sees. The arrays and the grid keep their identity, so everybody who holds them sees the new map
 const CITY = { g: solids.g, VILLAGES: [...VILLAGES], LANDMARKS: [...LANDMARKS], BR: { ...BR } }, fill = (a, b) => a.splice(0, a.length, ...b);
-/* the middle of the fight and how far one may fly from it. Everywhere 0, 0, only in Singapore each mission has its own */ export const hub = { x: 0, z: 0, r: 6400 }, centre = (x = 0, z = 0, r = 6400) => { hub.x = x; hub.z = z; hub.r = r; };
+/* the middle of the fight and how far one may fly from it. Everywhere 0, 0, only in Singapore each mission has its own */ export const hub = { x: 0, z: 0, r: 6400 }, rim = { ...hub }, focus = (x, z, r) => { hub.x = x; hub.z = z; hub.r = r; }, centre = (x = 0, z = 0, r = 6400) => { focus(x, z, r); Object.assign(rim, hub); }; /* rim: how far the jet may fly. focus: a mission over a whole island moves the fight about inside it */
 export function useLand(m) { if (m === LAND) return; LAND = m; solids.g = m ? m.solids.g : CITY.g; fill(VILLAGES, m ? m.VILLAGES : CITY.VILLAGES); fill(LANDMARKS, m ? m.LANDMARKS : CITY.LANDMARKS); Object.assign(BR, m ? { half: -60, wide: -1e5 } : CITY.BR); /* no bridge there */ }
 // asks a question about one map while another is in use
 export const onLand = (m, fn) => { const was = LAND, p = PAD; PAD = null; useLand(m); try { return fn(); } finally { useLand(was); PAD = p; } };
