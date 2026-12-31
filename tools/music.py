@@ -167,13 +167,14 @@ def build(t):
     k = int(.12 * SR); lv = np.convolve(np.pad(lv, (k, k), 'edge'), np.ones(k) / k, 'same')[k:-k]; S.lv = lv[:S.n, None]
     return S, loopbar * S.bar, at * S.bar
 MIX = dict(drum=-15.5, low=-20, bass=-20, gtr=-20.5, lead=-19, brass=-18.5, str=-26, mel=-22.5, ost=-24, choir=-23, pad=-27, arp=-25, bell=-23, fx=-31); WET = dict(drum=.0, low=.10, bass=0, gtr=.03, lead=.16, brass=.30, str=.34, mel=.34, ost=.22, choir=.42, pad=.25, arp=.16, bell=.34, fx=.2)
+GAIN = {}  # a player named here keeps one fixed level in every track (modern.py), so a soft part stays soft
 def loud(x):  # loudness by the broadcast rule, so all tracks sit alike
     k = peak(x, 1800, 0); k = lfilter([1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, .73248077421585], x, axis=0); k = lfilter([1, -2, 1], [1, -1.99004745483398, .99007225036621], k, axis=0); h = int(.4 * SR); s = int(.1 * SR); c = np.cumsum(np.vstack([np.zeros((1, 2)), k ** 2]), 0); p = ((c[h::s] - c[:-h:s][:len(c[h::s])]) / h).sum(1); l = -.691 + 10 * np.log10(p + 1e-12); g = l > -70; r = -.691 + 10 * np.log10(p[g].mean()) - 10; return -.691 + 10 * np.log10(p[g & (l > r)].mean())
 def master(S, t):
     out = np.zeros((S.n, 2)); wet = np.zeros((S.n, 2)); rep = {}
     kick = np.abs(S.bus['drum'][:, 0]) if 'drum' in S.bus else np.zeros(S.n)
     for k, x in S.bus.items():
-        e = np.sqrt((x ** 2).mean(1)); f = lfilter([.0004], [1, -.9996], e); a = f > f.max() * .12; rms = np.sqrt((x[a] ** 2).mean()); g = 10 ** ((MIX[k] + t.get('mix', {}).get(k, 0)) / 20) / rms; x = x * g; rep[k] = round(20 * np.log10(g), 1); out += x; wet += x * WET[k]
+        e = np.sqrt((x ** 2).mean(1)); f = lfilter([.0004], [1, -.9996], e); a = f > f.max() * .12; rms = np.sqrt((x[a] ** 2).mean()); g = 10 ** ((GAIN[k] + t.get('mix', {}).get(k, 0)) / 20) if k in GAIN else 10 ** ((MIX[k] + t.get('mix', {}).get(k, 0)) / 20) / rms; x = x * g; rep[k] = round(20 * np.log10(g), 1); out += x; wet += x * WET[k]
         if k == 'drum': out += fftconvolve(x, ROOM, axes=0)[:S.n] * .13
     w = fftconvolve(wet, HALL, axes=0)[:S.n]; out += flt(w, 170) * .75; out = flt(out, 32); out = peak(peak(peak(out, 260, -2, .8), 3400, 1.2, .8), 9500, 2, .7)
     def comp(x, th, ra, at, re): e = np.abs(x).max(1); m = len(e) // 64; e = e[:m * 64].reshape(m, 64).max(1); o = np.empty(m); v = 0.; ka, kr = np.exp(-64 / SR / at), np.exp(-64 / SR / re)
