@@ -5,6 +5,7 @@
 // on: what it can hit. aim 'pip': free-falling, aimed with the ground marker. range, cone, locks: it locks by itself on what is ahead.
 export const ARMS = [
   { id: 'bomb', name: 'UGB', short: 'UGB', full: 'UGB, unguided bombs', blurb: 'Two bays with three heavy bombs each. Press once for one bay, twice for both. Each bay reloads by itself.', on: 'ground', cd: 9, bays: 2, aim: 'pip', dmg: 210, R: 75, ring: 72 },
+  { id: 'gpb', name: 'GPB', short: 'GPB', full: 'GPB, guided penetration bomb', blurb: 'One heavy bomb that steers itself to the target it has locked. Smaller blast than the UGB, but far more damage. Two bays, one press each, and each reloads by itself.', on: 'ground', cd: 12, bays: 2, range: 3600, cone: .74, locks: 1, dmg: 520, R: 58 },
   { id: 'agm', name: 'XAGM', short: 'XAGM', full: 'XAGM, advanced air-to-ground missiles', blurb: 'Locks up to four ground targets and sends one missile at each. They climb over the roofs and dive.', on: 'ground', cd: 6, each: 2.5, range: 4400, cone: .76, locks: 4, dmg: 160, R: 18 },
   { id: 'rkt', name: 'RKT', short: 'RKT', full: 'RKT, rockets', blurb: 'Eight unguided rockets in one rush. Best from close by.', on: 'ground', cd: 7, aim: 'pip', dmg: 62, R: 13, ring: 20 },
   { id: 'cbu', name: 'SFFS', short: 'SFFS', full: 'SFFS, scattering bomb', blurb: 'Opens in the air and rains armour-piercing charges over a whole street. Two bays, one press each, and each reloads by itself.', on: 'ground', cd: 12.5, bays: 2, aim: 'pip', dmg: 58, R: 22, ring: 84 },

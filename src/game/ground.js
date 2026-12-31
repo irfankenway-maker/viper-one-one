@@ -152,7 +152,7 @@ export class Ground {
     if (t.nest) { this.nestDown(t, how); return; }
     if (t.bi !== undefined) { this.razed(t, how); return; }
     if (t.kind === 'heli') { fx.boom(t.p, 1.5, { big: true, air: true, v: t.vel.clone().multiplyScalar(.5) }); audio.boom(d, 1.4, t.p); this.wreck(t, how); return; }
-    const big = { fuel: 3.2, ammo: 2.8, tank: 2.3, sam: 2.7, radar: 2.0, boat: 2.4 }[t.kind] || 1.7, P = new V(t.p.x, t.p.y + .6, t.p.z); fx.boom(P, how === 'bomb' ? big + .4 : big, { big: true, kind: t.kind }); audio.boom(d, big * .85, t.p); this.wreck(t, how); if (t.kind === 'sam') { c.emit('samdown', t); fx.cook(P, 5); } if (t.kind === 'radar') { c.emit('radardown', t, this.foes.some((q) => q.kind === 'sam')); fx.sparks(P, 40, [6, 10, 22]); }
+    const big = { fuel: 3.2, ammo: 2.8, tank: 2.3, sam: 2.7, radar: 2.0, boat: 2.4 }[t.kind] || 1.7, P = new V(t.p.x, t.p.y + .6, t.p.z); fx.boom(P, how === 'bomb' || how === 'gpb' ? big + .4 : big, { big: true, kind: t.kind }); audio.boom(d, big * .85, t.p); this.wreck(t, how); if (t.kind === 'sam') { c.emit('samdown', t); fx.cook(P, 5); } if (t.kind === 'radar') { c.emit('radardown', t, this.foes.some((q) => q.kind === 'sam')); fx.sparks(P, 40, [6, 10, 22]); }
     if (t.kind === 'fuel') { fx.fireball(P, 1); this.chain(P, 32, 150, .14); } else if (t.kind === 'ammo') { fx.cook(P, 16); this.chain(P, 28, 130, .2); for (let i = 0; i < 4; i++) c.soon(.35 + i * .32 + rnd(0, .2), () => { const Q = P.clone().add(T1.set(rnd(-7, 7), rnd(0, 3), rnd(-7, 7))); fx.burst(Q, 1.3); audio.boom(Q.distanceTo(fl.p), .8, Q); }); }
     if (d < 900) c.chase.jolt = Math.min(1, c.chase.jolt + .5 * (1 - d / 900)); }
   // smoke pots along the road: whoever stands behind them is harder to lock on to

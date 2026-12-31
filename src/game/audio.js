@@ -6,7 +6,7 @@ const LOUD = 330;   // metres at which an explosion of size 1 is as loud as its 
 const SOUND = 343, OLD = 20, FRONTS = 64, VOICES = 26;   // m/s, seconds a sound may be under way, sounds under way, sounds heard at once
 // how many takes there are of each sound
 const TAKES = { mid: 3, huge: 3, far: 3, small: 3, msl: 2, gun: 1, gunend: 1, hit: 1, ping: 2, drop: 2, agm: 2, rkt: 3, sam: 2, flare: 2, cannon: 2, flak: 2, debris: 2, gbu: 1, cbu: 1, open: 1, swm: 2, arm: 1, thunder: 1, roll: 2, heli: 1 };
-const OWN = { msl: ['msl', 1, .80], far: ['agm', 1.12, .85], agm: ['agm', 1, .9], lng: ['arm', 1, .95], rkt: ['rkt', 1, .62], cbu: ['cbu', 1, .7], hnt: ['msl', 1.22, .85], crz: ['agm', .74, 1] };   // our arms: sound, speed, level
+const OWN = { msl: ['msl', 1, .80], far: ['agm', 1.12, .85], agm: ['agm', 1, .9], lng: ['arm', 1, .95], rkt: ['rkt', 1, .62], gpb: ['gbu', 1, .85], cbu: ['cbu', 1, .7], hnt: ['msl', 1.22, .85], crz: ['agm', .74, 1] };   // our arms: sound, speed, level
 const BIG = .86;   // explosions against everything else
 export class Audio3 {
   constructor() { this.ok = false; this.vol = .8; this.vvol = 1; this.clips = new Map(); this.muted = new URLSearchParams(location.search).has('mute'); this.fronts = []; this.near = []; this.time = 0; this.live = new Set(); this.sfx = {}; this.last = {}; }
@@ -76,7 +76,7 @@ export class Audio3 {
   duck(at, k = .55, l = 1.2) { const t = this.ctx.currentTime + at, u = t - (this.dipAt ?? -9); if (u > 0 && u < this.dipL && this.dipK * (1 - u / this.dipL) > k) return; this.dipAt = t; this.dipK = k; this.dipL = l; }
   // the arms that do not sound like a big missile. Every one has its own beginning (what lets go), middle (what burns) and end (how it leaves)
   other(kind, t, pan, N, H) {
-    const W = this.world; if (kind === 'gbu') { // a tonne of steel leaves the wing: two locks, the jet jumps, the air closes behind it
+    const W = this.world; if (kind === 'gpb') { // a tonne of steel leaves the wing: two locks, the jet jumps, the air closes behind it
       this.tone(150, 46, .16, .55, 'square', t, W); this.burst({ f0: 1500, f1: 70, g: 2.2, d: .24, delay: t, pan }); this.burst({ f0: 900, f1: 60, g: .8, d: .16, delay: t + .09, pan }); this.tone(62, 26, .8, .75, 'sine', t + .05, W); this.burst({ buf: N, type: 'bandpass', f0: 1700, f1: 260, g: .34, a: .08, d: 1.5, q: .9, delay: t + .12, pan }); return true; }
     if (kind === 'cbu') { this.tone(120, 44, .2, 1.2, 'sine', t, W); this.tone(210, 70, .12, .8, 'square', t, W); this.burst({ f0: 1700, f1: 90, g: 4.5, d: .2, delay: t, pan }); for (let i = 0; i < 5; i++) this.burst({ buf: N, type: 'bandpass', f0: 2600 - i * 240, f1: 1500, g: .5, d: .06, q: 3, delay: t + .14 + i * .055, pan }); this.burst({ buf: N, type: 'bandpass', f0: 700, f1: 1700, g: .7, a: .1, d: .9, q: 2, delay: t + .2, pan }); return true; }
     if (kind === 'rkt') { // one of eight: a hard spit and a tearing hiss, each a little different so that the rush crackles
@@ -102,7 +102,7 @@ export class Audio3 {
     else if (id === 'far') { T(1320, 1320, .05, .085, t); T(1320, 1320, .05, .085, t + .075); T(1320, 2640, .20, .095, t + .15); }
     else if (id === 'swm') for (let i = 0; i < 6; i++) T(1040 + i * 190, 1100 + i * 190, .035, .085, t + i * .038);
     else if (id === 'bomb') { T(190, 92, .20, .34, t, 'sine'); K(t, .55, 620); T(520, 520, .09, .07, t + .12); }
-    else if (id === 'gbu') { T(170, 84, .22, .34, t, 'sine'); K(t, .55, 520); T(880, 1320, .14, .09, t + .13); }
+    else if (id === 'gpb') { T(170, 84, .22, .34, t, 'sine'); K(t, .55, 520); T(880, 1320, .14, .09, t + .13); }
     else if (id === 'cbu') { T(210, 110, .14, .28, t, 'sine'); for (let i = 0; i < 4; i++) K(t + .10 + i * .045, .42, 2900 - i * 260); }
     else if (id === 'hnt') { T(1500, 2500, .07, .09, t); T(2500, 1500, .07, .09, t + .08); T(2200, 2900, .12, .09, t + .16); }
     else if (id === 'pod') for (let i = 0; i < 5; i++) { K(t + i * .055, .55, 900); T(240, 120, .045, .2, t + i * .055, 'sawtooth'); }

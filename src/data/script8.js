@@ -800,6 +800,13 @@ V: Bombs away. Gravity, you are on.
 V: Two heavy ones. Look out below.
 V: Bombs gone. The jet feels lighter already.
 V: Dropping. Somebody hold the door.
+# shot_gpb
+V: Bomb away. Guiding.
+V: Weapon away. Laser is on.
+V: Released. It knows which window.
+V: Bomb away. Steady. Steady.
+V: Guided bomb is off the rail. Straight down the middle.
+V: One away. That one goes through the roof first.
 # shot_cbu
 V: Cluster away. Mind the sprinkles.
 V: One canister. Serves twenty.
