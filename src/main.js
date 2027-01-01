@@ -103,7 +103,7 @@ let tape = null; const tapes = {}, skips = () => input.kind === 'touch' || coars
 function ending() { inside = false; jet.root.visible = true; fade = 1; for (const t of c.targets) if (t.u) t.u.root.visible = false; coda.play({ at: where(SORTIES.find((q) => q.id === plan.id) || {}), kind: /stadium|whiteroad/.test(plan.id), heli: bird, size: jet.spec.size || 1 }); }
 // the opening credits: at the first start of a day (or always, or never: a setting). Any button ends them
 const card = new Card($('card')); const reel = new Opening({ native: DECK, cam, pipe, fx, audio, box: $('film'), sky: W.sky.mesh, hint: () => audio.ok || !audio.ctx && DECK ? skips().replace('go on', 'skip') : input.kind === 'touch' || coarse ? 'Tap for sound' : 'Press a key for sound' });
-function roll() { if (reel.on || bird) return; ui.close(); vap.off(); reel.enter(jet, scene); music.lastOf = { ...music.lastOf, menu: vibe.modern ? 'duel_chair' : 'retro_menu2' }; if (!music.pick) music.mood = null; write('film', new Date().toDateString()); }
+function roll() { if (reel.on || bird) return; ui.close(); vap.off(); reel.enter(jet, scene); music.lastOf = { ...music.lastOf, menu: vibe.modern ? 'score_menu' : 'retro_menu2' }; if (!music.pick) music.mood = null; write('film', new Date().toDateString()); }
 function credits() { if (!reel.on) return; reel.leave(scene); jet.stale = false; fade = 1; ui.open('title'); }
 function numbers() { coda.stop(); fade = 1; ui.open('end'); audio.ui('ok'); }
 // the best hit once more, in slow motion, before the numbers. Any button goes on
