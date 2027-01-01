@@ -6,14 +6,15 @@ from scipy.signal import butter, sosfilt, fftconvolve, resample_poly
 SF = '/usr/share/sounds/sf2/MuseScore_General_Full.sf2'; SR = 44100
 # name: bank, program, loudness in the mix (dB), place left to right, share of the hall, low cut, high cut
 INST = {'gtr': (0, 24, 5, -.12, .16, 80, 12000), 'strumL': (0, 24, -3, -.6, .12, 110, 10000), 'strumR': (0, 24, -3, .6, .12, 110, 10000),
-    'rhyL': (0, 27, -4, -.85, .05, 90, 5200), 'rhyR': (0, 27, -4, .85, .05, 90, 5200), 'lead': (0, 27, -2, .1, .22, 180, 5600), 'bassg': (0, 34, 0, 0, .02, 35, 3500),
+    'rhyL': (0, 27, -1, -.85, .05, 90, 5200), 'rhyR': (0, 27, -1, .85, .05, 90, 5200), 'lead': (0, 27, 1, .1, .22, 180, 5600), 'bassg': (0, 34, 0, 0, .02, 35, 3500),
     'vn1': (20, 49, -1, -.45, .34, 190, 12000), 'vn2': (25, 49, -3, -.2, .34, 190, 11000), 'vn1f': (20, 48, 2, -.45, .26, 190, 11000), 'vn2f': (25, 48, 2, -.25, .26, 190, 10000), 'vaf': (30, 48, 2, .2, .26, 120, 9000), 'vcf': (40, 48, 2, .4, .22, 60, 8000),
     'vn1m': (20, 48, -2, -.4, .32, 190, 11000), 'vn2m': (25, 48, -4, -.2, .32, 190, 11000),
     'va': (30, 49, -4, .2, .34, 120, 9000), 'vc': (40, 49, -2, .4, .32, 60, 8000), 'cb': (50, 49, -2, .55, .25, 32, 5000), 'trem': (20, 44, -1, -.3, .36, 190, 9500), 'solovn': (0, 40, -1, -.15, .34, 190, 10000), 'solovc': (0, 42, -1, .2, .32, 60, 8000),
     'horn': (0, 60, -2, -.3, .4, 90, 7000), 'tpt': (0, 56, -3, .25, .36, 160, 8500), 'tbn': (0, 57, -4, .4, .34, 60, 6500), 'tuba': (0, 58, -6, .3, .3, 35, 4000), 'choir': (0, 52, -6, 0, .5, 110, 7500), 'men': (0, 52, -6, .1, .45, 70, 4500), 'voice': (0, 53, 0, 0, .55, 200, 7000), 'voice2': (0, 85, -13, 0, .5, 220, 6000),
+    'choirS': (0, 52, -3, 0, .42, 120, 9000), 'menS': (0, 52, -1, .1, .4, 70, 6000), 'tptS': (0, 56, -2, .25, .3, 160, 9000), 'hornS': (0, 60, -1, -.3, .32, 90, 8000), 'tbnS': (0, 57, -2, .4, .28, 60, 7500), 'runv': (20, 48, 3, -.35, .28, 190, 12000),
     'whistle': (0, 78, 1, 0, .45, 300, 9000), 'oboe': (0, 68, -1, .2, .4, 200, 8000), 'harp': (0, 46, -5, -.5, .4, 60, 9000), 'piano': (8, 0, 0, -.1, .25, 50, 8000), 'bell': (0, 14, -8, .3, .6, 100, 5000), 'timp': (0, 47, -3, .1, .32, 35, 5000)}
-KITS = {'kick': (16, 0, 0, .03, 32, 3500), 'snare': (48, -5, -.05, .3, 130, 5200), 'rock': (16, -5, 0, .14, 120, 5600), 'tom': (16, -7, 0, .2, 50, 4500), 'gran': (48, -1, 0, .35, 28, 2500), 'crash': (48, -17, 0, .4, 250, 7500)}
-BITE = {'vn1f': 1300, 'vn2f': 1300, 'vaf': 1300, 'vcf': 1300, 'vn1m': 900, 'vn2m': 900}
+KITS = {'kick': (16, 3, 0, .03, 32, 5000), 'snare': (48, -2, -.05, .3, 130, 5200), 'rock': (16, 1, 0, .16, 120, 7000), 'tom': (16, -1, 0, .2, 50, 4500), 'gran': (48, -1, 0, .35, 28, 2500), 'crash': (48, -3, 0, .35, 250, 10000)}
+BITE = {'vn1f': 1300, 'vn2f': 1300, 'vaf': 1300, 'vcf': 1300, 'vn1m': 900, 'vn2m': 900, 'choirS': 3000, 'menS': 3000, 'runv': 2200}
 CH = {'Am': (9, 0, 4), 'G': (7, 11, 2), 'F': (5, 9, 0), 'E': (4, 8, 11), 'Dm': (2, 5, 9), 'C': (0, 4, 7), 'Bb': (10, 2, 5), 'E7': (4, 8, 11, 2), 'Fx': (5, 9, 0), 'A': (9, 1, 4), 'Gm': (7, 10, 2), 'Em': (4, 7, 11), 'Bo': (11, 2, 5), 'Eb': (4, 8, 11)}
 OPEN = {'Am': (45, 52, 57, 60, 64), 'G': (43, 47, 50, 55, 62, 64), 'F': (41, 48, 53, 57, 60, 64), 'Fx': (41, 48, 53, 57, 59, 64), 'E': (40, 47, 52, 56, 59, 64), 'E7': (40, 47, 50, 56, 59, 64), 'Dm': (50, 57, 62, 65), 'C': (48, 52, 55, 60, 64), 'Bb': (46, 53, 58, 62, 64), 'A': (45, 52, 57, 61, 64), 'Gm': (43, 50, 55, 58, 62), 'Em': (40, 47, 52, 55, 59, 64), 'Bo': (47, 53, 57, 62), 'Eb': (40, 47, 52, 56, 59, 65)}
 N = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
@@ -29,7 +30,7 @@ def tune(s):  # "E5 2, F5 .5, - 1" to (beat, pitch, beats)
     return o
 def sos(x, f, kind, n=2): return sosfilt(butter(n, f, kind, fs=SR, output='sos'), x, axis=-1)
 class Song:
-    def __init__(s, name, bpm, tr=0, seed=None, swing=False): s.name, s.bpm, s.tr, s.b, s.swing = name, bpm, tr, 0., swing; s.n, s.cc, s.syn, s.tempo = {}, {}, [], []; s.r = np.random.default_rng(seed or zlib.crc32(name.encode())); s.last = {}; s.marks = []; s.vol = {}
+    def __init__(s, name, bpm, tr=0, seed=None, swing=False): s.name, s.bpm, s.tr, s.b, s.swing = name, bpm, tr, 0., swing; s.n, s.cc, s.syn, s.tempo = {}, {}, [], []; s.r = np.random.default_rng(seed or zlib.crc32(name.encode())); s.last = {}; s.marks = []; s.vol = {}; s.glue = .42
     def sec(s, chords, label=''): s.marks.append((s.b, label)); s.c = chords.split(); s.t0 = s.b; s.b += 4 * len(s.c); return s
     def sw(s, t): f = t % 1; return t - f + (2 / 3 if abs(f - .5) < .01 else 5 / 6 if abs(f - .75) < .01 else 1 / 3 if abs(f - .25) < .01 else f) if s.swing else t
     def note(s, i, t, d, p, v, loose=.006, abs_=False): s.n.setdefault(i, []).append((max(0., s.t0 + s.sw(t) + s.r.normal(0, loose) * s.bpm / 60), d, int(p) + (0 if abs_ else s.tr), int(np.clip(v + s.r.normal(0, 4), 8, 126))))
@@ -132,6 +133,11 @@ class Song:
             if bars is not None and k not in bars: continue
             for w in where: s.note('timp', t + w, 1, 40 + (CH[c][0] - 4) % 12, L * (1 if w == 0 else .85), .005)
     def synth(s, kind, L, a=1, b=1): s.syn.append((kind, s.t0, list(s.c), L, a, b))
+    def riser(s, t, d, L=-15): s.syn.append(('riser', s.t0 + t, d, L, 1, 1))
+    def impact(s, t=0, L=-6): s.syn.append(('impact', s.t0 + t, 4, L, 1, 1)); s.note('crash', t, 4, 49, 112, .002, True); s.note('crash', t, 4, 57, 100, .002, True); s.note('gran', t, 2, 36, 116, .002, True)
+    def fill(s, bar, L=108):  # down the toms, into the next part
+        for j, k in enumerate((50, 50, 48, 48, 47, 45, 43, 41)): s.note('tom', bar * 4 + 2 + j * .25, .3, k, L * (.8 + .03 * j), .003, True)
+        for j in (0, 1, 2, 3): s.note('rock', bar * 4 + 3 + j * .25, .2, 38, L * (.7 + .1 * j), .003, True)
     # ---- sound
     def midi(s, i, notes, ccs, bank, prog, drum, bite=0):
         m = mido.MidiFile(ticks_per_beat=960); tr = mido.MidiTrack(); m.tracks.append(tr); ch = 9 if drum else 0; ev = [(0, 0, mido.MetaMessage('set_tempo', tempo=mido.bpm2tempo(s.bpm)))]
@@ -181,6 +187,11 @@ def hall(rt=2.6, seed=5):
 def synths(s, n):
     out = np.zeros((2, n), np.float32); spb = 60 / s.bpm
     for kind, t0, chords, L, a, b in s.syn:
+        if kind in ('riser', 'impact'):
+            m = int(chords * spb * SR); q = np.arange(m) / SR; i0 = int(t0 * spb * SR); r = np.random.default_rng(3)
+            if kind == 'riser': y = np.vstack([sum(sos(r.normal(0, 1, m), [lo, lo * 2], 'band') * np.clip((q / q[-1] - c), 0, 1) ** 2 for lo, c in ((500, 0), (1000, .2), (2000, .4), (4000, .6))) for _ in (0, 1)])
+            else: f = 38 + 50 * np.exp(-q * 7); y = np.vstack([np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-q * 2.6)] * 2)
+            y = y / np.abs(y).max() * 10 ** ((L - 8) / 20); k = min(m, n - i0); out[:, i0:i0 + k] += y[:, :k]; continue
         N_ = int(len(chords) * 4 * spb * SR); t = np.arange(N_) / SR; y = np.zeros((2, N_)); i0 = int(t0 * spb * SR)
         for k, c in enumerate(chords):
             A, B = int(k * 4 * spb * SR), int((k + 1) * 4 * spb * SR); m = B - A; q = np.arange(m) / SR; root = CH[c][0] + s.tr
@@ -214,6 +225,6 @@ def mix(s, path):
     if 'h' not in IR: IR['h'] = hall()
     R = np.vstack([fftconvolve(wet[c], IR['h'][c])[:n] for c in (0, 1)]); x = sos(dry + R * 1.15, 28, 'high')
     h = 1024; e = np.sqrt(np.add.reduceat((x ** 2).mean(0), np.arange(0, n, h)) / h); g = []; env = 0; ref = np.percentile(e, 80)  # light glue: loud passages are held back a little, quiet ones stay quiet
-    for v in e: env += (v - env) * (.5 if v > env else .06); g.append(min(1, (ref / max(env, 1e-6)) ** .45))
+    for v in e: env += (v - env) * (.5 if v > env else .06); g.append(min(1, (ref / max(env, 1e-6)) ** s.glue))
     x = x * np.interp(np.arange(n), np.arange(len(g)) * h, g); last = np.flatnonzero(np.abs(x).max(0) > np.abs(x).max() * .005)[-1]; x = x[:, :min(n, last + 2000)]; f = min(x.shape[1], int(1.2 * SR)); x[:, -f:] *= np.linspace(1, 0, f) ** 1.5
-    x = x / np.abs(x).max() * .9; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'pcm_s16le', path], input=x.T.astype(np.float32).tobytes(), check=True); return rep
+    x = x / np.percentile(np.abs(x), 99.9); x = np.tanh(x * .55) / np.tanh(1.1) * .9; x /= max(1, np.abs(x).max()); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'pcm_s16le', path], input=x.T.astype(np.float32).tobytes(), check=True); return rep
